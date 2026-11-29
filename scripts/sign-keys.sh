@@ -27,6 +27,7 @@ case "$cmd" in
     ./gen_keys.py
     deactivate
     cd - >/dev/null
+    rm -rf "$ROM_KEYS_DIR/venv"   # ~50 MB of pip packages, not needed after key generation
     [[ -f "$ROM_KEYS_DIR/keys.mk" ]] || { echo "::error::gen_keys.py did not create $ROM_KEYS_DIR/keys.mk"; exit 1; }
     echo "[sign] generated keys: $(ls "$HOME/.android-certs" | wc -l) files in ~/.android-certs"
     ;;
