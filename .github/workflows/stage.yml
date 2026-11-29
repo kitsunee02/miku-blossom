@@ -7,7 +7,7 @@ on:
       manifest_branch: { type: string, required: false, default: "" }
       lunch_target: { type: string, required: false, default: "" }
       build_target: { type: string, required: false, default: "" }
-      keys_run_id: { type: string, required: false, default: "" }
+      keys_release_tag: { type: string, required: false, default: "" }
       keep_git: { type: boolean, required: false, default: false }
       debug_terminal: { type: boolean, required: false, default: false }
       build_minutes: { type: number, required: false, default: 300 }
@@ -145,12 +145,15 @@ jobs:
         run: |
           source blossom-ci/scripts/env.sh
           echo "enabled=$([[ -n "${ROM_KEYS_REPO:-}" ]] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
-          # Stage 2+ reuse the keys stage 1 made in this run; stage 1 may reuse an older run's keys.
+          # Stage 2+ restore the keys stage 1 made in this run (artifact). Stage 1 reuses the keys
+          # of an earlier release (keys_release_tag), else of the resumed run, else makes new ones.
+          FROM=""
           if [[ "${{ inputs.stage }}" -gt 1 ]]; then
-            echo "from=${{ github.run_id }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "from=${{ inputs.keys_run_id || inputs.resume_run_id }}" >> "$GITHUB_OUTPUT"
+            FROM="${{ github.run_id }}"
+          elif [[ -z "${{ inputs.keys_release_tag }}" ]]; then
+            FROM="${{ inputs.resume_run_id }}"
           fi
+          echo "from=$FROM" >> "$GITHUB_OUTPUT"
 
       - name: Download signing keys
         if: steps.sign.outputs.enabled == '1' && steps.sign.outputs.from != ''
@@ -160,6 +163,16 @@ jobs:
           path: /home/runner/rom/keys-in
           run-id: ${{ steps.sign.outputs.from }}
           github-token: ${{ github.token }}
+
+      - name: Download signing keys from an earlier release
+        if: steps.sign.outputs.enabled == '1' && inputs.stage == 1 && inputs.keys_release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$ROM_ROOT/keys-in"
+          gh release download "${{ inputs.keys_release_tag }}" --repo "$GITHUB_REPOSITORY" \
+            -p '*-keys.zip.gpg' -D "$ROM_ROOT/keys-in"
+          mv "$ROM_ROOT"/keys-in/*-keys.zip.gpg "$ROM_ROOT/keys-in/signing-keys.zip.gpg"
 
       - name: Install signing keys
         if: steps.sign.outputs.enabled == '1'
@@ -241,6 +254,15 @@ jobs:
       - name: Collect ROM package
         if: steps.result.outputs.status == 'done'
         run: blossom-ci/scripts/collect.sh
+
+      - name: Add encrypted signing keys to the release files
+        if: steps.result.outputs.status == 'done' && steps.sign.outputs.enabled == '1'
+        run: |
+          source blossom-ci/scripts/env.sh
+          F="$ROM_ROOT/release/${ROM_RELEASE_PREFIX%%-*}-keys.zip.gpg"
+          cp "$ROM_ROOT/keys-out/signing-keys.zip.gpg" "$F"
+          ( cd "$ROM_ROOT/release" && sha256sum "$(basename "$F")" >> SHA256SUMS )
+          ls -lh "$ROM_ROOT/release"
 
       - name: Upload ROM artifact
         if: steps.result.outputs.status == 'done'

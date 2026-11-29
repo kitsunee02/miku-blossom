@@ -17,9 +17,9 @@ Workflows: `build.yml` (staged build + release), `stage.yml` (one stage), `check
 
 ## Signing
 
-After `repo sync`, the build runs exactly your commands: clone the key repo to `vendor/lineage-priv/keys`, venv, `pip install pyOpenSSL cryptography`, `./gen_keys.py`.
+After `repo sync`, the build runs your commands: clone the key repo to `vendor/lineage-priv/keys`, venv, `pip install pyOpenSSL cryptography`, `./gen_keys.py`.
 
-- **Stage 1** generates the keys (or restores them, see below); **later stages restore the same keys** so one build is never signed with mixed keys.
-- `~/.android-certs` + `vendor/lineage-priv/keys` are zipped and encrypted (passphrase = repository secret `KEYS_PASSPHRASE`) into the run artifact **`signing-keys`** (kept 30 days). The repo is public, so never upload them unencrypted.
-- **Download that artifact and keep it** (plus the passphrase). To build again with the same keys, start **Build ROM** with `keys_run_id` = the run ID that has the artifact; if the run is older than 30 days, re-publish the file in a new run (ask for help) or keep the keys elsewhere.
-- Without `keys_run_id` a fresh build generates **new keys** (updates from older builds then need a wipe).
+- **Stage 1** makes the keys; every later stage restores the same set (passed as the encrypted `signing-keys` run artifact), so one build never mixes keys.
+- The **release** gets `bliss-keys.zip.gpg` next to the ROM zip, `boot.img` and `SHA256SUMS`. It holds `~/.android-certs` and `vendor/lineage-priv/keys`, encrypted with the `KEYS_PASSPHRASE` secret. Download it and keep it (with the passphrase) somewhere safe.
+- To build again with the **same keys**, run **Build ROM** with `keys_release_tag` = that release's tag. Left blank, a fresh build makes **new keys** (updates from older builds then need a wipe).
+- The release is public, so the passphrase must be long and random; losing it or the file means you can never update installed devices.
