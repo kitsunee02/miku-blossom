@@ -20,10 +20,6 @@ on:
         required: false
       CI_SSH_PUBLIC_KEY:
         required: false
-      KEYS_TOKEN:
-        required: false
-      KEYS_PASSPHRASE:
-        required: false
     outputs:
       done:
         description: "true when the ROM ZIP was built"
@@ -140,12 +136,6 @@ jobs:
           name: pinned-manifest
           path: /home/runner/rom/pinned.xml
           retention-days: 7
-
-      - name: Install signing keys
-        env:
-          KEYS_TOKEN: ${{ secrets.KEYS_TOKEN }}
-          KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
-        run: blossom-ci/scripts/sign-setup.sh
 
       - name: Apply patches and device hooks
         run: blossom-ci/scripts/apply-patches.sh

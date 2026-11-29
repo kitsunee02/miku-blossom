@@ -79,11 +79,6 @@ jobs:
           STAGE: check
         run: bash blossom-ci/scripts/start-debug-ssh.sh
       - run: blossom-ci/scripts/sync.sh
-      - name: Install signing keys
-        env:
-          KEYS_TOKEN: ${{ secrets.KEYS_TOKEN }}
-          KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
-        run: blossom-ci/scripts/sign-setup.sh
       - run: blossom-ci/scripts/apply-patches.sh
       - run: blossom-ci/scripts/prune.sh
       - name: Lunch and run m nothing
