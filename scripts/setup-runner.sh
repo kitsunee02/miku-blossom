@@ -8,7 +8,7 @@ sudo apt-get install -y -qq --no-install-recommends \
   git git-lfs gnupg gperf imagemagick lib32readline-dev lib32z1-dev \
   libelf-dev lz4 libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop \
   pngcrush rsync schedtool squashfs-tools xsltproc zip unzip zlib1g-dev \
-  python3 python-is-python3 zstd pigz fontconfig openjdk-17-jdk-headless \
+  python3 python3-venv python-is-python3 zstd pigz fontconfig openjdk-17-jdk-headless \
   patchelf >/dev/null
 
 mkdir -p "$HOME/bin"

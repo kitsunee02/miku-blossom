@@ -23,11 +23,16 @@ ROM_BUILD_HOSTNAME="blossom-ci"
 # Path of the ROM's roomservice script, or "" when the local manifest lists everything.
 ROM_ROOMSERVICE=""
 ROM_VENDOR_DIR="vendor/myrom"                      # holds build/ and config/ (clang pruning)
+# Release signing (optional): the maintainer's key-generator repo, cloned into ROM_KEYS_DIR and run
+# (venv + gen_keys.py). Needs the KEYS_PASSPHRASE repository secret. Leave ROM_KEYS_REPO empty
+# to build with the default test keys.
+ROM_KEYS_REPO=""
+ROM_KEYS_DIR="vendor/lineage-priv/keys"
 # Extra exports as "KEY=value KEY2=value" (a caller's value wins), e.g. a build variant.
 ROM_EXPORTS=""
 # ===========================================================================
 
-export ROM_NAME ROM_RELEASE_PREFIX ROM_ROOMSERVICE ROM_VENDOR_DIR
+export ROM_NAME ROM_RELEASE_PREFIX ROM_ROOMSERVICE ROM_VENDOR_DIR ROM_KEYS_REPO ROM_KEYS_DIR
 export MANIFEST_URL="${MANIFEST_URL:-$ROM_MANIFEST_URL}"
 export MANIFEST_BRANCH="${MANIFEST_BRANCH:-$ROM_BRANCH}"
 export LUNCH_TARGET="${LUNCH_TARGET:-$ROM_LUNCH_TARGET}"
