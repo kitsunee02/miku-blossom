@@ -64,8 +64,6 @@ jobs:
       resume_manifest_run_id: ${{ inputs.resume_manifest_run_id }}
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-      KEYS_TOKEN: ${{ secrets.KEYS_TOKEN }}
-      KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
   stage2:
@@ -84,8 +82,6 @@ jobs:
       resume_manifest_run_id: ${{ inputs.resume_manifest_run_id }}
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-      KEYS_TOKEN: ${{ secrets.KEYS_TOKEN }}
-      KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
   stage3:
@@ -104,8 +100,6 @@ jobs:
       resume_manifest_run_id: ${{ inputs.resume_manifest_run_id }}
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-      KEYS_TOKEN: ${{ secrets.KEYS_TOKEN }}
-      KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
   stage4:
@@ -124,8 +118,6 @@ jobs:
       resume_manifest_run_id: ${{ inputs.resume_manifest_run_id }}
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-      KEYS_TOKEN: ${{ secrets.KEYS_TOKEN }}
-      KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
   stage5:
@@ -144,8 +136,6 @@ jobs:
       resume_manifest_run_id: ${{ inputs.resume_manifest_run_id }}
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-      KEYS_TOKEN: ${{ secrets.KEYS_TOKEN }}
-      KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
   stage6:
@@ -164,8 +154,6 @@ jobs:
       resume_manifest_run_id: ${{ inputs.resume_manifest_run_id }}
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-      KEYS_TOKEN: ${{ secrets.KEYS_TOKEN }}
-      KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
   stage7:
@@ -184,8 +172,6 @@ jobs:
       resume_manifest_run_id: ${{ inputs.resume_manifest_run_id }}
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-      KEYS_TOKEN: ${{ secrets.KEYS_TOKEN }}
-      KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
   stage8:
@@ -204,8 +190,6 @@ jobs:
       resume_manifest_run_id: ${{ inputs.resume_manifest_run_id }}
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-      KEYS_TOKEN: ${{ secrets.KEYS_TOKEN }}
-      KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
 
