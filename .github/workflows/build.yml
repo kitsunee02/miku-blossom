@@ -5,20 +5,20 @@ on:
   workflow_dispatch:
     inputs:
       manifest_branch:
-        description: "Manifest branch/tag override (blank = default from scripts/env.sh)"
+        description: "Bliss manifest branch or tag"
         type: string
-        default: ""
-        required: false
+        default: "voyager"
+        required: true
       lunch_target:
-        description: "Full lunch combo override (blank = default from scripts/env.sh)"
+        description: "Full lunch combo"
         type: string
-        default: ""
-        required: false
+        default: "bliss_blossom-ap4a-userdebug"
+        required: true
       build_target:
-        description: "Make target override (blank = default from scripts/env.sh)"
+        description: "Make target (Bliss default: blissify)"
         type: string
-        default: ""
-        required: false
+        default: "blissify"
+        required: true
       keys_release_tag:
         description: "Signing: tag of an earlier release whose *-keys.7z to reuse (blank = new keys, or the resumed run's)"
         type: string
