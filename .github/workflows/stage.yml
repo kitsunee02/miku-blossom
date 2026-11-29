@@ -210,8 +210,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="hsin-android15-blossom-$(date -u +%Y%m%d)-${GITHUB_RUN_ID}"
+          TAG="bliss-android15-blossom-$(date -u +%Y%m%d)-${GITHUB_RUN_ID}"
           gh release create "$TAG" "$ROM_ROOT"/release/* \
             --repo "$GITHUB_REPOSITORY" \
-            --title "HsinOS Android 15 for Redmi 9A (blossom) - $(date -u +%Y-%m-%d)" \
-            --notes "Unofficial test build for blossom. Built from HsinOS manifest branch ${HSIN_BRANCH}, lunch target ${LUNCH_TARGET}. Back up device data and critical partitions before flashing."
+            --title "Bliss Android 15 for Redmi 9A (blossom) - $(date -u +%Y-%m-%d)" \
+            --notes "Unofficial test build for blossom. Built from Bliss manifest branch ${HSIN_BRANCH}, lunch target ${LUNCH_TARGET}. Back up device data and critical partitions before flashing."

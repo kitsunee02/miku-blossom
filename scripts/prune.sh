@@ -8,7 +8,7 @@ cd "$SRC"
 CLANG_DIR=prebuilts/clang/host/linux-x86
 if [[ -d "$CLANG_DIR" ]]; then
   keep="$(grep -rhoE 'clang-r[0-9]+[a-z]?' build/soong build/make/core \
-    build/make/target vendor/hsin/build vendor/hsin/config 2>/dev/null \
+    build/make/target vendor/bliss/build vendor/bliss/config 2>/dev/null \
     | sort -u | tr '\n' ' ')"
   echo "[prune] clang revisions to keep: ${keep} clang-stable"
   for dir in "$CLANG_DIR"/clang-r*; do

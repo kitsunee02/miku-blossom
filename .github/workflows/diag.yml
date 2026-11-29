@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       hsin_branch:
-        description: "BlissOS manifest branch"
+        description: "Bliss manifest branch (stable_releases)"
         type: string
-        default: "blissify"
+        default: "voyager"
         required: true
 
 jobs:

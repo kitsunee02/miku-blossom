@@ -5,6 +5,13 @@ set -euo pipefail
 source "$(dirname "$0")/env.sh"
 cd "$SRC"
 
+# Bliss lists every device dependency in manifests/15.0/bliss.xml and has no
+# Hsin roomservice, so there is nothing to resolve.
+if [[ "$HSIN_PRODUCT" == bliss_* ]]; then
+  echo "[deps] Bliss product ($HSIN_PRODUCT): local manifest is complete, skipping roomservice"
+  exit 0
+fi
+
 ROOMSERVICE="vendor/hsin/build/tools/roomservice.py"
 if [[ ! -f "$ROOMSERVICE" ]]; then
   echo "::error::Hsin roomservice not found at $ROOMSERVICE after repo sync"

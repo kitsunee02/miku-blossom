@@ -1,4 +1,4 @@
-name: Check HsinOS configuration (blossom)
+name: Check BlissOS configuration (blossom)
 
 # Only a newer push cancels an older push-triggered check. Manual runs are never
 # cancelled by pushes and never cancel each other.
@@ -39,8 +39,8 @@ jobs:
       ROM_ROOT: /home/runner/rom
       ROM_VERSION: "15.0"
       DEVICE: blossom
-      HSIN_BRANCH: ${{ inputs.hsin_branch || 'Moon_fox' }}
-      LUNCH_TARGET: ${{ inputs.lunch_target || 'hsin_blossom-bp1a-userdebug' }}
+      HSIN_BRANCH: ${{ inputs.hsin_branch || 'voyager' }}
+      LUNCH_TARGET: ${{ inputs.lunch_target || 'bliss_blossom-ap4a-userdebug' }}
       BUILD_TARGET: nothing
       KEEP_GIT: "0"
     steps:
