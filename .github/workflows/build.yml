@@ -1,22 +1,22 @@
-name: Build HsinOS Android 15 (blossom)
+name: Build BlissOS Android 15 (blossom)
 
 on:
   workflow_dispatch:
     inputs:
       hsin_branch:
-        description: "HsinOS manifest branch"
+        description: "BlissOS manifest branch"
         type: string
-        default: "Moon_fox"
+        default: "voyager"
         required: true
       lunch_target:
         description: "Full lunch combo"
         type: string
-        default: "hsin_blossom-bp1a-userdebug"
+        default: "bliss_blossom-ap4a-userdebug"
         required: true
       build_target:
-        description: "Make target (HsinOS manifest README uses hsin)"
+        description: "Make target"
         type: string
-        default: "hsin"
+        default: "blissify"
         required: true
       keep_git:
         description: "Keep .repo project object databases (uses more disk)"
