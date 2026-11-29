@@ -15,8 +15,8 @@ mkdir -p "$HOME/bin"
 curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o "$HOME/bin/repo"
 chmod +x "$HOME/bin/repo"
 
-git config --global user.name "hsin-blossom-ci"
-git config --global user.email "ci@hsin-blossom.invalid"
+git config --global user.name "blossom-ci"
+git config --global user.email "ci@blossom-ci.invalid"
 git config --global color.ui false
 git config --global http.postBuffer 524288000
 git lfs install --skip-repo

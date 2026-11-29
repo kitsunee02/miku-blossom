@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Resolve device dependencies before the first pinned manifest is generated.
-# Only ROMs with a roomservice (ROM_ROOMSERVICE in roms/<rom>.env) need this; Hsin's
-# roomservice expects the local device manifest to be named hsin.xml.
+# Only ROMs with a roomservice (ROM_ROOMSERVICE in scripts/env.sh) need this. Some
+# expect the local device manifest to have a specific file name (see the ROM's docs).
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
 cd "$SRC"
@@ -16,6 +16,6 @@ if [[ ! -f "$ROM_ROOMSERVICE" ]]; then
   exit 1
 fi
 
-echo "[roomservice] resolving dependencies for $HSIN_PRODUCT (branch: $HSIN_BRANCH)"
-ROOMSERVICE_DEFAULT_BRANCH="$HSIN_BRANCH" \
-  python3 "$ROM_ROOMSERVICE" "$HSIN_PRODUCT" true
+echo "[roomservice] resolving dependencies for $ROM_PRODUCT (branch: $MANIFEST_BRANCH)"
+ROOMSERVICE_DEFAULT_BRANCH="$MANIFEST_BRANCH" \
+  python3 "$ROM_ROOMSERVICE" "$ROM_PRODUCT" true

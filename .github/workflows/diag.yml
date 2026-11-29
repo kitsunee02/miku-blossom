@@ -1,17 +1,11 @@
 name: Diagnose source disk usage
-run-name: Diagnose ${{ inputs.rom }} source disk usage
+run-name: Diagnose source disk usage
 
 on:
   workflow_dispatch:
     inputs:
-      rom:
-        description: "ROM profile (roms/<rom>.env)"
-        type: choice
-        options: [hsin, bliss]
-        default: hsin
-        required: true
-      hsin_branch:
-        description: "Manifest branch/tag override (blank = ROM default)"
+      manifest_branch:
+        description: "Manifest branch/tag override (blank = default from scripts/env.sh)"
         type: string
         default: ""
         required: false
@@ -24,19 +18,18 @@ jobs:
       ROM_ROOT: /home/runner/rom
       ROM_VERSION: "15.0"
       DEVICE: blossom
-      ROM: ${{ inputs.rom }}
-      HSIN_BRANCH: ${{ inputs.hsin_branch }}
+      MANIFEST_BRANCH: ${{ inputs.manifest_branch }}
       KEEP_GIT: "1"
     steps:
       - uses: actions/checkout@v7
         with:
-          path: hsin-blossom-ci
-      - run: hsin-blossom-ci/scripts/free-space.sh
-      - run: hsin-blossom-ci/scripts/disk-setup.sh /home/runner/rom 24
+          path: blossom-ci
+      - run: blossom-ci/scripts/free-space.sh
+      - run: blossom-ci/scripts/disk-setup.sh /home/runner/rom 24
       - run: |
-          hsin-blossom-ci/scripts/setup-runner.sh
-          echo "REPO_DIR=$GITHUB_WORKSPACE/hsin-blossom-ci" >> "$GITHUB_ENV"
-      - run: hsin-blossom-ci/scripts/sync.sh
+          blossom-ci/scripts/setup-runner.sh
+          echo "REPO_DIR=$GITHUB_WORKSPACE/blossom-ci" >> "$GITHUB_ENV"
+      - run: blossom-ci/scripts/sync.sh
       - name: Disk inventory
         if: always()
         run: |

@@ -9,19 +9,27 @@ export REPO_DIR="${REPO_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 export ROM_VERSION="${ROM_VERSION:-15.0}"
 export DEVICE="${DEVICE:-blossom}"
 
-# Select the ROM profile (roms/<rom>.env). Workflow inputs / env vars still override it.
-export ROM="${ROM:-hsin}"
-if [[ ! -f "$REPO_DIR/roms/$ROM.env" ]]; then
-  echo "::error::unknown ROM '$ROM' (no roms/$ROM.env)" >&2
-  return 1 2>/dev/null || exit 1
-fi
-source "$REPO_DIR/roms/$ROM.env"
+# ============================ EDIT FOR YOUR ROM ============================
+# BlissOS (Voyager) branch: lunch + the `blissify` make target, vanilla variant.
+ROM_NAME="BlissOS"                                   # shown in logs and release titles
+ROM_MANIFEST_URL="https://github.com/BlissRoms/stable_releases"
+ROM_BRANCH="voyager"                                  # manifest branch or refs/tags/...
+ROM_PRODUCT="bliss_blossom"                        # product name from the device tree
+ROM_LUNCH_TARGET="bliss_blossom-ap4a-userdebug"    # exact lunch combo
+ROM_BUILD_TARGET="blissify"                           # make target (bacon, ...)
+ROM_RELEASE_PREFIX="bliss-android15-blossom"
+ROM_BUILD_USERNAME="fiyuu"
+ROM_BUILD_HOSTNAME="fiyuu-blossom-ci"
+# Path of the ROM's roomservice script, or "" when the local manifest lists everything.
+ROM_ROOMSERVICE=""
+ROM_VENDOR_DIR="vendor/bliss"                      # holds build/ and config/ (clang pruning)
+# Extra exports as "KEY=value KEY2=value" (a caller's value wins), e.g. a build variant.
+ROM_EXPORTS="BLISS_BUILD_VARIANT=vanilla"
+# ===========================================================================
 
-# Variable names keep the HSIN_ prefix for compatibility with the workflows.
 export ROM_NAME ROM_RELEASE_PREFIX ROM_ROOMSERVICE ROM_VENDOR_DIR
-export HSIN_MANIFEST_URL="${HSIN_MANIFEST_URL:-$ROM_MANIFEST_URL}"
-export HSIN_BRANCH="${HSIN_BRANCH:-$ROM_BRANCH}"
-export HSIN_PRODUCT="${HSIN_PRODUCT:-$ROM_PRODUCT}"
+export MANIFEST_URL="${MANIFEST_URL:-$ROM_MANIFEST_URL}"
+export MANIFEST_BRANCH="${MANIFEST_BRANCH:-$ROM_BRANCH}"
 export LUNCH_TARGET="${LUNCH_TARGET:-$ROM_LUNCH_TARGET}"
 export BUILD_TARGET="${BUILD_TARGET:-$ROM_BUILD_TARGET}"
 export VARIANT="${VARIANT:-userdebug}"

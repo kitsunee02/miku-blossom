@@ -1,28 +1,22 @@
 name: Check ROM configuration (blossom)
-run-name: Check ${{ inputs.rom || 'hsin' }} configuration (blossom)
+run-name: Check ROM configuration (blossom)
 
 # Only a newer push cancels an older push-triggered check. Manual runs are never
 # cancelled by pushes and never cancel each other.
 concurrency:
-  group: blossom-config-check-${{ inputs.rom || 'hsin' }}-${{ github.event_name }}-${{ github.ref }}
+  group: blossom-config-check-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'push' }}
 
 on:
   workflow_dispatch:
     inputs:
-      rom:
-        description: "ROM profile (roms/<rom>.env)"
-        type: choice
-        options: [hsin, bliss]
-        default: hsin
-        required: true
-      hsin_branch:
-        description: "Manifest branch/tag override (blank = ROM default)"
+      manifest_branch:
+        description: "Manifest branch/tag override (blank = default from scripts/env.sh)"
         type: string
         default: ""
         required: false
       lunch_target:
-        description: "Full lunch combo override (blank = ROM default)"
+        description: "Full lunch combo override (blank = default from scripts/env.sh)"
         type: string
         default: ""
         required: false
@@ -32,7 +26,6 @@ on:
         default: false
   push:
     paths:
-      - "roms/**"
       - "manifests/**"
       - "patches/**"
       - "overrides/**"
@@ -47,15 +40,14 @@ jobs:
       ROM_ROOT: /home/runner/rom
       ROM_VERSION: "15.0"
       DEVICE: blossom
-      ROM: ${{ inputs.rom || 'hsin' }}
-      HSIN_BRANCH: ${{ inputs.hsin_branch }}
+      MANIFEST_BRANCH: ${{ inputs.manifest_branch }}
       LUNCH_TARGET: ${{ inputs.lunch_target }}
       BUILD_TARGET: nothing
       KEEP_GIT: "0"
     steps:
       - uses: actions/checkout@v7
         with:
-          path: hsin-blossom-ci
+          path: blossom-ci
       - name: Validate private terminal configuration
         if: inputs.debug_terminal
         env:
@@ -66,11 +58,11 @@ jobs:
           [[ -n "$TS_OAUTH_CLIENT_ID" ]] || { echo "::error::Missing repository secret TS_OAUTH_CLIENT_ID"; exit 1; }
           [[ -n "$TS_OAUTH_SECRET" ]] || { echo "::error::Missing repository secret TS_OAUTH_SECRET"; exit 1; }
           [[ -n "$CI_SSH_PUBLIC_KEY" ]] || { echo "::error::Missing repository secret CI_SSH_PUBLIC_KEY"; exit 1; }
-      - run: hsin-blossom-ci/scripts/free-space.sh
-      - run: hsin-blossom-ci/scripts/disk-setup.sh /home/runner/rom 24
+      - run: blossom-ci/scripts/free-space.sh
+      - run: blossom-ci/scripts/disk-setup.sh /home/runner/rom 24
       - run: |
-          hsin-blossom-ci/scripts/setup-runner.sh
-          echo "REPO_DIR=$GITHUB_WORKSPACE/hsin-blossom-ci" >> "$GITHUB_ENV"
+          blossom-ci/scripts/setup-runner.sh
+          echo "REPO_DIR=$GITHUB_WORKSPACE/blossom-ci" >> "$GITHUB_ENV"
       - name: Join private Tailscale network
         if: inputs.debug_terminal
         uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
@@ -78,23 +70,23 @@ jobs:
           oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
           tags: tag:ci
-          hostname: hsin-blossom-${{ github.run_id }}-check
+          hostname: blossom-${{ github.run_id }}-check
 
       - name: Start read-only private SSH terminal
         if: inputs.debug_terminal
         env:
           CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
           STAGE: check
-        run: bash hsin-blossom-ci/scripts/start-debug-ssh.sh
-      - run: hsin-blossom-ci/scripts/sync.sh
-      - run: hsin-blossom-ci/scripts/apply-patches.sh
-      - run: hsin-blossom-ci/scripts/prune.sh
+        run: bash blossom-ci/scripts/start-debug-ssh.sh
+      - run: blossom-ci/scripts/sync.sh
+      - run: blossom-ci/scripts/apply-patches.sh
+      - run: blossom-ci/scripts/prune.sh
       - name: Lunch and run m nothing
         run: |
           DEADLINE=$(( $(date +%s) + 60 * 60 ))
-          hsin-blossom-ci/scripts/build-stage.sh "$DEADLINE" 0 nothing
+          blossom-ci/scripts/build-stage.sh "$DEADLINE" 0 nothing
           S=$(cat "$ROM_ROOT/status" 2>/dev/null || echo failed)
-          echo "### ${ROM} config check: $S" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Config check: $S" >> "$GITHUB_STEP_SUMMARY"
           if [[ "$S" != done ]]; then
             tail -n 160 "$ROM_ROOT/src/out/error.log" 2>/dev/null || true
             exit 1
@@ -105,7 +97,7 @@ jobs:
           mkdir -p /home/runner/rom/diagnostics
           MK=$(ls /home/runner/rom/src/out/soong/Android-*.mk 2>/dev/null | head -n1)
           if [[ -n "$MK" ]]; then
-            python3 hsin-blossom-ci/scripts/find-dupes.py "$MK" | tee /home/runner/rom/diagnostics/duplicate-modules.txt | head -n 300
+            python3 blossom-ci/scripts/find-dupes.py "$MK" | tee /home/runner/rom/diagnostics/duplicate-modules.txt | head -n 300
           else
             echo "no generated Android-*.mk (Soong did not finish)"
           fi
@@ -118,7 +110,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: hsin-config-error
+          name: config-error
           path: |
             /home/runner/rom/src/out/error.log
             /home/runner/rom/src/out/soong.log

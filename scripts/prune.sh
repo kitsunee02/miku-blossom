@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Remove CI-unneeded clang revisions and, by default, repo git object databases.
-# Set KEEP_GIT=1 if a future Hsin build step needs git history/object access.
+# Set KEEP_GIT=1 if a future build step needs git history/object access.
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
 cd "$SRC"
@@ -33,7 +33,7 @@ sudo btrfs filesystem usage -T "$ROM_ROOT" 2>/dev/null | head -8 || true
 # else in the tree references (see scripts/trim.py). Set TRIM=0 to skip.
 if [[ "${TRIM:-1}" == 1 ]]; then
   mkdir -p "$ROM_ROOT/diagnostics"
-  python3 "$REPO_DIR/scripts/trim.py" "$SRC" "$REPO_DIR/manifests/$ROM_VERSION/$ROM/trim.list" \
+  python3 "$REPO_DIR/scripts/trim.py" "$SRC" "$REPO_DIR/manifests/$ROM_VERSION/trim.list" \
     --apply --report "$ROM_ROOT/diagnostics/trim-report.txt"
   df -h "$ROM_ROOT"
 fi

@@ -69,7 +69,7 @@ sudo install -m 600 -o "$SSH_USER" -g "$SSH_USER" "$TMP_KEY" "$HOME_DIR/.ssh/aut
 # Bind sshd only to the private Tailscale interface. Do not listen on the
 # runner's public or ordinary network interfaces.
 sudo install -d -m 755 /etc/ssh/sshd_config.d
-sudo tee /etc/ssh/sshd_config.d/00-hsin-private-debug.conf >/dev/null <<EOF
+sudo tee /etc/ssh/sshd_config.d/00-private-debug.conf >/dev/null <<EOF
 AddressFamily inet
 ListenAddress $TAILSCALE_IP
 Port 22
@@ -116,7 +116,7 @@ fi
   printf -- '- Tailscale address: `%s`\n' "$TAILSCALE_IP"
   printf -- '- SSH account: `%s` (no sudo; workspace read access only)\n' "$SSH_USER"
   printf '%s\n' '- Connect from a device on the same tailnet:' ''
-  printf '  `ssh -i ~/.ssh/miku-blossom-ci %s@%s`\n' "$SSH_USER" "$TAILSCALE_IP"
+  printf '  `ssh -i ~/.ssh/blossom-ci %s@%s`\n' "$SSH_USER" "$TAILSCALE_IP"
   printf '%s\n' '' 'This address is reachable only through your Tailscale network. The terminal closes when this stage ends.'
 } >> "$GITHUB_STEP_SUMMARY"
 

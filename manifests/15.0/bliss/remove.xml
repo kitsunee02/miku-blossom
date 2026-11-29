@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- No additional CI-only removals: every AOSP project not removed by the
-     HsinOS snippets/remove.xml (the projects Miku replaces) stays synced,
-     because Soong parses all Android.bp files and fails on undefined modules. -->
-<manifest>
-</manifest>

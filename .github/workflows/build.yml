@@ -1,27 +1,21 @@
 name: Build ROM (blossom)
-run-name: Build ${{ inputs.rom }} for blossom${{ inputs.resume_run_id && format(' (resume {0})', inputs.resume_run_id) || '' }}
+run-name: Build ROM for blossom${{ inputs.resume_run_id && format(' (resume {0})', inputs.resume_run_id) || '' }}
 
 on:
   workflow_dispatch:
     inputs:
-      rom:
-        description: "ROM profile (roms/<rom>.env)"
-        type: choice
-        options: [hsin, bliss]
-        default: hsin
-        required: true
-      hsin_branch:
-        description: "Manifest branch/tag override (blank = ROM default)"
+      manifest_branch:
+        description: "Manifest branch/tag override (blank = default from scripts/env.sh)"
         type: string
         default: ""
         required: false
       lunch_target:
-        description: "Full lunch combo override (blank = ROM default)"
+        description: "Full lunch combo override (blank = default from scripts/env.sh)"
         type: string
         default: ""
         required: false
       build_target:
-        description: "Make target override (blank = ROM default)"
+        description: "Make target override (blank = default from scripts/env.sh)"
         type: string
         default: ""
         required: false
@@ -52,7 +46,7 @@ permissions:
   statuses: write
 
 concurrency:
-  group: blossom-build-${{ inputs.rom }}-${{ github.ref }}
+  group: blossom-build-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -60,8 +54,7 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 1
-      rom: ${{ inputs.rom }}
-      hsin_branch: ${{ inputs.hsin_branch }}
+      manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
       keep_git: ${{ inputs.keep_git }}
@@ -79,8 +72,7 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 2
-      rom: ${{ inputs.rom }}
-      hsin_branch: ${{ inputs.hsin_branch }}
+      manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
       keep_git: ${{ inputs.keep_git }}
@@ -98,8 +90,7 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 3
-      rom: ${{ inputs.rom }}
-      hsin_branch: ${{ inputs.hsin_branch }}
+      manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
       keep_git: ${{ inputs.keep_git }}
@@ -117,8 +108,7 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 4
-      rom: ${{ inputs.rom }}
-      hsin_branch: ${{ inputs.hsin_branch }}
+      manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
       keep_git: ${{ inputs.keep_git }}
@@ -136,8 +126,7 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 5
-      rom: ${{ inputs.rom }}
-      hsin_branch: ${{ inputs.hsin_branch }}
+      manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
       keep_git: ${{ inputs.keep_git }}
@@ -155,8 +144,7 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 6
-      rom: ${{ inputs.rom }}
-      hsin_branch: ${{ inputs.hsin_branch }}
+      manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
       keep_git: ${{ inputs.keep_git }}
@@ -174,8 +162,7 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 7
-      rom: ${{ inputs.rom }}
-      hsin_branch: ${{ inputs.hsin_branch }}
+      manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
       keep_git: ${{ inputs.keep_git }}
@@ -193,8 +180,7 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 8
-      rom: ${{ inputs.rom }}
-      hsin_branch: ${{ inputs.hsin_branch }}
+      manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
       keep_git: ${{ inputs.keep_git }}
