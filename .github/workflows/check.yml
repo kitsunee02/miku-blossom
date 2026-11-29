@@ -10,14 +10,14 @@ on:
   workflow_dispatch:
     inputs:
       hsin_branch:
-        description: "HsinOS manifest branch"
+        description: "Bliss manifest branch"
         type: string
-        default: "Moon_fox"
+        default: "voyager"
         required: true
       lunch_target:
         description: "Full lunch combo"
         type: string
-        default: "hsin_blossom-bp1a-userdebug"
+        default: "bliss_blossom-ap4a-userdebug"
         required: true
       debug_terminal:
         description: "Enable private SSH terminal while checking configuration (requires Tailscale secrets)"
