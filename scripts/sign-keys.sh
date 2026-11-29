@@ -36,7 +36,7 @@ case "$cmd" in
     P="$(mktemp -d)"; trap 'rm -rf "$P"' EXIT
     mkdir -p "$P/keys"
     cp -a "$HOME/.android-certs" "$P/android-certs"
-    ( cd "$ROM_KEYS_DIR" && tar --exclude=./.git --exclude=./venv -cf - . ) | tar -xf - -C "$P/keys"
+    ( cd "$ROM_KEYS_DIR" && tar --dereference --exclude=./.git --exclude=./venv -cf - . ) | tar -xf - -C "$P/keys"
     mkdir -p "$(dirname "$out")"; rm -f "$out"
     out_abs="$(cd "$(dirname "$out")" && pwd)/$(basename "$out")"
     ( cd "$P" && 7z a -t7z -mhe=on -mx=5 -p"$KEYS_PASSPHRASE" -bso0 -bsp0 "$out_abs" android-certs keys )
