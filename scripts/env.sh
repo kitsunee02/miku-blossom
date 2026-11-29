@@ -9,13 +9,23 @@ export REPO_DIR="${REPO_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 export ROM_VERSION="${ROM_VERSION:-15.0}"
 export DEVICE="${DEVICE:-blossom}"
 
-# Select the ROM profile (roms/<rom>.env). Workflow inputs / env vars still override it.
-export ROM="${ROM:-hsin}"
-if [[ ! -f "$REPO_DIR/roms/$ROM.env" ]]; then
-  echo "::error::unknown ROM '$ROM' (no roms/$ROM.env)" >&2
-  return 1 2>/dev/null || exit 1
-fi
-source "$REPO_DIR/roms/$ROM.env"
+# ============================ EDIT FOR YOUR ROM ============================
+# One ROM per branch: copy this template branch, then edit this block.
+ROM_NAME="MyROM"                                   # shown in logs and release titles
+ROM_MANIFEST_URL="https://github.com/example/manifest.git"
+ROM_BRANCH="main"                                  # manifest branch or refs/tags/...
+ROM_PRODUCT="myrom_blossom"                        # product name from the device tree
+ROM_LUNCH_TARGET="myrom_blossom-bp1a-userdebug"    # exact lunch combo
+ROM_BUILD_TARGET="bacon"                           # make target (bacon, hsin, blissify, ...)
+ROM_RELEASE_PREFIX="myrom-android15-blossom"
+ROM_BUILD_USERNAME="ci"
+ROM_BUILD_HOSTNAME="blossom-ci"
+# Path of the ROM's roomservice script, or "" when the local manifest lists everything.
+ROM_ROOMSERVICE=""
+ROM_VENDOR_DIR="vendor/myrom"                      # holds build/ and config/ (clang pruning)
+# Extra exports as "KEY=value KEY2=value" (a caller's value wins), e.g. a build variant.
+ROM_EXPORTS=""
+# ===========================================================================
 
 # Variable names keep the HSIN_ prefix for compatibility with the workflows.
 export ROM_NAME ROM_RELEASE_PREFIX ROM_ROOMSERVICE ROM_VENDOR_DIR

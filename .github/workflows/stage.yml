@@ -4,7 +4,6 @@ on:
   workflow_call:
     inputs:
       stage: { type: number, required: true }
-      rom: { type: string, required: true }
       hsin_branch: { type: string, required: false, default: "" }
       lunch_target: { type: string, required: false, default: "" }
       build_target: { type: string, required: false, default: "" }
@@ -37,7 +36,6 @@ jobs:
       ROM_ROOT: /home/runner/rom
       ROM_VERSION: "15.0"
       DEVICE: blossom
-      ROM: ${{ inputs.rom }}
       HSIN_BRANCH: ${{ inputs.hsin_branch }}
       LUNCH_TARGET: ${{ inputs.lunch_target }}
       BUILD_TARGET: ${{ inputs.build_target }}
@@ -92,7 +90,7 @@ jobs:
           oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
           tags: tag:ci
-          hostname: hsin-blossom-${{ github.run_id }}-s${{ inputs.stage }}
+          hostname: blossom-${{ github.run_id }}-s${{ inputs.stage }}
 
       - name: Start read-only private SSH terminal
         if: inputs.debug_terminal
@@ -158,7 +156,7 @@ jobs:
           S=$(cat "$ROM_ROOT/status" 2>/dev/null || echo failed)
           echo "status=$S" >> "$GITHUB_OUTPUT"
           if [[ "$S" == done ]]; then echo "done=true" >> "$GITHUB_OUTPUT"; else echo "done=false" >> "$GITHUB_OUTPUT"; fi
-          echo "### ${ROM} stage $STAGE: $S" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Stage $STAGE: $S" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload build error logs
         if: steps.result.outputs.status == 'failed' || failure()
@@ -191,7 +189,7 @@ jobs:
         if: steps.result.outputs.status == 'failed'
         run: |
           tail -n 200 "$ROM_ROOT/src/out/error.log" 2>/dev/null || true
-          echo "::error::${ROM} build failed. See error-log-stage-$STAGE."
+          echo "::error::Build failed. See error-log-stage-$STAGE."
           exit 1
 
       - name: Collect ROM package
@@ -202,7 +200,7 @@ jobs:
         if: steps.result.outputs.status == 'done'
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ inputs.rom }}-Android15-blossom
+          name: ROM-Android15-blossom
           path: /home/runner/rom/release
           compression-level: 0
           retention-days: 30

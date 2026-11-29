@@ -1,0 +1,2 @@
+# TEMPLATE: paths (repo roots or sub-dirs) scripts/trim.py may delete when nothing references them.
+# Leave empty at first; add entries only to save disk space.

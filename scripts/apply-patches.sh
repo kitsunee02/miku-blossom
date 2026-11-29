@@ -5,7 +5,7 @@ set -euo pipefail
 source "$(dirname "$0")/env.sh"
 cd "$SRC"
 
-PDIR="$REPO_DIR/patches/$ROM_VERSION/$ROM"
+PDIR="$REPO_DIR/patches/$ROM_VERSION"
 if [[ -d "$PDIR" ]]; then
   while IFS= read -r -d '' patch_file; do
     relative="${patch_file#$PDIR/}"
@@ -21,10 +21,10 @@ if [[ -d "$PDIR" ]]; then
   done < <(find "$PDIR" -type f -name '*.patch' -print0 | sort -z)
 fi
 
-ODIR="$REPO_DIR/overrides/$ROM_VERSION/$ROM"
+ODIR="$REPO_DIR/overrides/$ROM_VERSION"
 if [[ -d "$ODIR" ]] && [[ -n "$(find "$ODIR" -type f ! -name .gitkeep -print -quit)" ]]; then
   rsync -a --exclude .gitkeep "$ODIR/" "$SRC/"
-  echo "[override] copied overrides/$ROM_VERSION/$ROM"
+  echo "[override] copied overrides/$ROM_VERSION"
 fi
 
 HOOK="$PDIR/fixups.sh"

@@ -39,7 +39,7 @@ if [[ -n "$PINNED" ]]; then
   sync_cmd=(repo sync -m pinned.xml "${SYNC_ARGS[@]}")
 else
   mkdir -p .repo/local_manifests
-  cp "$REPO_DIR/manifests/$ROM_VERSION/$ROM/"*.xml .repo/local_manifests/
+  cp "$REPO_DIR/manifests/$ROM_VERSION/"*.xml .repo/local_manifests/
   sync_cmd=(repo sync "${SYNC_ARGS[@]}")
 fi
 
