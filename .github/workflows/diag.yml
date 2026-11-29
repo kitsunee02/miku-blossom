@@ -1,12 +1,12 @@
-name: Diagnose HsinOS source disk usage
+name: Diagnose BlissOS source disk usage
 
 on:
   workflow_dispatch:
     inputs:
       hsin_branch:
-        description: "HsinOS manifest branch"
+        description: "BlissOS manifest branch"
         type: string
-        default: "Moon_fox"
+        default: "blissify"
         required: true
 
 jobs:
@@ -18,8 +18,8 @@ jobs:
       ROM_VERSION: "15.0"
       DEVICE: blossom
       HSIN_BRANCH: ${{ inputs.hsin_branch }}
-      LUNCH_TARGET: hsin_blossom-bp1a-userdebug
-      BUILD_TARGET: hsin
+      LUNCH_TARGET: bliss_blossom-ap4a-userdebug
+      BUILD_TARGET: blissify
       KEEP_GIT: "1"
     steps:
       - uses: actions/checkout@v7
