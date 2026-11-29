@@ -20,7 +20,7 @@ on:
         default: ""
         required: false
       keys_release_tag:
-        description: "Signing: tag of an earlier release whose *-keys.zip to reuse (blank = new keys, or the resumed run's)"
+        description: "Signing: tag of an earlier release whose *-keys.7z to reuse (blank = new keys, or the resumed run's)"
         type: string
         default: ""
         required: false

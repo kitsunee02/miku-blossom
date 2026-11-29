@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Release signing keys, using the maintainer's own key repo and gen_keys.py.
 #   generate        clone $ROM_KEYS_REPO into $ROM_KEYS_DIR, venv + pip, ./gen_keys.py
-#   pack <file>     zip ~/.android-certs + $ROM_KEYS_DIR, AES-256 password-protected .zip (KEYS_PASSPHRASE)
+#   pack <file>     zip ~/.android-certs + $ROM_KEYS_DIR, AES-256 password-protected .7z, file names hidden (KEYS_PASSPHRASE)
 #   restore <file>  decrypt and put both folders back, so the same keys are reused
 # Run from anywhere after `repo sync`; everything happens relative to $SRC.
 set -euo pipefail
@@ -38,7 +38,7 @@ case "$cmd" in
     ( cd "$ROM_KEYS_DIR" && tar --exclude=./.git --exclude=./venv -cf - . ) | tar -xf - -C "$P/keys"
     mkdir -p "$(dirname "$out")"; rm -f "$out"
     out_abs="$(cd "$(dirname "$out")" && pwd)/$(basename "$out")"
-    ( cd "$P" && 7z a -tzip -mem=AES256 -p"$KEYS_PASSPHRASE" -bso0 -bsp0 "$out_abs" android-certs keys )
+    ( cd "$P" && 7z a -t7z -mhe=on -mx=5 -p"$KEYS_PASSPHRASE" -bso0 -bsp0 "$out_abs" android-certs keys )
     echo "[sign] packed encrypted keys -> $out"
     ;;
   restore)
