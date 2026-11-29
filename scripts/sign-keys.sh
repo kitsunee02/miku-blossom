@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Release signing keys, using the maintainer's own key repo and gen_keys.py.
 #   generate        clone $ROM_KEYS_REPO into $ROM_KEYS_DIR, venv + pip, ./gen_keys.py
-#   pack <file>     zip ~/.android-certs + $ROM_KEYS_DIR, encrypt (gpg AES256, KEYS_PASSPHRASE)
+#   pack <file>     zip ~/.android-certs + $ROM_KEYS_DIR, AES-256 password-protected .zip (KEYS_PASSPHRASE)
 #   restore <file>  decrypt and put both folders back, so the same keys are reused
 # Run from anywhere after `repo sync`; everything happens relative to $SRC.
 set -euo pipefail
@@ -36,18 +36,15 @@ case "$cmd" in
     mkdir -p "$P/keys"
     cp -a "$HOME/.android-certs" "$P/android-certs"
     ( cd "$ROM_KEYS_DIR" && tar --exclude=./.git --exclude=./venv -cf - . ) | tar -xf - -C "$P/keys"
-    ( cd "$P" && zip -qr keys.zip android-certs keys )
     mkdir -p "$(dirname "$out")"; rm -f "$out"
-    gpg --batch --yes --quiet --pinentry-mode loopback --symmetric --cipher-algo AES256 \
-        --s2k-digest-algo SHA512 --s2k-count 65011712 --passphrase "$KEYS_PASSPHRASE" \
-        -o "$out" "$P/keys.zip"
+    out_abs="$(cd "$(dirname "$out")" && pwd)/$(basename "$out")"
+    ( cd "$P" && 7z a -tzip -mem=AES256 -p"$KEYS_PASSPHRASE" -bso0 -bsp0 "$out_abs" android-certs keys )
     echo "[sign] packed encrypted keys -> $out"
     ;;
   restore)
     in="${2:?restore needs the encrypted file}"; pass
     P="$(mktemp -d)"; trap 'rm -rf "$P"' EXIT
-    gpg --batch --yes --quiet --pinentry-mode loopback --passphrase "$KEYS_PASSPHRASE" -o "$P/keys.zip" -d "$in"
-    unzip -q "$P/keys.zip" -d "$P/x"
+    7z x -p"$KEYS_PASSPHRASE" -o"$P/x" -y -bso0 -bsp0 "$in" >/dev/null || { echo "::error::could not open $in (wrong KEYS_PASSPHRASE?)"; exit 1; }
     [[ -d "$P/x/android-certs" && -f "$P/x/keys/keys.mk" ]] || { echo "::error::bad keys archive layout"; exit 1; }
     rm -rf "$HOME/.android-certs" "$ROM_KEYS_DIR"
     mkdir -p "$HOME/.android-certs" "$ROM_KEYS_DIR"

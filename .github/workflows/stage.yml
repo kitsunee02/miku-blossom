@@ -171,20 +171,20 @@ jobs:
         run: |
           mkdir -p "$ROM_ROOT/keys-in"
           gh release download "${{ inputs.keys_release_tag }}" --repo "$GITHUB_REPOSITORY" \
-            -p '*-keys.zip.gpg' -D "$ROM_ROOT/keys-in"
-          mv "$ROM_ROOT"/keys-in/*-keys.zip.gpg "$ROM_ROOT/keys-in/signing-keys.zip.gpg"
+            -p '*-keys.zip' -D "$ROM_ROOT/keys-in"
+          mv "$ROM_ROOT"/keys-in/*-keys.zip "$ROM_ROOT/keys-in/signing-keys.zip"
 
       - name: Install signing keys
         if: steps.sign.outputs.enabled == '1'
         env:
           KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
         run: |
-          if [[ -f "$ROM_ROOT/keys-in/signing-keys.zip.gpg" ]]; then
-            blossom-ci/scripts/sign-keys.sh restore "$ROM_ROOT/keys-in/signing-keys.zip.gpg"
-            mkdir -p "$ROM_ROOT/keys-out"; cp "$ROM_ROOT/keys-in/signing-keys.zip.gpg" "$ROM_ROOT/keys-out/"
+          if [[ -f "$ROM_ROOT/keys-in/signing-keys.zip" ]]; then
+            blossom-ci/scripts/sign-keys.sh restore "$ROM_ROOT/keys-in/signing-keys.zip"
+            mkdir -p "$ROM_ROOT/keys-out"; cp "$ROM_ROOT/keys-in/signing-keys.zip" "$ROM_ROOT/keys-out/"
           else
             blossom-ci/scripts/sign-keys.sh generate
-            blossom-ci/scripts/sign-keys.sh pack "$ROM_ROOT/keys-out/signing-keys.zip.gpg"
+            blossom-ci/scripts/sign-keys.sh pack "$ROM_ROOT/keys-out/signing-keys.zip"
           fi
 
       - name: Upload signing keys (encrypted)
@@ -192,7 +192,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: signing-keys
-          path: /home/runner/rom/keys-out/signing-keys.zip.gpg
+          path: /home/runner/rom/keys-out/signing-keys.zip
           retention-days: 30
           if-no-files-found: error
 
@@ -259,8 +259,8 @@ jobs:
         if: steps.result.outputs.status == 'done' && steps.sign.outputs.enabled == '1'
         run: |
           source blossom-ci/scripts/env.sh
-          F="$ROM_ROOT/release/${ROM_RELEASE_PREFIX%%-*}-keys.zip.gpg"
-          cp "$ROM_ROOT/keys-out/signing-keys.zip.gpg" "$F"
+          F="$ROM_ROOT/release/${ROM_RELEASE_PREFIX%%-*}-keys.zip"
+          cp "$ROM_ROOT/keys-out/signing-keys.zip" "$F"
           ( cd "$ROM_ROOT/release" && sha256sum "$(basename "$F")" >> SHA256SUMS )
           ls -lh "$ROM_ROOT/release"
 
