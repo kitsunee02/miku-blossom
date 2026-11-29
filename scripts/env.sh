@@ -23,11 +23,15 @@ ROM_BUILD_HOSTNAME="blossom-ci"
 # Path of the ROM's roomservice script, or "" when the local manifest lists everything.
 ROM_ROOMSERVICE=""
 ROM_VENDOR_DIR="vendor/myrom"                      # holds build/ and config/ (clang pruning)
+# Release signing (optional). Repo with PRE-GENERATED keys (must be private) and where the ROM
+# looks for them (e.g. vendor/bliss-priv/keys). Needs the KEYS_TOKEN repository secret.
+ROM_KEYS_REPO=""
+ROM_KEYS_DIR=""
 # Extra exports as "KEY=value KEY2=value" (a caller's value wins), e.g. a build variant.
 ROM_EXPORTS=""
 # ===========================================================================
 
-export ROM_NAME ROM_RELEASE_PREFIX ROM_ROOMSERVICE ROM_VENDOR_DIR
+export ROM_NAME ROM_RELEASE_PREFIX ROM_ROOMSERVICE ROM_VENDOR_DIR ROM_KEYS_REPO ROM_KEYS_DIR
 export MANIFEST_URL="${MANIFEST_URL:-$ROM_MANIFEST_URL}"
 export MANIFEST_BRANCH="${MANIFEST_BRANCH:-$ROM_BRANCH}"
 export LUNCH_TARGET="${LUNCH_TARGET:-$ROM_LUNCH_TARGET}"
