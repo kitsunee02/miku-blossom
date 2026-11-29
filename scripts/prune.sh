@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Remove CI-unneeded clang revisions and, by default, repo git object databases.
-# Set KEEP_GIT=1 if a future Hsin build step needs git history/object access.
+# Set KEEP_GIT=1 if a future build step needs git history/object access.
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
 cd "$SRC"

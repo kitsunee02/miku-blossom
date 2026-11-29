@@ -7,7 +7,7 @@ Staged, resumable GitHub Actions build for the Redmi 9A (`blossom`). **`main` is
 | Branch | Purpose |
 |---|---|
 | `main` | this template (no ROM-specific settings) |
-| `hsin` | HsinOS build config |
+| `hsin` | HsinOS build config (separate branch; older layout) |
 | `bliss-15` | BlissOS (Voyager) build config |
 
 ## Starting a new ROM branch

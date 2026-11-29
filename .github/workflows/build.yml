@@ -4,7 +4,7 @@ run-name: Build ROM for blossom${{ inputs.resume_run_id && format(' (resume {0})
 on:
   workflow_dispatch:
     inputs:
-      hsin_branch:
+      manifest_branch:
         description: "Manifest branch/tag override (blank = default from scripts/env.sh)"
         type: string
         default: ""
@@ -54,7 +54,7 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 1
-      hsin_branch: ${{ inputs.hsin_branch }}
+      manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
       keep_git: ${{ inputs.keep_git }}
@@ -72,7 +72,7 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 2
-      hsin_branch: ${{ inputs.hsin_branch }}
+      manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
       keep_git: ${{ inputs.keep_git }}
@@ -90,7 +90,7 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 3
-      hsin_branch: ${{ inputs.hsin_branch }}
+      manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
       keep_git: ${{ inputs.keep_git }}
@@ -108,7 +108,7 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 4
-      hsin_branch: ${{ inputs.hsin_branch }}
+      manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
       keep_git: ${{ inputs.keep_git }}
@@ -126,7 +126,7 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 5
-      hsin_branch: ${{ inputs.hsin_branch }}
+      manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
       keep_git: ${{ inputs.keep_git }}
@@ -144,7 +144,7 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 6
-      hsin_branch: ${{ inputs.hsin_branch }}
+      manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
       keep_git: ${{ inputs.keep_git }}
@@ -162,7 +162,7 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 7
-      hsin_branch: ${{ inputs.hsin_branch }}
+      manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
       keep_git: ${{ inputs.keep_git }}
@@ -180,7 +180,7 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 8
-      hsin_branch: ${{ inputs.hsin_branch }}
+      manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
       keep_git: ${{ inputs.keep_git }}

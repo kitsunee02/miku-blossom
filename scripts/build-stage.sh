@@ -51,7 +51,7 @@ if [[ -z "${BUILD_MEM_HIGH:-}" ]]; then
   _total_mb=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
   BUILD_MEM_HIGH="$(( _total_mb - 3500 ))M"
 fi
-CG=/sys/fs/cgroup/hsinbuild
+CG=/sys/fs/cgroup/blossombuild
 if [[ -f /sys/fs/cgroup/cgroup.controllers ]] && grep -qw memory /sys/fs/cgroup/cgroup.controllers; then
   sudo sh -c "echo +memory > /sys/fs/cgroup/cgroup.subtree_control" 2>/dev/null || true
   if sudo mkdir -p "$CG" 2>/dev/null \

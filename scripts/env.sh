@@ -16,7 +16,7 @@ ROM_MANIFEST_URL="https://github.com/example/manifest.git"
 ROM_BRANCH="main"                                  # manifest branch or refs/tags/...
 ROM_PRODUCT="myrom_blossom"                        # product name from the device tree
 ROM_LUNCH_TARGET="myrom_blossom-bp1a-userdebug"    # exact lunch combo
-ROM_BUILD_TARGET="bacon"                           # make target (bacon, hsin, blissify, ...)
+ROM_BUILD_TARGET="bacon"                           # make target (bacon, ...)
 ROM_RELEASE_PREFIX="myrom-android15-blossom"
 ROM_BUILD_USERNAME="ci"
 ROM_BUILD_HOSTNAME="blossom-ci"
@@ -27,11 +27,9 @@ ROM_VENDOR_DIR="vendor/myrom"                      # holds build/ and config/ (c
 ROM_EXPORTS=""
 # ===========================================================================
 
-# Variable names keep the HSIN_ prefix for compatibility with the workflows.
 export ROM_NAME ROM_RELEASE_PREFIX ROM_ROOMSERVICE ROM_VENDOR_DIR
-export HSIN_MANIFEST_URL="${HSIN_MANIFEST_URL:-$ROM_MANIFEST_URL}"
-export HSIN_BRANCH="${HSIN_BRANCH:-$ROM_BRANCH}"
-export HSIN_PRODUCT="${HSIN_PRODUCT:-$ROM_PRODUCT}"
+export MANIFEST_URL="${MANIFEST_URL:-$ROM_MANIFEST_URL}"
+export MANIFEST_BRANCH="${MANIFEST_BRANCH:-$ROM_BRANCH}"
 export LUNCH_TARGET="${LUNCH_TARGET:-$ROM_LUNCH_TARGET}"
 export BUILD_TARGET="${BUILD_TARGET:-$ROM_BUILD_TARGET}"
 export VARIANT="${VARIANT:-userdebug}"
