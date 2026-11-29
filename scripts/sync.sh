@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sync HsinOS Android 15 and the blossom local manifest.
+# Sync the selected ROM (Android 15) and the blossom local manifest.
 # Usage: sync.sh [pinned-manifest.xml]
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
@@ -39,7 +39,7 @@ if [[ -n "$PINNED" ]]; then
   sync_cmd=(repo sync -m pinned.xml "${SYNC_ARGS[@]}")
 else
   mkdir -p .repo/local_manifests
-  cp "$REPO_DIR/manifests/$ROM_VERSION/"*.xml .repo/local_manifests/
+  cp "$REPO_DIR/manifests/$ROM_VERSION/$ROM/"*.xml .repo/local_manifests/
   sync_cmd=(repo sync "${SYNC_ARGS[@]}")
 fi
 

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+
+  <remote name="Fiyuu" fetch="https://github.com/kitsunee02" />
+  <remote name="gh" fetch="https://github.com" />
+
+  <project name="device_xiaomi_blossom" path="device/xiaomi/blossom" remote="Fiyuu" revision="hsin" />
+
+  <project name="Jayedkhan800/android_device_mediatek_sepolicy_vndr" path="device/mediatek/sepolicy_vndr" remote="gh" revision="lineage-22" />
+
+  <project name="HaiKito18/vendor_xiaomi_miuicamera" path="vendor/xiaomi/miuicamera" remote="gh" revision="main" />
+
+  <project name="proprietary_vendor_xiaomi_blossom" path="vendor/xiaomi/blossom" remote="Fiyuu" revision="lineage-22.2" />
+
+  <project path="hardware/mediatek" name="AsTechpro20/android_hardware_mediatek" remote="gh" revision="lineage-22.2" />
+
+  <!-- Hsin's Launcher3 fork is built on Lineage's Trebuchet and needs
+       org.lineageos.platform (lineage-sdk), which this tree does not carry.
+       Use stock AOSP Launcher3 (Launcher3QuickStep) for the blossom build. -->
+  <remove-project name="platform_packages_apps_Launcher3" />
+  <project path="packages/apps/Launcher3" name="platform/packages/apps/Launcher3" remote="aosp" />
+
+  <project name="HaiKito18/ViaBrowser" path="packages/apps/ViaBrowser" remote="gh" revision="main" />
+
+  <project path="device/xiaomi/blossom-kernel" name="crdroidandroid/android_kernel_xiaomi_blossom" remote="gh" revision="16.0">
+    <linkfile src="headers" dest="kernel/xiaomi/blossom" />
+  </project>
+
+</manifest>

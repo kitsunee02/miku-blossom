@@ -1,12 +1,13 @@
-name: HsinOS build stage
+name: ROM build stage
 
 on:
   workflow_call:
     inputs:
       stage: { type: number, required: true }
-      hsin_branch: { type: string, required: true }
-      lunch_target: { type: string, required: true }
-      build_target: { type: string, required: true }
+      rom: { type: string, required: true }
+      hsin_branch: { type: string, required: false, default: "" }
+      lunch_target: { type: string, required: false, default: "" }
+      build_target: { type: string, required: false, default: "" }
       keep_git: { type: boolean, required: false, default: false }
       debug_terminal: { type: boolean, required: false, default: false }
       build_minutes: { type: number, required: false, default: 300 }
@@ -22,7 +23,7 @@ on:
         required: false
     outputs:
       done:
-        description: "true when the HsinOS ZIP was built"
+        description: "true when the ROM ZIP was built"
         value: ${{ jobs.build.outputs.done }}
 
 jobs:
@@ -36,6 +37,7 @@ jobs:
       ROM_ROOT: /home/runner/rom
       ROM_VERSION: "15.0"
       DEVICE: blossom
+      ROM: ${{ inputs.rom }}
       HSIN_BRANCH: ${{ inputs.hsin_branch }}
       LUNCH_TARGET: ${{ inputs.lunch_target }}
       BUILD_TARGET: ${{ inputs.build_target }}
@@ -156,7 +158,7 @@ jobs:
           S=$(cat "$ROM_ROOT/status" 2>/dev/null || echo failed)
           echo "status=$S" >> "$GITHUB_OUTPUT"
           if [[ "$S" == done ]]; then echo "done=true" >> "$GITHUB_OUTPUT"; else echo "done=false" >> "$GITHUB_OUTPUT"; fi
-          echo "### HsinOS stage $STAGE: $S" >> "$GITHUB_STEP_SUMMARY"
+          echo "### ${ROM} stage $STAGE: $S" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload build error logs
         if: steps.result.outputs.status == 'failed' || failure()
@@ -189,18 +191,18 @@ jobs:
         if: steps.result.outputs.status == 'failed'
         run: |
           tail -n 200 "$ROM_ROOT/src/out/error.log" 2>/dev/null || true
-          echo "::error::HsinOS build failed. See error-log-stage-$STAGE."
+          echo "::error::${ROM} build failed. See error-log-stage-$STAGE."
           exit 1
 
-      - name: Collect HsinOS package
+      - name: Collect ROM package
         if: steps.result.outputs.status == 'done'
         run: hsin-blossom-ci/scripts/collect.sh
 
-      - name: Upload HsinOS ROM artifact
+      - name: Upload ROM artifact
         if: steps.result.outputs.status == 'done'
         uses: actions/upload-artifact@v7
         with:
-          name: HsinOS-Android15-blossom
+          name: ${{ inputs.rom }}-Android15-blossom
           path: /home/runner/rom/release
           compression-level: 0
           retention-days: 30
@@ -210,8 +212,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="bliss-android15-blossom-$(date -u +%Y%m%d)-${GITHUB_RUN_ID}"
+          source hsin-blossom-ci/scripts/env.sh
+          TAG="${ROM_RELEASE_PREFIX}-$(date -u +%Y%m%d)-${GITHUB_RUN_ID}"
           gh release create "$TAG" "$ROM_ROOT"/release/* \
             --repo "$GITHUB_REPOSITORY" \
-            --title "Bliss Android 15 for Redmi 9A (blossom) - $(date -u +%Y-%m-%d)" \
-            --notes "Unofficial test build for blossom. Built from Bliss manifest branch ${HSIN_BRANCH}, lunch target ${LUNCH_TARGET}. Back up device data and critical partitions before flashing."
+            --title "${ROM_NAME} Android 15 for Redmi 9A (blossom) - $(date -u +%Y-%m-%d)" \
+            --notes "Unofficial test build for blossom. Built from ${ROM_NAME} manifest ${HSIN_BRANCH}, lunch target ${LUNCH_TARGET}. Back up device data and critical partitions before flashing."

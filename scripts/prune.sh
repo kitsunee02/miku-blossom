@@ -8,7 +8,7 @@ cd "$SRC"
 CLANG_DIR=prebuilts/clang/host/linux-x86
 if [[ -d "$CLANG_DIR" ]]; then
   keep="$(grep -rhoE 'clang-r[0-9]+[a-z]?' build/soong build/make/core \
-    build/make/target vendor/bliss/build vendor/bliss/config 2>/dev/null \
+    build/make/target "$ROM_VENDOR_DIR/build" "$ROM_VENDOR_DIR/config" 2>/dev/null \
     | sort -u | tr '\n' ' ')"
   echo "[prune] clang revisions to keep: ${keep} clang-stable"
   for dir in "$CLANG_DIR"/clang-r*; do
@@ -33,7 +33,7 @@ sudo btrfs filesystem usage -T "$ROM_ROOT" 2>/dev/null | head -8 || true
 # else in the tree references (see scripts/trim.py). Set TRIM=0 to skip.
 if [[ "${TRIM:-1}" == 1 ]]; then
   mkdir -p "$ROM_ROOT/diagnostics"
-  python3 "$REPO_DIR/scripts/trim.py" "$SRC" "$REPO_DIR/manifests/$ROM_VERSION/trim.list" \
+  python3 "$REPO_DIR/scripts/trim.py" "$SRC" "$REPO_DIR/manifests/$ROM_VERSION/$ROM/trim.list" \
     --apply --report "$ROM_ROOT/diagnostics/trim-report.txt"
   df -h "$ROM_ROOT"
 fi

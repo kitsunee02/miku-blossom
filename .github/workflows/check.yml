@@ -1,30 +1,38 @@
-name: Check BlissOS configuration (blossom)
+name: Check ROM configuration (blossom)
+run-name: Check ${{ inputs.rom || 'hsin' }} configuration (blossom)
 
 # Only a newer push cancels an older push-triggered check. Manual runs are never
 # cancelled by pushes and never cancel each other.
 concurrency:
-  group: hsin-blossom-config-check-${{ github.event_name }}-${{ github.ref }}
+  group: blossom-config-check-${{ inputs.rom || 'hsin' }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'push' }}
 
 on:
   workflow_dispatch:
     inputs:
+      rom:
+        description: "ROM profile (roms/<rom>.env)"
+        type: choice
+        options: [hsin, bliss]
+        default: hsin
+        required: true
       hsin_branch:
-        description: "Bliss manifest branch"
+        description: "Manifest branch/tag override (blank = ROM default)"
         type: string
-        default: "voyager"
-        required: true
+        default: ""
+        required: false
       lunch_target:
-        description: "Full lunch combo"
+        description: "Full lunch combo override (blank = ROM default)"
         type: string
-        default: "bliss_blossom-ap4a-userdebug"
-        required: true
+        default: ""
+        required: false
       debug_terminal:
         description: "Enable private SSH terminal while checking configuration (requires Tailscale secrets)"
         type: boolean
         default: false
   push:
     paths:
+      - "roms/**"
       - "manifests/**"
       - "patches/**"
       - "overrides/**"
@@ -39,8 +47,9 @@ jobs:
       ROM_ROOT: /home/runner/rom
       ROM_VERSION: "15.0"
       DEVICE: blossom
-      HSIN_BRANCH: ${{ inputs.hsin_branch || 'voyager' }}
-      LUNCH_TARGET: ${{ inputs.lunch_target || 'bliss_blossom-ap4a-userdebug' }}
+      ROM: ${{ inputs.rom || 'hsin' }}
+      HSIN_BRANCH: ${{ inputs.hsin_branch }}
+      LUNCH_TARGET: ${{ inputs.lunch_target }}
       BUILD_TARGET: nothing
       KEEP_GIT: "0"
     steps:
@@ -85,7 +94,7 @@ jobs:
           DEADLINE=$(( $(date +%s) + 60 * 60 ))
           hsin-blossom-ci/scripts/build-stage.sh "$DEADLINE" 0 nothing
           S=$(cat "$ROM_ROOT/status" 2>/dev/null || echo failed)
-          echo "### HsinOS config check: $S" >> "$GITHUB_STEP_SUMMARY"
+          echo "### ${ROM} config check: $S" >> "$GITHUB_STEP_SUMMARY"
           if [[ "$S" != done ]]; then
             tail -n 160 "$ROM_ROOT/src/out/error.log" 2>/dev/null || true
             exit 1

@@ -1,7 +1,26 @@
-# HsinOS Android 15 — Redmi 9A (blossom) CI
+# Redmi 9A (blossom) ROM CI
 
-A device-specific, staged GitHub Actions build setup adapted from `kilib1k/crdroid-ice` for the HsinOS Android 15 manifest and the blossom local manifest.
+Staged GitHub Actions builds for the Redmi 9A (`blossom`), shared by several ROMs. Pick the ROM with the **`rom`** input of the workflows.
 
+## Adding or changing a ROM
+
+Everything ROM-specific lives in one profile plus two folders:
+
+| Path | Purpose |
+|---|---|
+| `roms/<rom>.env` | name, manifest URL/branch, product, lunch combo, make target, release prefix, build user/host, optional `ROM_EXPORTS` (e.g. `BLISS_BUILD_VARIANT=vanilla`) and `ROM_ROOMSERVICE` |
+| `manifests/15.0/<rom>/*.xml` | local manifests copied into `.repo/local_manifests` (+ `trim.list`) |
+| `patches/15.0/<rom>/` | `fixups.sh`, `*.patch` for that ROM only (record each in the ROM's ledger) |
+
+To add a ROM: copy `roms/bliss.env`, create `manifests/15.0/<rom>/` and `patches/15.0/<rom>/`, then add the name to the `options:` list of `rom` in `build.yml`, `check.yml` and `diag.yml`.
+
+Profiles: `hsin` (HsinOS, `hsin-os/manifest` `Moon_fox`) and `bliss` (BlissOS Voyager, `BlissRoms/stable_releases` `voyager`, built as `lunch` + `blissify`). The branch / lunch / target inputs are optional overrides; blank uses the profile.
+
+Titles, release tags and release text are generated from the profile (`ROM_NAME`, `ROM_RELEASE_PREFIX`).
+
+---
+
+## HsinOS details (legacy notes)
 ## Source configuration
 
 | Part | Source / revision |

@@ -1,13 +1,20 @@
-name: Diagnose BlissOS source disk usage
+name: Diagnose source disk usage
+run-name: Diagnose ${{ inputs.rom }} source disk usage
 
 on:
   workflow_dispatch:
     inputs:
-      hsin_branch:
-        description: "Bliss manifest branch (stable_releases)"
-        type: string
-        default: "voyager"
+      rom:
+        description: "ROM profile (roms/<rom>.env)"
+        type: choice
+        options: [hsin, bliss]
+        default: hsin
         required: true
+      hsin_branch:
+        description: "Manifest branch/tag override (blank = ROM default)"
+        type: string
+        default: ""
+        required: false
 
 jobs:
   diag:
@@ -17,9 +24,8 @@ jobs:
       ROM_ROOT: /home/runner/rom
       ROM_VERSION: "15.0"
       DEVICE: blossom
+      ROM: ${{ inputs.rom }}
       HSIN_BRANCH: ${{ inputs.hsin_branch }}
-      LUNCH_TARGET: bliss_blossom-ap4a-userdebug
-      BUILD_TARGET: blissify
       KEEP_GIT: "1"
     steps:
       - uses: actions/checkout@v7
