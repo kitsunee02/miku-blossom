@@ -20,6 +20,6 @@ Workflows: `build.yml` (staged build + release), `stage.yml` (one stage), `check
 After `repo sync`, the build runs your commands: clone the key repo to `vendor/lineage-priv/keys`, venv, `pip install pyOpenSSL cryptography`, `./gen_keys.py`.
 
 - **Stage 1** makes the keys; every later stage restores the same set (passed as the encrypted `signing-keys` run artifact), so one build never mixes keys.
-- The **release** gets `bliss-keys.zip` next to the ROM zip, `boot.img` and `SHA256SUMS`. It holds `~/.android-certs` and `vendor/lineage-priv/keys`, AES-256 password-protected (password = the `KEYS_PASSPHRASE` secret; open it with 7-Zip or any unzip that supports AES). Download it and keep it (with the passphrase) somewhere safe.
+- The **release** gets `bliss-keys.7z` next to the ROM zip, `boot.img` and `SHA256SUMS`. It holds `~/.android-certs` and `vendor/lineage-priv/keys`, AES-256 encrypted incl. file names (password = the `KEYS_PASSPHRASE` secret; open it with 7-Zip: `7z x bliss-keys.7z`). Download it and keep it (with the passphrase) somewhere safe.
 - To build again with the **same keys**, run **Build ROM** with `keys_release_tag` = that release's tag. Left blank, a fresh build makes **new keys** (updates from older builds then need a wipe).
 - The release is public, so the passphrase must be long and random; losing it or the file means you can never update installed devices.

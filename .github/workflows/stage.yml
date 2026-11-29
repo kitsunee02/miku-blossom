@@ -171,20 +171,20 @@ jobs:
         run: |
           mkdir -p "$ROM_ROOT/keys-in"
           gh release download "${{ inputs.keys_release_tag }}" --repo "$GITHUB_REPOSITORY" \
-            -p '*-keys.zip' -D "$ROM_ROOT/keys-in"
-          mv "$ROM_ROOT"/keys-in/*-keys.zip "$ROM_ROOT/keys-in/signing-keys.zip"
+            -p '*-keys.7z' -D "$ROM_ROOT/keys-in"
+          mv "$ROM_ROOT"/keys-in/*-keys.7z "$ROM_ROOT/keys-in/signing-keys.7z"
 
       - name: Install signing keys
         if: steps.sign.outputs.enabled == '1'
         env:
           KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
         run: |
-          if [[ -f "$ROM_ROOT/keys-in/signing-keys.zip" ]]; then
-            blossom-ci/scripts/sign-keys.sh restore "$ROM_ROOT/keys-in/signing-keys.zip"
-            mkdir -p "$ROM_ROOT/keys-out"; cp "$ROM_ROOT/keys-in/signing-keys.zip" "$ROM_ROOT/keys-out/"
+          if [[ -f "$ROM_ROOT/keys-in/signing-keys.7z" ]]; then
+            blossom-ci/scripts/sign-keys.sh restore "$ROM_ROOT/keys-in/signing-keys.7z"
+            mkdir -p "$ROM_ROOT/keys-out"; cp "$ROM_ROOT/keys-in/signing-keys.7z" "$ROM_ROOT/keys-out/"
           else
             blossom-ci/scripts/sign-keys.sh generate
-            blossom-ci/scripts/sign-keys.sh pack "$ROM_ROOT/keys-out/signing-keys.zip"
+            blossom-ci/scripts/sign-keys.sh pack "$ROM_ROOT/keys-out/signing-keys.7z"
           fi
 
       - name: Upload signing keys (encrypted)
@@ -192,7 +192,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: signing-keys
-          path: /home/runner/rom/keys-out/signing-keys.zip
+          path: /home/runner/rom/keys-out/signing-keys.7z
           retention-days: 30
           if-no-files-found: error
 
@@ -259,8 +259,8 @@ jobs:
         if: steps.result.outputs.status == 'done' && steps.sign.outputs.enabled == '1'
         run: |
           source blossom-ci/scripts/env.sh
-          F="$ROM_ROOT/release/${ROM_RELEASE_PREFIX%%-*}-keys.zip"
-          cp "$ROM_ROOT/keys-out/signing-keys.zip" "$F"
+          F="$ROM_ROOT/release/${ROM_RELEASE_PREFIX%%-*}-keys.7z"
+          cp "$ROM_ROOT/keys-out/signing-keys.7z" "$F"
           ( cd "$ROM_ROOT/release" && sha256sum "$(basename "$F")" >> SHA256SUMS )
           ls -lh "$ROM_ROOT/release"
 
