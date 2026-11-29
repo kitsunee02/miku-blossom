@@ -125,7 +125,7 @@ PY
 # fsgen maps lib/ and lib64/ copy files to prebuilt_renderscript_bitcode
 # (MultilibBoth), so both dirs install into lib64 and same-named files
 # conflict (and pinning one arch breaks the image's primary-arch dependency).
-# Install them with prebuilt_any at their exact path instead (arch-independent).
+# (incl. subdirs like lib/hw, lib64/egl). Install them with prebuilt_any at their exact path instead (arch-independent).
 python3 -I - <<'PY'
 from pathlib import Path
 
@@ -141,7 +141,7 @@ anchor = "\trelDestDirFromInstallDirBase, _ := filepath.Rel(etcInstallPathKey, d
 if s.count(anchor) != 1:
     raise SystemExit("::error::fsgen anchor not found; Bliss soong changed")
 s = s.replace(anchor, anchor + """\t// fixups: lib dirs via prebuilt_any
-\tif destDir == "lib" || destDir == "lib64" {
+\tif etcInstallPathKey == "lib" || etcInstallPathKey == "lib64" {
 \t\tetcInstallPathKey = ""
 \t\tmoduleFactory = etc.PrebuiltAnyFactory
 \t\trelDestDirFromInstallDirBase = destDir
