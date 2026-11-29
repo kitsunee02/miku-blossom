@@ -7,6 +7,7 @@ on:
       manifest_branch: { type: string, required: false, default: "" }
       lunch_target: { type: string, required: false, default: "" }
       build_target: { type: string, required: false, default: "" }
+      keys_run_id: { type: string, required: false, default: "" }
       keep_git: { type: boolean, required: false, default: false }
       debug_terminal: { type: boolean, required: false, default: false }
       build_minutes: { type: number, required: false, default: 300 }
@@ -14,6 +15,8 @@ on:
       resume_from_stage: { type: string, required: false, default: "1" }
       resume_manifest_run_id: { type: string, required: false, default: "" }
     secrets:
+      KEYS_PASSPHRASE:
+        required: false
       TS_OAUTH_CLIENT_ID:
         required: false
       TS_OAUTH_SECRET:
@@ -136,6 +139,49 @@ jobs:
           name: pinned-manifest
           path: /home/runner/rom/pinned.xml
           retention-days: 7
+
+      - name: Signing config
+        id: sign
+        run: |
+          source blossom-ci/scripts/env.sh
+          echo "enabled=$([[ -n "${ROM_KEYS_REPO:-}" ]] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
+          # Stage 2+ reuse the keys stage 1 made in this run; stage 1 may reuse an older run's keys.
+          if [[ "${{ inputs.stage }}" -gt 1 ]]; then
+            echo "from=${{ github.run_id }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "from=${{ inputs.keys_run_id || inputs.resume_run_id }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download signing keys
+        if: steps.sign.outputs.enabled == '1' && steps.sign.outputs.from != ''
+        uses: actions/download-artifact@v8
+        with:
+          name: signing-keys
+          path: /home/runner/rom/keys-in
+          run-id: ${{ steps.sign.outputs.from }}
+          github-token: ${{ github.token }}
+
+      - name: Install signing keys
+        if: steps.sign.outputs.enabled == '1'
+        env:
+          KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
+        run: |
+          if [[ -f "$ROM_ROOT/keys-in/signing-keys.zip.gpg" ]]; then
+            blossom-ci/scripts/sign-keys.sh restore "$ROM_ROOT/keys-in/signing-keys.zip.gpg"
+            mkdir -p "$ROM_ROOT/keys-out"; cp "$ROM_ROOT/keys-in/signing-keys.zip.gpg" "$ROM_ROOT/keys-out/"
+          else
+            blossom-ci/scripts/sign-keys.sh generate
+            blossom-ci/scripts/sign-keys.sh pack "$ROM_ROOT/keys-out/signing-keys.zip.gpg"
+          fi
+
+      - name: Upload signing keys (encrypted)
+        if: steps.sign.outputs.enabled == '1' && inputs.stage == 1
+        uses: actions/upload-artifact@v7
+        with:
+          name: signing-keys
+          path: /home/runner/rom/keys-out/signing-keys.zip.gpg
+          retention-days: 30
+          if-no-files-found: error
 
       - name: Apply patches and device hooks
         run: blossom-ci/scripts/apply-patches.sh

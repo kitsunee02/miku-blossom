@@ -79,6 +79,10 @@ jobs:
           STAGE: check
         run: bash blossom-ci/scripts/start-debug-ssh.sh
       - run: blossom-ci/scripts/sync.sh
+      - name: Generate throwaway signing keys (config check only)
+        run: |
+          source blossom-ci/scripts/env.sh
+          [[ -z "${ROM_KEYS_REPO:-}" ]] || blossom-ci/scripts/sign-keys.sh generate
       - run: blossom-ci/scripts/apply-patches.sh
       - run: blossom-ci/scripts/prune.sh
       - name: Lunch and run m nothing

@@ -23,11 +23,16 @@ ROM_BUILD_HOSTNAME="fiyuu-blossom-ci"
 # Path of the ROM's roomservice script, or "" when the local manifest lists everything.
 ROM_ROOMSERVICE=""
 ROM_VENDOR_DIR="vendor/bliss"                      # holds build/ and config/ (clang pruning)
+# Release signing: clone the maintainer's key repo into ROM_KEYS_DIR and run gen_keys.py (venv + pip)
+# after repo sync. All stages share one key set (stage 1 makes it, later stages restore it).
+# Needs the KEYS_PASSPHRASE repository secret. Empty ROM_KEYS_REPO = default test keys.
+ROM_KEYS_REPO="https://github.com/kitsunee02/android_vendor_lineage-priv_keys"
+ROM_KEYS_DIR="vendor/lineage-priv/keys"
 # Extra exports as "KEY=value KEY2=value" (a caller's value wins), e.g. a build variant.
 ROM_EXPORTS="BLISS_BUILD_VARIANT=vanilla"
 # ===========================================================================
 
-export ROM_NAME ROM_RELEASE_PREFIX ROM_ROOMSERVICE ROM_VENDOR_DIR
+export ROM_NAME ROM_RELEASE_PREFIX ROM_ROOMSERVICE ROM_VENDOR_DIR ROM_KEYS_REPO ROM_KEYS_DIR
 export MANIFEST_URL="${MANIFEST_URL:-$ROM_MANIFEST_URL}"
 export MANIFEST_BRANCH="${MANIFEST_BRANCH:-$ROM_BRANCH}"
 export LUNCH_TARGET="${LUNCH_TARGET:-$ROM_LUNCH_TARGET}"
