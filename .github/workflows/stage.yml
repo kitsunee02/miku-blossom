@@ -22,6 +22,8 @@ on:
         required: false
       KEYS_TOKEN:
         required: false
+      KEYS_PASSPHRASE:
+        required: false
     outputs:
       done:
         description: "true when the ROM ZIP was built"
@@ -142,6 +144,7 @@ jobs:
       - name: Install signing keys
         env:
           KEYS_TOKEN: ${{ secrets.KEYS_TOKEN }}
+          KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
         run: blossom-ci/scripts/sign-setup.sh
 
       - name: Apply patches and device hooks

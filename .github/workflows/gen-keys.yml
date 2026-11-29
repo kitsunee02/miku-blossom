@@ -1,0 +1,43 @@
+name: Generate signing keys
+run-name: Generate signing keys (one time)
+
+on:
+  workflow_dispatch:
+    inputs:
+      force_new_keys:
+        description: "DANGEROUS: replace keys even if the archive already exists in the keys repo"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  keys:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: blossom-ci
+      - name: Generate and encrypt keys
+        env:
+          KEYS_TOKEN: ${{ secrets.KEYS_TOKEN }}
+          KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
+          FORCE_NEW_KEYS: ${{ inputs.force_new_keys && '1' || '' }}
+          SRC: ${{ github.workspace }}/unused
+        run: blossom-ci/scripts/gen-keys.sh "$RUNNER_TEMP/keys-out"
+      - name: Upload encrypted archive
+        uses: actions/upload-artifact@v7
+        with:
+          name: signing-keys-encrypted
+          path: ${{ runner.temp }}/keys-out/*
+          retention-days: 7
+          if-no-files-found: error
+      - name: Next steps
+        run: |
+          {
+            echo "### Keys generated"
+            echo "Download the **signing-keys-encrypted** artifact, put the file in the root of your PRIVATE keys repo, then delete the artifact/run."
+            echo "Builds will decrypt it with the KEYS_PASSPHRASE secret. Keep a second offline copy of the archive and the passphrase: lose either and you can never update installed devices."
+          } >> "$GITHUB_STEP_SUMMARY"
