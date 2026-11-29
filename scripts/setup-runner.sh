@@ -18,6 +18,10 @@ chmod +x "$HOME/bin/repo"
 git config --global user.name "blossom-ci"
 git config --global user.email "ci@blossom-ci.invalid"
 git config --global color.ui false
+# Some ROM manifests (e.g. BlissOS) use ssh://git@github.com/... remotes; the runner has no SSH
+# key, so fetch every GitHub remote over HTTPS instead.
+git config --global url."https://github.com/".insteadOf "ssh://git@github.com/"
+git config --global --add url."https://github.com/".insteadOf "git@github.com:"
 git config --global http.postBuffer 524288000
 git lfs install --skip-repo
 

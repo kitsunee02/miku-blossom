@@ -65,6 +65,7 @@ jobs:
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
       KEYS_TOKEN: ${{ secrets.KEYS_TOKEN }}
+      KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
   stage2:
@@ -84,6 +85,7 @@ jobs:
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
       KEYS_TOKEN: ${{ secrets.KEYS_TOKEN }}
+      KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
   stage3:
@@ -103,6 +105,7 @@ jobs:
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
       KEYS_TOKEN: ${{ secrets.KEYS_TOKEN }}
+      KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
   stage4:
@@ -122,6 +125,7 @@ jobs:
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
       KEYS_TOKEN: ${{ secrets.KEYS_TOKEN }}
+      KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
   stage5:
@@ -141,6 +145,7 @@ jobs:
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
       KEYS_TOKEN: ${{ secrets.KEYS_TOKEN }}
+      KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
   stage6:
@@ -160,6 +165,7 @@ jobs:
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
       KEYS_TOKEN: ${{ secrets.KEYS_TOKEN }}
+      KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
   stage7:
@@ -179,6 +185,7 @@ jobs:
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
       KEYS_TOKEN: ${{ secrets.KEYS_TOKEN }}
+      KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
   stage8:
@@ -198,6 +205,7 @@ jobs:
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
       KEYS_TOKEN: ${{ secrets.KEYS_TOKEN }}
+      KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
 
