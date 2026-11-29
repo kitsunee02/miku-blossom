@@ -8,6 +8,7 @@ Staged, resumable GitHub Actions build of BlissOS Android 15 for the Redmi 9A (`
 | Lunch / target | `bliss_blossom-ap4a-userdebug` / `blissify` (variant `BLISS_BUILD_VARIANT=vanilla`) |
 | Device sources | `manifests/15.0/device.xml` (device tree `bliss-15`, sepolicy fork, kernel, vendor blobs) |
 | Fixups | `patches/15.0/fixups.sh` (Bliss maintainer string) |
+| Signing | optional, see `ROM_KEYS_REPO` in `scripts/env.sh` (`vendor/bliss-priv/keys`) |
 
 All ROM settings are in the **EDIT FOR YOUR ROM** block of `scripts/env.sh`. Workflow inputs for manifest branch, lunch and target are optional overrides.
 
