@@ -121,3 +121,39 @@ bp.write_text(b, encoding="utf-8")
 mk.write_text(m, encoding="utf-8")
 print(f"[fixups] system_ext multilib: added {len(added)} modules, removed {n} copy lines")
 PY
+
+# fsgen builds prebuilt_renderscript_bitcode modules (MultilibBoth) for both
+# lib/ and lib64/ copy files, so each installs to lib AND lib64 and any file
+# present in both dirs conflicts. Pin lib -> 32-bit and lib64 -> 64-bit.
+python3 -I - <<'PY'
+from pathlib import Path
+
+p = Path("build/soong/fsgen/prebuilt_etc_modules_gen.go")
+if not p.is_file():
+    raise SystemExit(f"::error::missing {p}")
+s = p.read_text(encoding="utf-8")
+if "prebuiltMultilibProperties" in s:
+    print("[fixups] fsgen multilib pin already applied")
+    raise SystemExit(0)
+
+anchor1 = "type prebuiltModuleProperties struct {"
+anchor2 = "\t\tpropsList := []interface{}{modulePropsPtr}\n"
+if s.count(anchor1) != 1 or s.count(anchor2) != 1:
+    raise SystemExit("::error::fsgen anchors not found; Bliss soong changed")
+
+s = s.replace(anchor1, """type prebuiltMultilibProperties struct {
+\tCompile_multilib *string
+}
+
+""" + anchor1)
+s = s.replace(anchor2, anchor2 + """\t\tif destDir == "lib" || destDir == "lib64" {
+\t\t\tml := "32"
+\t\t\tif destDir == "lib64" {
+\t\t\t\tml = "64"
+\t\t\t}
+\t\t\tpropsList = append(propsList, &prebuiltMultilibProperties{Compile_multilib: proptools.StringPtr(ml)})
+\t\t}
+""")
+p.write_text(s, encoding="utf-8")
+print("[fixups] pinned fsgen lib/lib64 prebuilt multilib")
+PY
