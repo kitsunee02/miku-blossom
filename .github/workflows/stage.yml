@@ -345,9 +345,6 @@ jobs:
           BOT_API_BIN: ${{ github.workspace }}/kitsuneee02_bot/telegram-bot-api
           ROM_ROOT: /home/runner/rom
           STAGE: ${{ inputs.stage }}
-          MANIFEST_BRANCH: ${{ inputs.manifest_branch }}
-          LUNCH_TARGET: ${{ inputs.lunch_target }}
-          BUILD_TARGET: ${{ inputs.build_target }}
           RESUME_RUN_ID: ${{ inputs.resume_run_id }}
           RESUME_FROM_STAGE: ${{ inputs.resume_from_stage }}
           GH_TOKEN: ${{ github.token }}
@@ -364,9 +361,6 @@ jobs:
           BOT_API_BIN: ${{ github.workspace }}/kitsuneee02_bot/telegram-bot-api
           ROM_ROOT: /home/runner/rom
           STAGE: ${{ inputs.stage }}
-          MANIFEST_BRANCH: ${{ inputs.manifest_branch }}
-          LUNCH_TARGET: ${{ inputs.lunch_target }}
-          BUILD_TARGET: ${{ inputs.build_target }}
           RESUME_RUN_ID: ${{ inputs.resume_run_id }}
           RESUME_FROM_STAGE: ${{ inputs.resume_from_stage }}
           GH_TOKEN: ${{ github.token }}

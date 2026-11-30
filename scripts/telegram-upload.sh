@@ -3,6 +3,7 @@ set -Eeuo pipefail
 
 MODE="${1:-success}"
 source "$(dirname "$0")/env.sh"
+ROM_NAME="${ROM_NAME:-ROM}"
 ROM_ROOT="${ROM_ROOT:-/home/runner/rom}"
 RELEASE_DIR="$ROM_ROOT/release"
 API_BASE="http://127.0.0.1:8081"
@@ -158,10 +159,6 @@ if [[ -n "${RESUME_RUN_ID:-}" ]]; then
 fi
 
 CAPTION="✅ ${ROM_NAME} Android 15 build completed
-Device: Redmi 9A (${DEVICE})
-Manifest: ${MANIFEST_BRANCH:-unknown}
-Lunch: ${LUNCH_TARGET:-unknown}
-Target: ${BUILD_TARGET:-unknown}
 ${STAGE_HISTORY}
 Started: ${STARTED_TEXT}
 Finished: ${FINISHED_TEXT}
@@ -264,10 +261,6 @@ PY
     failure_history+="$part"
   done
   local failure_caption="❌ ${ROM_NAME} Android 15 build failed
-Device: Redmi 9A (${DEVICE})
-Manifest: ${MANIFEST_BRANCH:-unknown}
-Lunch: ${LUNCH_TARGET:-unknown}
-Target: ${BUILD_TARGET:-unknown}
 ${failure_history}
 Started: ${STARTED_TEXT}
 Failed at: ${FINISHED_TEXT}
@@ -286,11 +279,12 @@ fi
 
 shopt -s nullglob
 rom_zips=()
+ota_zips=()
 for file in "$RELEASE_DIR"/*.zip; do
-  name="$(basename "$file")"
-  [[ "$name" == *-keys.7z || "$name" == *keys.7z ]] && continue
-  rom_zips+=("$file")
+  if [[ "$(basename "$file")" == *ota*.zip ]]; then ota_zips+=("$file"); else rom_zips+=("$file"); fi
 done
+# The OTA zip is normally a byte-identical copy of the ROM zip; send it only if it is all there is.
+(( ${#rom_zips[@]} == 0 )) && rom_zips=("${ota_zips[@]}")
 
 if (( ${#rom_zips[@]} == 0 )); then
   log "No ROM ZIP found in $RELEASE_DIR; trying to upload available error logs instead."
@@ -298,25 +292,17 @@ if (( ${#rom_zips[@]} == 0 )); then
   exit "$UPLOAD_ERRORS"
 fi
 
-# The first ROM ZIP carries the full build information in its Telegram caption.
+# The first file carries the build information in its caption; boot.img follows.
 first=1
-for file in "${rom_zips[@]}"; do
+for file in "${rom_zips[@]}" "$RELEASE_DIR/boot.img"; do
+  [[ -f "$file" ]] || continue
   if (( first )); then
     caption="$CAPTION"
     first=0
   else
-    caption="Additional ROM package: $(basename "$file")"
+    caption="$(basename "$file")"
   fi
   if ! upload_with_parts "$file" "$caption"; then
-    UPLOAD_ERRORS=$((UPLOAD_ERRORS + 1))
-  fi
-done
-
-# Send selected images and verification files after the ROM. Signing keys are excluded.
-for file in "$RELEASE_DIR"/*.img "$RELEASE_DIR"/SHA256SUMS "$RELEASE_DIR"/*.sha256sum "$RELEASE_DIR"/BUILD-INFO.txt; do
-  [[ -f "$file" ]] || continue
-  [[ "$(basename "$file")" == *-keys.7z ]] && continue
-  if ! upload_with_parts "$file" "$(basename "$file")"; then
     UPLOAD_ERRORS=$((UPLOAD_ERRORS + 1))
   fi
 done
@@ -325,4 +311,4 @@ if (( UPLOAD_ERRORS )); then
   log "Finished with ${UPLOAD_ERRORS} failed file upload(s). GitHub Release remains available: ${RUN_URL}"
   exit 1
 fi
-log "All eligible ROM files were sent to Telegram."
+log "ROM and boot.img were sent to Telegram."
