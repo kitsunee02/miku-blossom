@@ -102,15 +102,6 @@ jobs:
           STAGE: ${{ inputs.stage }}
         run: bash blossom-ci/scripts/start-debug-ssh.sh
 
-      - name: Download previous out/
-        if: steps.meta.outputs.resume == '1'
-        uses: actions/download-artifact@v8
-        with:
-          name: out-stage-${{ steps.meta.outputs.prev }}
-          path: /home/runner/rom/parts
-          run-id: ${{ (inputs.stage == 1 && inputs.resume_run_id) || github.run_id }}
-          github-token: ${{ github.token }}
-
       - name: Download pinned manifest
         if: steps.meta.outputs.resume == '1'
         uses: actions/download-artifact@v8
@@ -119,10 +110,6 @@ jobs:
           path: /home/runner/rom/manifest
           run-id: ${{ (inputs.stage == 1 && (inputs.resume_manifest_run_id || inputs.resume_run_id)) || github.run_id }}
           github-token: ${{ github.token }}
-
-      - name: Restore out/
-        if: steps.meta.outputs.resume == '1'
-        run: blossom-ci/scripts/unpack-out.sh
 
       - name: Repo sync
         run: |
@@ -201,6 +188,21 @@ jobs:
 
       - name: Prune source checkout
         run: blossom-ci/scripts/prune.sh
+
+      # out/ comes back only after the source is synced and trimmed: syncing needs ~64G at its
+      # peak, so restoring a large out/ first (plus its tarball parts) overruns the 102G disk.
+      - name: Download previous out/
+        if: steps.meta.outputs.resume == '1'
+        uses: actions/download-artifact@v8
+        with:
+          name: out-stage-${{ steps.meta.outputs.prev }}
+          path: /home/runner/rom/parts
+          run-id: ${{ (inputs.stage == 1 && inputs.resume_run_id) || github.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Restore out/
+        if: steps.meta.outputs.resume == '1'
+        run: blossom-ci/scripts/unpack-out.sh
 
       - name: Build with stage deadline
         run: |
