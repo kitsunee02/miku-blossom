@@ -67,6 +67,7 @@ log "Starting a temporary Local Bot API on this GitHub runner..."
   --http-ip-address=127.0.0.1 \
   --dir="$API_DATA" \
   --temp-dir="$API_TMP" \
+  --verbosity="${BOT_API_VERBOSITY:-1}" \
   >"${RUNNER_TEMP:-/tmp}/telegram-bot-api.log" 2>&1 &
 API_PID=$!
 
@@ -87,6 +88,15 @@ done
 if [[ "$API_READY" != "1" ]]; then
   log "Could not authenticate the bot on the temporary Local Bot API."
   log "Response: ${ME:-no response}"
+  log "--- diagnostics ---"
+  log "server process alive: $(kill -0 "$API_PID" 2>/dev/null && echo yes || echo no)"
+  (ss -ltnp 2>/dev/null | grep -E ':8081\b' || echo "nothing listening on :8081") | sed 's/^/[telegram-upload]   /'
+  for dc in 149.154.167.51 149.154.175.53 149.154.167.91 91.108.56.130; do
+    if timeout 5 bash -c "</dev/tcp/$dc/443" 2>/dev/null; then log "  tcp $dc:443 reachable"; else log "  tcp $dc:443 NOT reachable"; fi
+  done
+  log "  getMe from this server: $(curl -sS -m 5 "$API_BASE/bot${TELEGRAM_BOT_TOKEN}/getMe" 2>&1 | sed "s/${TELEGRAM_BOT_TOKEN}/<token>/g" | head -c 300)"
+  log "  cloud api.telegram.org getMe: $(curl -sS -m 10 "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getMe" 2>&1 | sed "s/${TELEGRAM_BOT_TOKEN}/<token>/g" | head -c 300)"
+  log "--- end diagnostics ---"
   log "If this bot has never been moved to Local Bot API, run kitsuneee02_bot/scripts/logout-hosted.py once before the first CI upload."
   log "If it was previously authenticated on a different Local Bot API server, call logOut on that old local endpoint before switching."
   cat "${RUNNER_TEMP:-/tmp}/telegram-bot-api.log" || true
@@ -96,6 +106,13 @@ BOT_USERNAME="$(jq -r '.result.username // "unknown"' <<<"$ME")"
 log "Authenticated as @${BOT_USERNAME}; target chat ${TELEGRAM_CHAT_ID}."
 
 RUN_URL="https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+if [[ "${TELEGRAM_TEST_ONLY:-0}" == "1" ]]; then
+  resp="$(curl -sS -m 60 --form-string "chat_id=${TELEGRAM_CHAT_ID}" \
+    --form-string "text=✅ ${ROM_NAME} CI bot test OK (${RUN_URL})" \
+    "$API_BASE/bot${TELEGRAM_BOT_TOKEN}/sendMessage" 2>&1)" || true
+  if jq -e '.ok == true' >/dev/null 2>&1 <<<"$resp"; then log "Test message sent."; exit 0; fi
+  log "Test message failed: $resp"; exit 1
+fi
 RUN_STARTED_AT=""
 if [[ -n "${GH_TOKEN:-}" ]]; then
   RUN_STARTED_AT="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" --jq '.run_started_at // .created_at' 2>/dev/null || true)"

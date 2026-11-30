@@ -1,0 +1,80 @@
+name: Send release to Telegram
+
+# Manual helper: re-send an already published release (or just test the bot login)
+# without rebuilding. Run it from the ROM branch (bliss-15, ...) in the Actions tab.
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag to send (empty = latest release)"
+        required: false
+        default: ""
+      test_only:
+        description: "Only test the bot login and send one short message (no files)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+      TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check secrets
+        env:
+          BOT_REPO_READ_TOKEN: ${{ secrets.BOT_REPO_READ_TOKEN }}
+        run: |
+          missing=()
+          for key in TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID TELEGRAM_API_ID TELEGRAM_API_HASH BOT_REPO_READ_TOKEN; do
+            [[ -n "${!key:-}" ]] || missing+=("$key")
+          done
+          if (( ${#missing[@]} )); then
+            echo "::error::missing repository secrets: ${missing[*]}"
+            exit 1
+          fi
+          echo "all five secrets are set"
+
+      - name: Check out this repository
+        uses: actions/checkout@v7
+        with:
+          path: blossom-ci
+          persist-credentials: false
+
+      - name: Get the Local Bot API executable
+        uses: actions/checkout@v7
+        with:
+          repository: kitsunee02/kitsuneee02_bot
+          ref: main
+          token: ${{ secrets.BOT_REPO_READ_TOKEN }}
+          path: kitsuneee02_bot
+          persist-credentials: false
+
+      - name: Download the release files
+        if: ${{ !inputs.test_only }}
+        run: |
+          tag="${{ inputs.release_tag }}"
+          if [[ -z "$tag" ]]; then
+            tag="$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" --jq .tag_name)"
+          fi
+          echo "Release: $tag"
+          mkdir -p "$RUNNER_TEMP/rom/release"
+          gh release download "$tag" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/rom/release" \
+            -p '*.zip' -p '*.img' -p 'SHA256SUMS'
+          ls -lh "$RUNNER_TEMP/rom/release"
+
+      - name: Send to Telegram
+        env:
+          BOT_API_BIN: ${{ github.workspace }}/kitsuneee02_bot/telegram-bot-api
+          BOT_API_VERBOSITY: "3"
+          TELEGRAM_TEST_ONLY: ${{ inputs.test_only && '1' || '0' }}
+          ROM_ROOT: ${{ runner.temp }}/rom
+          STAGE: "1"
+        run: bash blossom-ci/scripts/telegram-upload.sh success
