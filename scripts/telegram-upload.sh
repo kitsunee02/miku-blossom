@@ -1,0 +1,299 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+MODE="${1:-success}"
+source "$(dirname "$0")/env.sh"
+ROM_ROOT="${ROM_ROOT:-/home/runner/rom}"
+RELEASE_DIR="$ROM_ROOT/release"
+API_BASE="http://127.0.0.1:8081"
+MAX_PART_BYTES="1950000000"   # Existing kitsunee02_bot conservative per-file limit.
+API_PID=""
+API_READY=0
+API_DATA="${RUNNER_TEMP:-/tmp}/telegram-bot-api-data-${GITHUB_RUN_ID:-local}"
+API_TMP="${RUNNER_TEMP:-/tmp}/telegram-bot-api-tmp-${GITHUB_RUN_ID:-local}"
+SPLIT_DIR="${RUNNER_TEMP:-/tmp}/telegram-upload-parts-${GITHUB_RUN_ID:-local}"
+UPLOAD_ERRORS=0
+
+log() { printf '[telegram-upload] %s\n' "$*"; }
+
+require_env() {
+  local key
+  for key in TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID TELEGRAM_API_ID TELEGRAM_API_HASH BOT_API_BIN; do
+    if [[ -z "${!key:-}" ]]; then
+      log "Missing $key; Telegram upload skipped."
+      exit 0
+    fi
+  done
+}
+
+cleanup() {
+  local response=""
+  if [[ "$API_READY" == "1" ]]; then
+    log "Releasing the same bot token from this temporary Local Bot API instance..."
+    # Telegram documents logOut for moving a bot from one local API server to another.
+    response="$(curl --silent --show-error --max-time 45 -X POST \
+      "$API_BASE/bot${TELEGRAM_BOT_TOKEN}/logOut" 2>/dev/null || true)"
+    if jq -e '.ok == true and .result == true' >/dev/null 2>&1 <<<"$response"; then
+      log "Bot session released successfully."
+    else
+      log "WARNING: Local Bot API logOut was not confirmed. Response: ${response:-no response}"
+      log "If a later run says the bot is logged in elsewhere, release it from that previous API instance first."
+    fi
+  fi
+  if [[ -n "$API_PID" ]] && kill -0 "$API_PID" 2>/dev/null; then
+    kill "$API_PID" 2>/dev/null || true
+    wait "$API_PID" 2>/dev/null || true
+  fi
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+require_env
+if [[ -f "$BOT_API_BIN" ]]; then chmod +x "$BOT_API_BIN" 2>/dev/null || true; fi
+if [[ ! -x "$BOT_API_BIN" ]]; then
+  log "Local Bot API executable missing or not executable: $BOT_API_BIN"
+  log "Check BOT_REPO_READ_TOKEN and the telegram-bot-api file in kitsuneee02_bot."
+  exit 1
+fi
+
+mkdir -p "$API_DATA" "$API_TMP" "$SPLIT_DIR"
+log "Starting a temporary Local Bot API on this GitHub runner..."
+"$BOT_API_BIN" \
+  --local \
+  --api-id="$TELEGRAM_API_ID" \
+  --api-hash="$TELEGRAM_API_HASH" \
+  --http-port=8081 \
+  --http-ip-address=127.0.0.1 \
+  --dir="$API_DATA" \
+  --temp-dir="$API_TMP" \
+  >"${RUNNER_TEMP:-/tmp}/telegram-bot-api.log" 2>&1 &
+API_PID=$!
+
+ME=""
+for _ in $(seq 1 60); do
+  if ! kill -0 "$API_PID" 2>/dev/null; then
+    log "Local Bot API exited during startup. Log follows:"
+    cat "${RUNNER_TEMP:-/tmp}/telegram-bot-api.log" || true
+    exit 1
+  fi
+  ME="$(curl --silent --show-error --max-time 5 "$API_BASE/bot${TELEGRAM_BOT_TOKEN}/getMe" 2>/dev/null || true)"
+  if jq -e '.ok == true' >/dev/null 2>&1 <<<"$ME"; then
+    API_READY=1
+    break
+  fi
+  sleep 2
+done
+if [[ "$API_READY" != "1" ]]; then
+  log "Could not authenticate the bot on the temporary Local Bot API."
+  log "Response: ${ME:-no response}"
+  log "If this bot has never been moved to Local Bot API, run kitsuneee02_bot/scripts/logout-hosted.py once before the first CI upload."
+  log "If it was previously authenticated on a different Local Bot API server, call logOut on that old local endpoint before switching."
+  cat "${RUNNER_TEMP:-/tmp}/telegram-bot-api.log" || true
+  exit 1
+fi
+BOT_USERNAME="$(jq -r '.result.username // "unknown"' <<<"$ME")"
+log "Authenticated as @${BOT_USERNAME}; target chat ${TELEGRAM_CHAT_ID}."
+
+RUN_URL="https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+RUN_STARTED_AT=""
+if [[ -n "${GH_TOKEN:-}" ]]; then
+  RUN_STARTED_AT="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" --jq '.run_started_at // .created_at' 2>/dev/null || true)"
+fi
+NOW_EPOCH="$(date -u +%s)"
+FINISHED_TEXT="$(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+if [[ -n "$RUN_STARTED_AT" ]]; then
+  START_EPOCH="$(date -u -d "$RUN_STARTED_AT" +%s 2>/dev/null || echo "$NOW_EPOCH")"
+  STARTED_TEXT="$(date -u -d "$RUN_STARTED_AT" '+%Y-%m-%d %H:%M:%S UTC' 2>/dev/null || echo "$RUN_STARTED_AT")"
+else
+  START_EPOCH="$NOW_EPOCH"
+  STARTED_TEXT="Unavailable"
+fi
+ELAPSED=$(( NOW_EPOCH - START_EPOCH ))
+(( ELAPSED < 0 )) && ELAPSED=0
+HOURS=$(( ELAPSED / 3600 )); MINUTES=$(( (ELAPSED % 3600) / 60 )); SECS=$(( ELAPSED % 60 ))
+RUNTIME_TEXT="${HOURS}h ${MINUTES}m ${SECS}s"
+
+STAGE_HISTORY=""
+STAGE_NUM="${STAGE:-1}"
+for ((i=1; i<=STAGE_NUM; i++)); do
+  if (( i == STAGE_NUM )); then
+    PART="Stage ${i}: ROM generated"
+  else
+    PART="Stage ${i}: completed"
+  fi
+  [[ -n "$STAGE_HISTORY" ]] && STAGE_HISTORY+=$'\n'
+  STAGE_HISTORY+="$PART"
+done
+RESUME_TEXT=""
+if [[ -n "${RESUME_RUN_ID:-}" ]]; then
+  RESUME_TEXT=$'\nResumed from run: '"${RESUME_RUN_ID}"' (stage '"${RESUME_FROM_STAGE:-1}"')'
+fi
+
+CAPTION="✅ ${ROM_NAME} Android 15 build completed
+Device: Redmi 9A (${DEVICE})
+Manifest: ${MANIFEST_BRANCH:-unknown}
+Lunch: ${LUNCH_TARGET:-unknown}
+Target: ${BUILD_TARGET:-unknown}
+${STAGE_HISTORY}
+Started: ${STARTED_TEXT}
+Finished: ${FINISHED_TEXT}
+Runtime: ${RUNTIME_TEXT}
+Workflow: ${RUN_URL}${RESUME_TEXT}"
+
+send_document() {
+  local file="$1" caption="$2" response
+  response="$(curl --silent --show-error --max-time 14400 \
+    -F "chat_id=${TELEGRAM_CHAT_ID}" \
+    -F "document=@${file};filename=$(basename "$file")" \
+    --form-string "caption=${caption}" \
+    "$API_BASE/bot${TELEGRAM_BOT_TOKEN}/sendDocument" 2>&1)" || {
+      log "Upload request failed for $(basename "$file"): $response"
+      return 1
+    }
+  if ! jq -e '.ok == true' >/dev/null 2>&1 <<<"$response"; then
+    log "Telegram rejected $(basename "$file"): $response"
+    return 1
+  fi
+  log "Uploaded $(basename "$file") ($(stat -c '%s' "$file") bytes)."
+  return 0
+}
+
+upload_with_parts() {
+  local file="$1" caption="$2" size base prefix part_count part_idx part part_caption
+  local -a parts=()
+  size="$(stat -c '%s' "$file")"
+  if (( size <= MAX_PART_BYTES )); then
+    send_document "$file" "$caption"
+    return $?
+  fi
+  base="$(basename "$file")"
+  prefix="$SPLIT_DIR/${base}.part-"
+  rm -f "${prefix}"* 2>/dev/null || true
+  log "$(basename "$file") exceeds the safe single-file size; splitting into parts."
+  split -b "$MAX_PART_BYTES" -d -a 3 "$file" "$prefix"
+  mapfile -t parts < <(find "$SPLIT_DIR" -maxdepth 1 -type f -name "${base}.part-*" | sort)
+  part_count="${#parts[@]}"
+  part_idx=0
+  for part in "${parts[@]}"; do
+    part_idx=$((part_idx + 1))
+    if (( part_idx == 1 )); then
+      part_caption="${caption}"$'\n'"Part ${part_idx}/${part_count}"
+    else
+      part_caption="${base} — Part ${part_idx}/${part_count}"
+    fi
+    if ! send_document "$part" "$part_caption"; then
+      return 1
+    fi
+  done
+  rm -f "${parts[@]}"
+  return 0
+}
+
+make_and_send_error_zip() {
+  local error_dir="$ROM_ROOT/telegram-error"
+  local error_zip="$ROM_ROOT/error-stage-${STAGE:-unknown}.zip"
+  local f rel found=0
+  local -a candidates=(
+    "$ROM_ROOT/src/out/error.log"
+    "$ROM_ROOT/src/out/soong.log"
+    "$ROM_ROOT/diagnostics/mem.log"
+    "$ROM_ROOT/diagnostics/trim-report.txt"
+    "$ROM_ROOT/diagnostics/collect.log"
+  )
+  rm -rf "$error_dir" "$error_zip"
+  mkdir -p "$error_dir"
+  for f in "${candidates[@]}"; do
+    if [[ -s "$f" ]]; then
+      rel="${f#"$ROM_ROOT/"}"
+      mkdir -p "$error_dir/$(dirname "$rel")"
+      cp -f "$f" "$error_dir/$rel"
+      found=$((found + 1))
+    fi
+  done
+  if (( found == 0 )); then
+    log "No error logs were produced; nothing will be uploaded."
+    return 0
+  fi
+  python3 - "$error_dir" "$error_zip" <<'PY'
+import pathlib, sys, zipfile
+source = pathlib.Path(sys.argv[1])
+target = pathlib.Path(sys.argv[2])
+with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+    for path in sorted(source.rglob("*")):
+        if path.is_file():
+            z.write(path, path.relative_to(source))
+PY
+  local failure_history=""
+  for ((i=1; i<=STAGE_NUM; i++)); do
+    if (( i == STAGE_NUM )); then
+      part="Stage ${i}: failed"
+    else
+      part="Stage ${i}: completed"
+    fi
+    [[ -n "$failure_history" ]] && failure_history+=$'\n'
+    failure_history+="$part"
+  done
+  local failure_caption="❌ ${ROM_NAME} Android 15 build failed
+Device: Redmi 9A (${DEVICE})
+Manifest: ${MANIFEST_BRANCH:-unknown}
+Lunch: ${LUNCH_TARGET:-unknown}
+Target: ${BUILD_TARGET:-unknown}
+${failure_history}
+Started: ${STARTED_TEXT}
+Failed at: ${FINISHED_TEXT}
+Runtime: ${RUNTIME_TEXT}
+Workflow: ${RUN_URL}"
+  if ! upload_with_parts "$error_zip" "$failure_caption"; then
+    UPLOAD_ERRORS=$((UPLOAD_ERRORS + 1))
+  fi
+  return 0
+}
+
+if [[ "$MODE" == "failure" ]]; then
+  make_and_send_error_zip
+  exit "$UPLOAD_ERRORS"
+fi
+
+shopt -s nullglob
+rom_zips=()
+for file in "$RELEASE_DIR"/*.zip; do
+  name="$(basename "$file")"
+  [[ "$name" == *-keys.7z || "$name" == *keys.7z ]] && continue
+  rom_zips+=("$file")
+done
+
+if (( ${#rom_zips[@]} == 0 )); then
+  log "No ROM ZIP found in $RELEASE_DIR; trying to upload available error logs instead."
+  make_and_send_error_zip
+  exit "$UPLOAD_ERRORS"
+fi
+
+# The first ROM ZIP carries the full build information in its Telegram caption.
+first=1
+for file in "${rom_zips[@]}"; do
+  if (( first )); then
+    caption="$CAPTION"
+    first=0
+  else
+    caption="Additional ROM package: $(basename "$file")"
+  fi
+  if ! upload_with_parts "$file" "$caption"; then
+    UPLOAD_ERRORS=$((UPLOAD_ERRORS + 1))
+  fi
+done
+
+# Send selected images and verification files after the ROM. Signing keys are excluded.
+for file in "$RELEASE_DIR"/*.img "$RELEASE_DIR"/SHA256SUMS "$RELEASE_DIR"/*.sha256sum "$RELEASE_DIR"/BUILD-INFO.txt; do
+  [[ -f "$file" ]] || continue
+  [[ "$(basename "$file")" == *-keys.7z ]] && continue
+  if ! upload_with_parts "$file" "$(basename "$file")"; then
+    UPLOAD_ERRORS=$((UPLOAD_ERRORS + 1))
+  fi
+done
+
+if (( UPLOAD_ERRORS )); then
+  log "Finished with ${UPLOAD_ERRORS} failed file upload(s). GitHub Release remains available: ${RUN_URL}"
+  exit 1
+fi
+log "All eligible ROM files were sent to Telegram."

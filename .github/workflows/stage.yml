@@ -23,6 +23,16 @@ on:
         required: false
       CI_SSH_PUBLIC_KEY:
         required: false
+      TELEGRAM_BOT_TOKEN:
+        required: false
+      TELEGRAM_CHAT_ID:
+        required: false
+      TELEGRAM_API_ID:
+        required: false
+      TELEGRAM_API_HASH:
+        required: false
+      BOT_REPO_READ_TOKEN:
+        required: false
     outputs:
       done:
         description: "true when the ROM ZIP was built"
@@ -255,7 +265,10 @@ jobs:
 
       - name: Collect ROM package
         if: steps.result.outputs.status == 'done'
-        run: blossom-ci/scripts/collect.sh
+        run: |
+          mkdir -p "$ROM_ROOT/diagnostics"
+          set -o pipefail
+          blossom-ci/scripts/collect.sh 2>&1 | tee "$ROM_ROOT/diagnostics/collect.log"
 
       - name: Add encrypted signing keys to the release files
         if: steps.result.outputs.status == 'done' && steps.sign.outputs.enabled == '1'
@@ -286,3 +299,76 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --title "${ROM_NAME} Android 15 for Redmi 9A (blossom) - $(date -u +%Y-%m-%d)" \
             --notes "Unofficial test build for blossom. Built from ${ROM_NAME} manifest ${MANIFEST_BRANCH}, lunch target ${LUNCH_TARGET}. Back up device data and critical partitions before flashing."
+
+      # The existing kitsunee02_bot token is used directly. No second bot and no
+      # always-on Python polling process are started by this workflow.
+      - name: Check Telegram configuration
+        id: telegram_config
+        if: always() && (steps.result.outputs.status == 'done' || failure())
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          BOT_REPO_READ_TOKEN: ${{ secrets.BOT_REPO_READ_TOKEN }}
+        run: |
+          missing=()
+          for key in TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID TELEGRAM_API_ID TELEGRAM_API_HASH BOT_REPO_READ_TOKEN; do
+            [[ -n "${!key:-}" ]] || missing+=("$key")
+          done
+          if (( ${#missing[@]} )); then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Telegram upload skipped; missing repository secrets: ${missing[*]}"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Get the existing Local Bot API executable
+        if: always() && steps.telegram_config.outputs.enabled == 'true'
+        uses: actions/checkout@v7
+        continue-on-error: true
+        with:
+          repository: kitsunee02/kitsuneee02_bot
+          ref: main
+          token: ${{ secrets.BOT_REPO_READ_TOKEN }}
+          path: kitsuneee02_bot
+          persist-credentials: false
+
+      - name: Upload ROM and build information to Telegram
+        if: always() && steps.result.outputs.status == 'done' && steps.telegram_config.outputs.enabled == 'true'
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          BOT_API_BIN: ${{ github.workspace }}/kitsuneee02_bot/telegram-bot-api
+          ROM_ROOT: /home/runner/rom
+          STAGE: ${{ inputs.stage }}
+          MANIFEST_BRANCH: ${{ inputs.manifest_branch }}
+          LUNCH_TARGET: ${{ inputs.lunch_target }}
+          BUILD_TARGET: ${{ inputs.build_target }}
+          RESUME_RUN_ID: ${{ inputs.resume_run_id }}
+          RESUME_FROM_STAGE: ${{ inputs.resume_from_stage }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash blossom-ci/scripts/telegram-upload.sh success
+
+      - name: Upload build error archive to Telegram
+        if: failure() && steps.result.outputs.status != 'done' && steps.telegram_config.outputs.enabled == 'true'
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          BOT_API_BIN: ${{ github.workspace }}/kitsuneee02_bot/telegram-bot-api
+          ROM_ROOT: /home/runner/rom
+          STAGE: ${{ inputs.stage }}
+          MANIFEST_BRANCH: ${{ inputs.manifest_branch }}
+          LUNCH_TARGET: ${{ inputs.lunch_target }}
+          BUILD_TARGET: ${{ inputs.build_target }}
+          RESUME_RUN_ID: ${{ inputs.resume_run_id }}
+          RESUME_FROM_STAGE: ${{ inputs.resume_from_stage }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash blossom-ci/scripts/telegram-upload.sh failure
+

@@ -73,6 +73,11 @@ jobs:
       KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+      TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+      BOT_REPO_READ_TOKEN: ${{ secrets.BOT_REPO_READ_TOKEN }}
   stage2:
     needs: stage1
     if: needs.stage1.outputs.done != 'true'
@@ -93,6 +98,11 @@ jobs:
       KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+      TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+      BOT_REPO_READ_TOKEN: ${{ secrets.BOT_REPO_READ_TOKEN }}
   stage3:
     needs: stage2
     if: needs.stage2.outputs.done != 'true'
@@ -113,6 +123,11 @@ jobs:
       KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+      TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+      BOT_REPO_READ_TOKEN: ${{ secrets.BOT_REPO_READ_TOKEN }}
   stage4:
     needs: stage3
     if: needs.stage3.outputs.done != 'true'
@@ -133,6 +148,11 @@ jobs:
       KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+      TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+      BOT_REPO_READ_TOKEN: ${{ secrets.BOT_REPO_READ_TOKEN }}
   stage5:
     needs: stage4
     if: needs.stage4.outputs.done != 'true'
@@ -153,6 +173,11 @@ jobs:
       KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+      TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+      BOT_REPO_READ_TOKEN: ${{ secrets.BOT_REPO_READ_TOKEN }}
   stage6:
     needs: stage5
     if: needs.stage5.outputs.done != 'true'
@@ -173,6 +198,11 @@ jobs:
       KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+      TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+      BOT_REPO_READ_TOKEN: ${{ secrets.BOT_REPO_READ_TOKEN }}
   stage7:
     needs: stage6
     if: needs.stage6.outputs.done != 'true'
@@ -193,6 +223,11 @@ jobs:
       KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+      TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+      BOT_REPO_READ_TOKEN: ${{ secrets.BOT_REPO_READ_TOKEN }}
   stage8:
     needs: stage7
     if: needs.stage7.outputs.done != 'true'
@@ -213,6 +248,11 @@ jobs:
       KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+      TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+      BOT_REPO_READ_TOKEN: ${{ secrets.BOT_REPO_READ_TOKEN }}
 
   incomplete:
     needs: stage8
