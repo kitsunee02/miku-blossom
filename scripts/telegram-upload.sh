@@ -197,6 +197,8 @@ make_and_send_error_zip() {
   local -a candidates=(
     "$ROM_ROOT/src/out/error.log"
     "$ROM_ROOT/src/out/soong.log"
+    "$ROM_ROOT/diagnostics/error.log"
+    "$ROM_ROOT/diagnostics/soong.log"
     "$ROM_ROOT/diagnostics/mem.log"
     "$ROM_ROOT/diagnostics/trim-report.txt"
     "$ROM_ROOT/diagnostics/collect.log"
