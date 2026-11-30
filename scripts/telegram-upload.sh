@@ -49,6 +49,16 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
+# Secrets pasted into GitHub often carry a trailing newline/space, which silently breaks
+# the Bot API URL (curl fails, the script saw "no response"). Strip all whitespace.
+for _k in TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID TELEGRAM_API_ID TELEGRAM_API_HASH; do
+  _v="${!_k:-}"
+  if [[ -n "$_v" && "$_v" != "$(printf '%s' "$_v" | tr -d '[:space:]')" ]]; then
+    log "NOTE: $_k contained whitespace/newline; stripped it. Re-save the secret without it."
+  fi
+  printf -v "$_k" '%s' "$(printf '%s' "$_v" | tr -d '[:space:]')"
+done
+unset _k _v
 require_env
 if [[ -f "$BOT_API_BIN" ]]; then chmod +x "$BOT_API_BIN" 2>/dev/null || true; fi
 if [[ ! -x "$BOT_API_BIN" ]]; then
@@ -94,8 +104,8 @@ if [[ "$API_READY" != "1" ]]; then
   for dc in 149.154.167.51 149.154.175.53 149.154.167.91 91.108.56.130; do
     if timeout 5 bash -c "</dev/tcp/$dc/443" 2>/dev/null; then log "  tcp $dc:443 reachable"; else log "  tcp $dc:443 NOT reachable"; fi
   done
-  log "  getMe from this server: $(curl -sS -m 5 "$API_BASE/bot${TELEGRAM_BOT_TOKEN}/getMe" 2>&1 | sed "s/${TELEGRAM_BOT_TOKEN}/<token>/g" | head -c 300)"
-  log "  cloud api.telegram.org getMe: $(curl -sS -m 10 "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getMe" 2>&1 | sed "s/${TELEGRAM_BOT_TOKEN}/<token>/g" | head -c 300)"
+  log "  getMe from this server: $(curl -sS -m 5 "$API_BASE/bot${TELEGRAM_BOT_TOKEN}/getMe" 2>&1 | head -c 300)"
+  log "  cloud api.telegram.org getMe: $(curl -sS -m 10 "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getMe" 2>&1 | head -c 300)"
   log "--- end diagnostics ---"
   log "If this bot has never been moved to Local Bot API, run kitsuneee02_bot/scripts/logout-hosted.py once before the first CI upload."
   log "If it was previously authenticated on a different Local Bot API server, call logOut on that old local endpoint before switching."
