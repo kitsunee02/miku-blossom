@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # scope: nogms
 # Bliss generates system_ext from PRODUCT_COPY_FILES through soong fsgen; libs shipped in both
-# lib/ and lib64/ collide ("packaging conflict at lib64/..."). Make them multilib modules.
+# lib/ and lib64/ collide ("packaging conflict at lib64/..."). Make them multilib modules, only for libs that exist in both and have no module yet.
 # Skipped for gms builds (the GMS telephony suite replaces these radio/dmc libs).
 set -euo pipefail
 python3 -I - <<'PY'
@@ -24,6 +24,13 @@ added = []
 for lib in libs:
     name = lib + ".system_ext"
     if f'name: "{name}"' in b:
+        continue
+    have = [a for a in ("lib", "lib64") if (d / f"proprietary/system_ext/{a}/{lib}.so").is_file()]
+    if len(have) < 2:
+        print(f"[fixups] {lib}: not shipped in both lib and lib64, skipping")
+        continue
+    if f"proprietary/system_ext/lib64/{lib}.so" in b:
+        print(f"[fixups] {lib}: vendor already has a multilib module, skipping")
         continue
     b += f'''
 cc_prebuilt_library_shared {{
