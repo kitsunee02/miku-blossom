@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Android 15 host dependencies for Ubuntu 24.04 GitHub runners.
+# Android host dependencies for Ubuntu 24.04 GitHub runners.
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 sudo apt-get update -qq

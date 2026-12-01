@@ -1,0 +1,26 @@
+# Build flags, one KEY=VALUE per line, exported before lunch and the build.
+# [all] applies to every build; [vanilla] / [microg] / [gms] are added on top of it for the
+# "variant" you pick when starting the workflow. Later lines win; flavor beats [all].
+# A value you set in the workflow inputs (lunch_target, build_target) always wins over this file.
+# Bliss: gms = BLISS_BUILD_VARIANT=gapps (what `blissify -g` sets), microg = `blissify -m`.
+# Equivalent of `blissify -g blossom` = these exports + lunch + `mka blissify`.
+# Android 15 (voyager, lunch release ap4a).
+
+[all]
+BUILD_USERNAME=fiyuu
+BUILD_HOSTNAME=fiyuu-blossom-ci
+BUILD_TARGET=blissify
+
+[vanilla]
+BLISS_BUILD_VARIANT=vanilla
+LUNCH_TARGET=bliss_blossom-ap4a-userdebug
+
+[microg]
+BLISS_BUILD_VARIANT=microg
+LUNCH_TARGET=bliss_blossom-ap4a-userdebug
+
+[gms]
+BLISS_BUILD_VARIANT=gapps
+WITH_GMS=true
+# voyager: GApps comes from the ROM tree; only the variant switch is needed (check vendor/gapps in the manifest)
+LUNCH_TARGET=bliss_blossom-ap4a-userdebug

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sync the selected ROM (Android 15) and the blossom local manifest.
+# Sync the selected ROM (Android ${ROM_ANDROID:-}) and the blossom local manifest.
 # Usage: sync.sh [pinned-manifest.xml]
 set -euo pipefail
 source "$(dirname "$0")/env.sh"

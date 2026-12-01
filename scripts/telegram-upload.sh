@@ -158,7 +158,7 @@ if [[ -n "${RESUME_RUN_ID:-}" ]]; then
   RESUME_TEXT=$'\nResumed from run: '"${RESUME_RUN_ID}"' (stage '"${RESUME_FROM_STAGE:-1}"')'
 fi
 
-CAPTION="✅ ${ROM_NAME} Android 15 build completed
+CAPTION="✅ ${ROM_NAME} Android ${ROM_ANDROID:-} ${BUILD_FLAVOR:-vanilla} build completed
 ${STAGE_HISTORY}
 Started: ${STARTED_TEXT}
 Finished: ${FINISHED_TEXT}
@@ -260,7 +260,7 @@ PY
     [[ -n "$failure_history" ]] && failure_history+=$'\n'
     failure_history+="$part"
   done
-  local failure_caption="❌ ${ROM_NAME} Android 15 build failed
+  local failure_caption="❌ ${ROM_NAME} Android ${ROM_ANDROID:-} ${BUILD_FLAVOR:-vanilla} build failed
 ${failure_history}
 Started: ${STARTED_TEXT}
 Failed at: ${FINISHED_TEXT}

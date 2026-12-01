@@ -1,19 +1,31 @@
-# BlissOS (Voyager) — Redmi 9A (blossom) CI
+# BlissOS Android 15 (voyager) — Redmi 9A (blossom) CI
 
-Staged, resumable GitHub Actions build of BlissOS Android 15 for the Redmi 9A (`blossom`). This branch is created from the ROM-neutral template on `main`.
+Staged, resumable GitHub Actions build of BlissOS for the Redmi 9A (`blossom`). This branch is created from the ROM-neutral template on `main`.
 
 | Part | Value |
 |---|---|
-| ROM manifest | `https://github.com/BlissRoms/stable_releases` branch `voyager` |
-| Lunch / target | `bliss_blossom-ap4a-userdebug` / `blissify` (variant `BLISS_BUILD_VARIANT=vanilla`) |
-| Device sources | `manifests/15.0/device.xml` (device tree `bliss-15`, sepolicy fork, kernel, vendor blobs) |
-| Fixups | `patches/15.0/fixups.sh` (Bliss maintainer string) |
+| ROM manifest | `https://github.com/BlissRoms/stable_releases` branch/tag `voyager` |
+| Lunch / target | `bliss_blossom-ap4a-userdebug` / `blissify` (from `buildflags.txt`) |
+| Device sources | `manifests/15.0/device.xml` (device tree, sepolicy, hardware, kernel, vendor blobs) |
 | Signing | your `android_vendor_lineage-priv_keys` -> `vendor/lineage-priv/keys` + `gen_keys.py`, keys kept as encrypted `signing-keys` artifact |
 
-All ROM settings are in the **EDIT FOR YOUR ROM** block of `scripts/env.sh`. Workflow inputs for manifest branch, lunch and target are optional overrides.
+ROM identity (name, manifest, release prefix, keys) is in the **EDIT FOR YOUR ROM** block of `scripts/env.sh`.
 
 Workflows: `build.yml` (staged build + release), `stage.yml` (one stage), `check.yml` (`m nothing`), `diag.yml` (disk usage). Run **Check ROM configuration** first, then **Build ROM**. CI-level fixes go on `main` and are merged into this branch.
 
+## Variants (vanilla / microg / gms)
+
+**Build ROM** has a `variant` choice. `buildflags.txt` maps it to what the device tree would otherwise need:
+
+| variant | exports | same as |
+|---|---|---|
+| `vanilla` | `BLISS_BUILD_VARIANT=vanilla` | `blissify blossom` |
+| `microg` | `BLISS_BUILD_VARIANT=microg` | `blissify -m blossom` |
+| `gms` | `BLISS_BUILD_VARIANT=gapps`, `WITH_GMS=true`, GApps vars (see `buildflags.txt`) | `blissify -g blossom` |
+
+`buildflags.txt` is read by `scripts/env.sh` before lunch and the build. `[all]` applies to every build (username, hostname, make target), `[vanilla]`/`[microg]`/`[gms]` are added on top, and a workflow input (`lunch_target`, `build_target`) always wins. Add any flag you want as `KEY=VALUE`. Releases, artifacts and Telegram captions carry the variant name.
+
+Fixes in `patches/15.0/fixes/*.sh` have a `# scope:` line: `all` runs always, `nogms` is skipped for `gms` builds (`WITH_GMS=true` or `BLISS_BUILD_VARIANT=gapps`). A fix whose target code is missing in this Bliss version prints a warning and is skipped. `SKIP_FIXES="30 40"` skips fixes by number.
 
 ## Signing
 
