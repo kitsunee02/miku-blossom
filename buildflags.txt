@@ -4,7 +4,7 @@
 # A value you set in the workflow inputs (lunch_target, build_target) always wins over this file.
 # Bliss: gms = BLISS_BUILD_VARIANT=gapps (what `blissify -g` sets), microg = `blissify -m`.
 # Equivalent of `blissify -g blossom` = these exports + lunch + `mka blissify`.
-# Android 17 / xylobium (lunch release cp2a, GApps = MindTheGapps).
+# Android 16 QPR2 (waterlily-qpr2, lunch release bp4a).
 
 [all]
 BUILD_USERNAME=fiyuu
@@ -13,15 +13,16 @@ BUILD_TARGET=blissify
 
 [vanilla]
 BLISS_BUILD_VARIANT=vanilla
-LUNCH_TARGET=bliss_blossom-cp2a-userdebug
+LUNCH_TARGET=bliss_blossom-bp4a-userdebug
 
 [microg]
 BLISS_BUILD_VARIANT=microg
-LUNCH_TARGET=bliss_blossom-cp2a-userdebug
+LUNCH_TARGET=bliss_blossom-bp4a-userdebug
 
 [gms]
 BLISS_BUILD_VARIANT=gapps
 WITH_GMS=true
-# xylobium: vendor/gapps/$(GAPPS_ARCH)/... (arm, arm64 or x86_64)
-GAPPS_ARCH=arm64
-LUNCH_TARGET=bliss_blossom-cp2a-userdebug
+# waterlily: GApps tier (pico, nano, micro, full); qpr2 pulls vendor/gms from the manifest.
+# Unverified for 16 / 16-qpr1: Bliss has no gapps wiring there, so check the build log.
+TARGET_GAPPS_VARIANT=pico
+LUNCH_TARGET=bliss_blossom-bp4a-userdebug

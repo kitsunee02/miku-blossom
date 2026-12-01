@@ -1,12 +1,12 @@
-# BlissOS Android 17 (xylobium) — Redmi 9A (blossom) CI
+# BlissOS Android 16 QPR2 (waterlily-qpr2) — Redmi 9A (blossom) CI
 
 Staged, resumable GitHub Actions build of BlissOS for the Redmi 9A (`blossom`). This branch is created from the ROM-neutral template on `main`.
 
 | Part | Value |
 |---|---|
-| ROM manifest | `https://github.com/BlissRoms/stable_releases` branch `xylobium` |
-| Lunch / target | `bliss_blossom-cp2a-userdebug` / `blissify` (from `buildflags.txt`) |
-| Device sources | `manifests/17.0/device.xml` (device tree, sepolicy, hardware, kernel, vendor blobs) |
+| ROM manifest | `https://github.com/BlissRoms/stable_releases` branch/tag `waterlily-qpr2` |
+| Lunch / target | `bliss_blossom-bp4a-userdebug` / `blissify` (from `buildflags.txt`) |
+| Device sources | `manifests/16.2/device.xml` (device tree, sepolicy, hardware, kernel, vendor blobs) |
 | Signing | your `android_vendor_lineage-priv_keys` -> `vendor/lineage-priv/keys` + `gen_keys.py`, keys kept as encrypted `signing-keys` artifact |
 
 ROM identity (name, manifest, release prefix, keys) is in the **EDIT FOR YOUR ROM** block of `scripts/env.sh`.
@@ -21,11 +21,11 @@ Workflows: `build.yml` (staged build + release), `stage.yml` (one stage), `check
 |---|---|---|
 | `vanilla` | `BLISS_BUILD_VARIANT=vanilla` | `blissify blossom` |
 | `microg` | `BLISS_BUILD_VARIANT=microg` | `blissify -m blossom` |
-| `gms` | `BLISS_BUILD_VARIANT=gapps`, `WITH_GMS=true`, `GAPPS_ARCH=arm64` | `blissify -g blossom` |
+| `gms` | `BLISS_BUILD_VARIANT=gapps`, `WITH_GMS=true`, GApps vars (see `buildflags.txt`) | `blissify -g blossom` |
 
 `buildflags.txt` is read by `scripts/env.sh` before lunch and the build. `[all]` applies to every build (username, hostname, make target), `[vanilla]`/`[microg]`/`[gms]` are added on top, and a workflow input (`lunch_target`, `build_target`) always wins. Add any flag you want as `KEY=VALUE`. Releases, artifacts and Telegram captions carry the variant name.
 
-Fixes in `patches/17.0/fixes/*.sh` have a `# scope:` line: `all` runs always, `nogms` is skipped for `gms` builds (`WITH_GMS=true` or `BLISS_BUILD_VARIANT=gapps`). A fix whose target code is missing in this Bliss version prints a warning and is skipped. `SKIP_FIXES="30 40"` skips fixes by number.
+Fixes in `patches/16.2/fixes/*.sh` have a `# scope:` line: `all` runs always, `nogms` is skipped for `gms` builds (`WITH_GMS=true` or `BLISS_BUILD_VARIANT=gapps`). A fix whose target code is missing in this Bliss version prints a warning and is skipped. `SKIP_FIXES="30 40"` skips fixes by number.
 
 ## Signing
 
