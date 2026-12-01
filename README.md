@@ -66,3 +66,16 @@ The uploader uses the existing manual uploader's conservative `1,950,000,000` by
 
 The workflow uses the existing private `kitsuneee02_bot` repository's `telegram-bot-api` binary, so `BOT_REPO_READ_TOKEN` is needed only to fetch that executable. Telegram upload failures do not fail the ROM compilation/release job; they are reported in the Actions log.
 
+## Stock-kernel (4.19) fixes for Android 17
+
+Applied from `patches/17.0/fixes/` after sync, without touching your device tree:
+
+| fix | scope | what |
+|---|---|---|
+| `70-bionic-cloexec-fallback` | all | hotspot: `close_range()` ENOSYS falls back to fcntl, so dnsmasq/clatd start |
+| `71-tether-bpf-offload-off` | all | hotspot: BPF tethering offload off (iptables NAT path) |
+| `72-netbpfload-kernel-gates` | all | boot: NetBpfLoad 5.4/5.10/5.15 kernel gates become log-only |
+| `73-stock-kernel-flags` | all | boot: `OVERRIDE_ENABLE_UFFD_GC := false`, libui legacy gralloc, cpustatsd disabled (each only if the tree has it) |
+| `74-ext4-share-dup-blocks` | baked | storage: `BOARD_EXT4_SHARE_DUP_BLOCKS` for microg/gms (not vanilla) |
+
+Not covered: BPF programs that themselves need a newer kernel (netd/bpfloader may still fail to load them), the Rust zygote capability guard, and MindTheGapps APEXes that need EROFS. Check boot logs for those.
