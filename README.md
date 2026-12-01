@@ -7,7 +7,6 @@ Staged, resumable GitHub Actions build of BlissOS Android 17 for the Redmi 9A (`
 | ROM manifest | `https://github.com/BlissRoms/stable_releases` branch `xylobium` |
 | Lunch / target | `bliss_blossom-up1a-userdebug` / `blissify` (variant `BLISS_BUILD_VARIANT=vanilla`) |
 | Device sources | `manifests/15.0/device.xml` (device tree `bliss-17`, sepolicy fork, kernel, vendor blobs) |
-| Fixups | `patches/15.0/fixups.sh` (Bliss maintainer string) |
 | Signing | your `android_vendor_lineage-priv_keys` -> `vendor/lineage-priv/keys` + `gen_keys.py`, keys kept as encrypted `signing-keys` artifact |
 
 All ROM settings are in the **EDIT FOR YOUR ROM** block of `scripts/env.sh`. Workflow inputs for manifest branch, lunch and target are optional overrides.
