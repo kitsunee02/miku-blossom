@@ -1,6 +1,14 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- Optional CI-only <remove-project> entries. Keep empty unless needed:
-     Soong parses every Android.bp, so removing a project can break module lookups. -->
-<manifest>
-</manifest>
 
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+
+  <remove-project name="platform_vendor_prebuilts" />
+
+  <project name="platform_vendor_prebuilts"
+           path="vendor/prebuilts"
+           remote="BlissRoms-gitlab"
+           revision="8d7e08940def1161ca604fc86f4bbaf5aafa3c02"
+           upstream="universe"
+           dest-branch="universe" />
+
+</manifest>
