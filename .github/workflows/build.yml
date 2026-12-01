@@ -7,7 +7,7 @@ on:
       manifest_branch:
         description: "Bliss manifest branch or tag"
         type: string
-        default: "voyager"
+        default: "xylobium"
         required: true
       lunch_target:
         description: "Full lunch combo"
