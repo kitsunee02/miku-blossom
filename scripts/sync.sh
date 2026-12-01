@@ -69,6 +69,53 @@ if [[ -n "$PINNED" ]]; then
   rm -rf .repo/local_manifests
   mkdir -p .repo/manifests
   cp "$PINNED" .repo/manifests/pinned.xml
+  # Merge newly added local-manifest projects into an older pinned manifest.
+  python3 -I - ".repo/manifests/pinned.xml" "$REPO_DIR/manifests/$ROM_VERSION" <<'PY'
+import copy
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+pinned_path = Path(sys.argv[1])
+local_dir = Path(sys.argv[2])
+
+tree = ET.parse(pinned_path)
+root = tree.getroot()
+
+remotes = {x.get("name"): x for x in root.findall("remote")}
+projects = {x.get("path", x.get("name")): x for x in root.findall("project")}
+
+added = 0
+
+for manifest in sorted(local_dir.glob("*.xml")):
+    local_root = ET.parse(manifest).getroot()
+
+    for remote in local_root.findall("remote"):
+        name = remote.get("name")
+        if name not in remotes:
+            root.append(copy.deepcopy(remote))
+            remotes[name] = remote
+
+    for project in local_root.findall("project"):
+        path = project.get("path", project.get("name"))
+        existing = projects.get(path)
+
+        if existing is not None:
+            if existing.get("name") != project.get("name"):
+                raise SystemExit(f"Manifest path conflict: {path}")
+            continue
+
+        remote = project.get("remote")
+        if remote and remote not in remotes:
+            raise SystemExit(f"Missing manifest remote: {remote}")
+
+        root.append(copy.deepcopy(project))
+        projects[path] = project
+        added += 1
+
+tree.write(pinned_path, encoding="UTF-8", xml_declaration=True)
+print(f"[sync] merged {added} new local-manifest project(s)")
+PY
   sync_cmd=(repo sync -m pinned.xml "${SYNC_ARGS[@]}")
 else
   mkdir -p .repo/local_manifests

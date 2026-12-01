@@ -12,10 +12,10 @@
 	<project name="Jayedkhan800/android_device_mediatek_sepolicy_vndr" path="device/mediatek/sepolicy_vndr" remote="gh" revision="17.0" />
 
 	<project name="LineageOS/android_device_lineage_sepolicy"
-	         path="device/lineage/sepolicy"
-	         remote="gh"
-	         revision="lineage-24.0" />
-  
+	           path="device/lineage/sepolicy"
+	           remote="gh"
+	           revision="1c531321822c6bf283f8aae6acac6ec23d520996" />
+	             
   <!-- Hardware Supports -->
     <project path="hardware/mediatek" name="Jayedkhan800/android_hardware_mediatek" remote="gh" revision="17.0" />
 
