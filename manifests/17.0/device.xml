@@ -6,7 +6,7 @@
   	<remote name="cg" fetch="https://codeberg.org" />
 
   <!-- Device Trees -->
-	<project name="kitsunee02/android_device_xiaomi_blossom" path="device/xiaomi/blossom" remote="gh" revision="17.0" />
+	<project name="kitsunee02/android_device_xiaomi_blossom" path="device/xiaomi/blossom" remote="gh" revision="bliss17" />
 
   <!-- SELinux policies -->
 	<project name="Jayedkhan800/android_device_mediatek_sepolicy_vndr" path="device/mediatek/sepolicy_vndr" remote="gh" revision="17.0" />
