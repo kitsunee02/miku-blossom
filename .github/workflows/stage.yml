@@ -79,8 +79,8 @@ jobs:
       - name: Free runner space
         run: blossom-ci/scripts/free-space.sh
 
-      - name: Create compressed workspace and swap
-        run: blossom-ci/scripts/disk-setup.sh /home/runner/rom 12
+      - name: Create compressed ROM workspace
+        run: blossom-ci/scripts/disk-setup.sh /home/runner/rom
 
       - name: Install Android build dependencies
         run: |
@@ -124,12 +124,49 @@ jobs:
           github-token: ${{ github.token }}
 
       - name: Repo sync
+        id: sync
         run: |
           if [[ "${{ steps.meta.outputs.resume }}" == 1 ]]; then
             blossom-ci/scripts/sync.sh "$ROM_ROOT/manifest/pinned.xml"
           else
             blossom-ci/scripts/sync.sh
           fi
+
+      - name: Capture source sync disk diagnostics
+        if: always() && steps.sync.outcome == 'failure'
+        run: |
+          set +e
+          SRC="$ROM_ROOT/src"
+          REPORT="$RUNNER_TEMP/sync-disk-report-stage-${STAGE}.txt"
+          {
+            echo "== timestamp =="; date -Is
+            echo "== disk usage =="; df -hT / /mnt "$ROM_ROOT" "$SRC" 2>&1
+            echo "== inode usage =="; df -i / /mnt "$ROM_ROOT" "$SRC" 2>&1
+            echo "== swap =="; free -h; swapon --show 2>&1
+            echo "== btrfs usage =="; sudo btrfs filesystem usage -b "$ROM_ROOT" 2>&1
+            echo "== btrfs allocation =="; sudo btrfs filesystem df -b "$ROM_ROOT" 2>&1
+            echo "== btrfs device stats =="; sudo btrfs device stats "$ROM_ROOT" 2>&1
+            echo "== key directory sizes =="
+            for p in "$SRC/.repo" "$SRC/.repo/project-objects" "$SRC/.repo/projects" "$SRC/prebuilts/clang/host/linux-x86"; do
+              [[ -e "$p" ]] && du -sh "$p" 2>&1
+            done
+            echo "== largest source-root directories =="
+            du -x -h --max-depth=1 "$SRC" 2>/dev/null | sort -hr | head -n 40
+            echo "== last repo sync output =="
+            tail -n 160 "$RUNNER_TEMP/repo-sync-stage-${STAGE}.log" 2>/dev/null
+          } > "$REPORT" 2>&1
+          cat "$REPORT"
+
+      - name: Upload source sync diagnostics
+        if: always() && steps.sync.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: sync-diagnostics-stage-${{ inputs.stage }}
+          path: |
+            ${{ runner.temp }}/repo-sync-stage-${{ inputs.stage }}.log
+            ${{ runner.temp }}/sync-disk-report-stage-${{ inputs.stage }}.txt
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Upload pinned manifest
         if: inputs.stage == 1
@@ -201,8 +238,11 @@ jobs:
       - name: Prune source checkout
         run: blossom-ci/scripts/prune.sh
 
-      # out/ comes back only after the source is synced and trimmed: syncing needs ~64G at its
-      # peak, so restoring a large out/ first (plus its tarball parts) overruns the 102G disk.
+      - name: Enable disk swap after source sync
+        run: bash blossom-ci/scripts/enable-swap.sh 2
+
+      # Restore out/ only after source sync and pruning so the source checkout and build cache
+      # do not compete for the runner's limited workspace at the same time.
       - name: Download previous out/
         if: steps.meta.outputs.resume == '1'
         uses: actions/download-artifact@v8
@@ -241,6 +281,8 @@ jobs:
             /home/runner/rom/src/out/soong.log
             /home/runner/rom/diagnostics/mem.log
             /home/runner/rom/diagnostics/trim-report.txt
+            /home/runner/rom/diagnostics/build.log
+            /home/runner/rom/envsetup-prep.log
           if-no-files-found: ignore
           retention-days: 14
 

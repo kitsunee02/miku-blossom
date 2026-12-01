@@ -1,38 +1,71 @@
 #!/usr/bin/env bash
-# Sync the selected ROM (Android ${ROM_ANDROID:-}) and the blossom local manifest.
+# Sync the selected ROM and local manifest. Sync logs are stored outside the
+# Btrfs workspace so they survive an ENOSPC failure.
 # Usage: sync.sh [pinned-manifest.xml]
-set -euo pipefail
+set -Eeuo pipefail
 source "$(dirname "$0")/env.sh"
+
 PINNED="${1:-}"
-mkdir -p "$SRC"
+SYNC_LOG_DIR="${RUNNER_TEMP:-/tmp}"
+SYNC_LOG="$SYNC_LOG_DIR/repo-sync-stage-${STAGE:-0}.log"
+mkdir -p "$SYNC_LOG_DIR" "$SRC"
+: > "$SYNC_LOG"
+
 cd "$SRC"
 
-repo init -q --depth=1 --no-clone-bundle --git-lfs \
-  -u "$MANIFEST_URL" -b "$MANIFEST_BRANCH"
+if ! repo init -q --depth=1 --no-clone-bundle --git-lfs --groups="$SYNC_GROUPS" \
+  -u "$MANIFEST_URL" -b "$MANIFEST_BRANCH" 2>&1 | tee "$SYNC_LOG"; then
+  echo "::error::repo init failed; see $SYNC_LOG"
+  exit 1
+fi
 
-# Google source rate-limits (HTTP 429) aggressive parallel fetches; keep this modest.
-JOBS="${SYNC_JOBS:-$(( $(nproc) * 2 ))}"
-(( JOBS > 8 )) && JOBS=8
-SYNC_ARGS=(-c -j"$JOBS" --force-sync --no-clone-bundle --no-tags --optimized-fetch --prune --retry-fetches=3)
+# Keep concurrent checkout pressure modest on the 4-vCPU hosted runner.
+JOBS="${SYNC_JOBS:-4}"
+[[ "$JOBS" =~ ^[1-9][0-9]*$ ]] || { echo "SYNC_JOBS must be a positive integer" >&2; exit 2; }
+(( JOBS > 4 )) && JOBS=4
+SYNC_ARGS=(-g "$SYNC_GROUPS" -c -j"$JOBS" --force-sync --no-clone-bundle --no-tags --optimized-fetch --prune --fail-fast --retry-fetches=3)
+
+echo "[sync] using $JOBS parallel repo jobs; groups=$SYNC_GROUPS; log: $SYNC_LOG"
 
 sync_with_retry() {
-  local attempt
-  local -a command=( "$@" )
+  local attempt rc tee_rc attempt_log
+  local -a statuses
 
   for attempt in 1 2 3 4; do
-    if "${command[@]}"; then
+    attempt_log="${SYNC_LOG}.attempt-${attempt}"
+    echo "[sync] attempt ${attempt}/4: $*"
+
+    set +e
+    "$@" 2>&1 | tee "$attempt_log"
+    statuses=("${PIPESTATUS[@]}")
+    set -e
+    rc="${statuses[0]:-1}"
+    tee_rc="${statuses[1]:-1}"
+    (( rc == 0 && tee_rc != 0 )) && rc="$tee_rc"
+    cp -f "$attempt_log" "$SYNC_LOG" 2>/dev/null || true
+
+    if (( rc == 0 && tee_rc == 0 )); then
+      rm -f "$attempt_log"
       return 0
     fi
-    echo "::warning::repo sync attempt ${attempt} failed"
-    if [[ "$attempt" == 4 ]]; then
+
+    if grep -Eqi 'No space left on device|ENOSPC' "$attempt_log" 2>/dev/null; then
+      echo "::error::repo sync hit ENOSPC. Stopping retries; inspect $SYNC_LOG and the sync-diagnostics artifact."
+      rm -f "$attempt_log"
       return 1
     fi
-    sleep $(( attempt * 60 ))
+
+    echo "::warning::repo sync attempt ${attempt} failed (exit ${rc})"
+    rm -f "$attempt_log"
+    if [[ "$attempt" == 4 ]]; then
+      return "$rc"
+    fi
+    sleep $((attempt * 60))
   done
 }
 
 if [[ -n "$PINNED" ]]; then
-  # All local projects and their resolved commit SHAs are already embedded in pinned.xml.
+  # Pinned manifests already contain local projects and resolved commit SHAs.
   rm -rf .repo/local_manifests
   mkdir -p .repo/manifests
   cp "$PINNED" .repo/manifests/pinned.xml
@@ -48,10 +81,7 @@ sync_with_retry "${sync_cmd[@]}"
 if [[ -z "$PINNED" ]]; then
   "$REPO_DIR/scripts/resolve-deps.sh"
 
-  # The ROM roomservice may perform its own targeted repo sync and does not propagate
-  # that command's exit status. Re-sync the now-expanded manifest with the
-  # normal retry/parallel settings so missing device dependencies cannot be
-  # silently omitted from the pinned manifest.
+  # Roomservice can expand the manifest. Re-sync that expansion before pinning.
   sync_with_retry repo sync "${SYNC_ARGS[@]}"
 
   repo manifest -r -o "$ROM_ROOT/pinned.xml"
@@ -63,4 +93,5 @@ else
 fi
 
 du -sh "$SRC" 2>/dev/null || true
-df -h "$ROM_ROOT"
+df -hT "$ROM_ROOT"
+echo "[sync] log saved to $SYNC_LOG"

@@ -66,7 +66,8 @@ jobs:
           [[ -n "$TS_OAUTH_SECRET" ]] || { echo "::error::Missing repository secret TS_OAUTH_SECRET"; exit 1; }
           [[ -n "$CI_SSH_PUBLIC_KEY" ]] || { echo "::error::Missing repository secret CI_SSH_PUBLIC_KEY"; exit 1; }
       - run: blossom-ci/scripts/free-space.sh
-      - run: blossom-ci/scripts/disk-setup.sh /home/runner/rom 24
+      - name: Create compressed ROM workspace
+        run: blossom-ci/scripts/disk-setup.sh /home/runner/rom
       - run: |
           blossom-ci/scripts/setup-runner.sh
           echo "REPO_DIR=$GITHUB_WORKSPACE/blossom-ci" >> "$GITHUB_ENV"
@@ -85,13 +86,46 @@ jobs:
           CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
           STAGE: check
         run: bash blossom-ci/scripts/start-debug-ssh.sh
-      - run: blossom-ci/scripts/sync.sh
+      - name: Repo sync
+        id: sync
+        run: blossom-ci/scripts/sync.sh
+      - name: Capture source sync disk diagnostics
+        if: always() && steps.sync.outcome == 'failure'
+        run: |
+          set +e
+          SRC="$ROM_ROOT/src"
+          REPORT="$RUNNER_TEMP/sync-disk-report-check.txt"
+          {
+            date -Is
+            df -hT / /mnt "$ROM_ROOT" "$SRC" 2>&1
+            df -i / /mnt "$ROM_ROOT" "$SRC" 2>&1
+            free -h; swapon --show 2>&1
+            sudo btrfs filesystem usage -b "$ROM_ROOT" 2>&1
+            sudo btrfs filesystem df -b "$ROM_ROOT" 2>&1
+            for p in "$SRC/.repo" "$SRC/.repo/project-objects" "$SRC/.repo/projects" "$SRC/prebuilts/clang/host/linux-x86"; do
+              [[ -e "$p" ]] && du -sh "$p" 2>&1
+            done
+            tail -n 160 "$RUNNER_TEMP/repo-sync-stage-${STAGE:-0}.log" 2>/dev/null
+          } > "$REPORT" 2>&1
+          cat "$REPORT"
+      - name: Upload source sync diagnostics
+        if: always() && steps.sync.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: sync-diagnostics-check
+          path: |
+            ${{ runner.temp }}/repo-sync-stage-0.log
+            ${{ runner.temp }}/sync-disk-report-check.txt
+          if-no-files-found: warn
+          retention-days: 14
       - name: Generate throwaway signing keys (config check only)
         run: |
           source blossom-ci/scripts/env.sh
           [[ -z "${ROM_KEYS_REPO:-}" ]] || blossom-ci/scripts/sign-keys.sh generate
       - run: blossom-ci/scripts/apply-patches.sh
       - run: blossom-ci/scripts/prune.sh
+      - name: Enable disk swap after source sync
+        run: bash blossom-ci/scripts/enable-swap.sh 2
       - name: Lunch and run m nothing
         run: |
           DEADLINE=$(( $(date +%s) + 60 * 60 ))
@@ -128,4 +162,8 @@ jobs:
             /home/runner/rom/diagnostics/mem.log
             /home/runner/rom/diagnostics/trim-report.txt
             /home/runner/rom/diagnostics/duplicate-modules.txt
+            /home/runner/rom/diagnostics/build.log
+            /home/runner/rom/envsetup-prep.log
+            ${{ runner.temp }}/repo-sync-stage-0.log
+            ${{ runner.temp }}/sync-disk-report-check.txt
           if-no-files-found: ignore

@@ -215,8 +215,10 @@ upload_with_parts() {
 }
 
 make_and_send_error_zip() {
-  local error_dir="$ROM_ROOT/telegram-error"
-  local error_zip="$ROM_ROOT/error-stage-${STAGE:-unknown}.zip"
+  # Keep the archive outside ROM_ROOT: a full Btrfs workspace must not prevent
+  # us from packaging and sending the reason for the failure.
+  local error_dir="${RUNNER_TEMP:-/tmp}/telegram-error-${GITHUB_RUN_ID:-local}"
+  local error_zip="${RUNNER_TEMP:-/tmp}/error-stage-${STAGE:-unknown}.zip"
   local f rel found=0
   local -a candidates=(
     "$ROM_ROOT/src/out/error.log"
@@ -226,12 +228,18 @@ make_and_send_error_zip() {
     "$ROM_ROOT/diagnostics/mem.log"
     "$ROM_ROOT/diagnostics/trim-report.txt"
     "$ROM_ROOT/diagnostics/collect.log"
+    "$ROM_ROOT/diagnostics/build.log"
+    "${RUNNER_TEMP:-/tmp}/repo-sync-stage-${STAGE:-1}.log"
+    "${RUNNER_TEMP:-/tmp}/sync-disk-report-stage-${STAGE:-1}.txt"
   )
   rm -rf "$error_dir" "$error_zip"
   mkdir -p "$error_dir"
   for f in "${candidates[@]}"; do
     if [[ -s "$f" ]]; then
-      rel="${f#"$ROM_ROOT/"}"
+      case "$f" in
+        "$ROM_ROOT"/*) rel="${f#"$ROM_ROOT/"}" ;;
+        *) rel="runner-diagnostics/$(basename "$f")" ;;
+      esac
       mkdir -p "$error_dir/$(dirname "$rel")"
       cp -f "$f" "$error_dir/$rel"
       found=$((found + 1))

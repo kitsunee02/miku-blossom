@@ -41,6 +41,8 @@ export BUILD_FLAVOR="${BUILD_FLAVOR:-vanilla}"
 source "${REPO_DIR}/scripts/buildflags.sh" || return 1
 export MANIFEST_URL="${MANIFEST_URL:-$ROM_MANIFEST_URL}"
 export MANIFEST_BRANCH="${MANIFEST_BRANCH:-$ROM_BRANCH}"
+# The blossom BoardConfig forces a prebuilt kernel, so skip unrelated kernel-platform trees.
+export SYNC_GROUPS="${SYNC_GROUPS:-default,-kernel-platform}"
 export LUNCH_TARGET="${LUNCH_TARGET:-$ROM_LUNCH_TARGET}"
 export BUILD_TARGET="${BUILD_TARGET:-$ROM_BUILD_TARGET}"
 export VARIANT="${VARIANT:-userdebug}"

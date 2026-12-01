@@ -25,21 +25,50 @@ jobs:
         with:
           path: blossom-ci
       - run: blossom-ci/scripts/free-space.sh
-      - run: blossom-ci/scripts/disk-setup.sh /home/runner/rom 24
+      - name: Create compressed ROM workspace
+        run: blossom-ci/scripts/disk-setup.sh /home/runner/rom
       - run: |
           blossom-ci/scripts/setup-runner.sh
           echo "REPO_DIR=$GITHUB_WORKSPACE/blossom-ci" >> "$GITHUB_ENV"
-      - run: blossom-ci/scripts/sync.sh
+      - name: Repo sync
+        id: sync
+        run: blossom-ci/scripts/sync.sh
       - name: Disk inventory
         if: always()
         run: |
-          cd /home/runner/rom/src
-          df -h .
-          echo "== .repo"
-          du -sh .repo .repo/* 2>/dev/null || true
-          echo "== largest project objects"
-          du -s .repo/project-objects/* .repo/project-objects/*/* 2>/dev/null | sort -rn | head -40 || true
-          echo "== largest checkout directories"
-          for d in prebuilts prebuilts/* prebuilts/*/* prebuilts/clang/host/linux-x86/* external/* kernel/* device/*/* cts packages/*; do
-            [ -d "$d" ] && du -s --apparent-size --exclude=.git "$d"
-          done 2>/dev/null | sort -rn | head -80 || true
+          REPORT="$RUNNER_TEMP/disk-inventory.txt"
+          {
+            date -Is
+            df -hT / /mnt /home/runner/rom 2>&1
+            df -i / /mnt /home/runner/rom 2>&1
+            free -h
+            swapon --show 2>&1
+            sudo btrfs filesystem usage -b /home/runner/rom 2>&1
+            sudo btrfs filesystem df -b /home/runner/rom 2>&1
+            if [[ -d /home/runner/rom/src ]]; then
+              cd /home/runner/rom/src
+              echo "== .repo"
+              du -sh .repo .repo/* 2>/dev/null || true
+              echo "== largest project objects"
+              du -s .repo/project-objects/* .repo/project-objects/*/* 2>/dev/null | sort -rn | head -40 || true
+              echo "== largest checkout directories"
+              for d in prebuilts prebuilts/* prebuilts/*/* prebuilts/clang/host/linux-x86/* external/* kernel/* device/*/* cts packages/*; do
+                [ -d "$d" ] && du -s --apparent-size --exclude=.git "$d"
+              done 2>/dev/null | sort -rn | head -80 || true
+            else
+              echo "Source checkout directory was not created."
+            fi
+            echo "== last repo sync output"
+            tail -n 160 "$RUNNER_TEMP/repo-sync-stage-0.log" 2>/dev/null || true
+          } > "$REPORT" 2>&1
+          cat "$REPORT"
+      - name: Upload disk inventory
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: disk-inventory
+          path: |
+            ${{ runner.temp }}/disk-inventory.txt
+            ${{ runner.temp }}/repo-sync-stage-0.log
+          if-no-files-found: ignore
+          retention-days: 7

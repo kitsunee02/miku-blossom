@@ -13,6 +13,14 @@ ROM identity (name, manifest, release prefix, keys) is in the **EDIT FOR YOUR RO
 
 Workflows: `build.yml` (staged build + release), `stage.yml` (one stage), `check.yml` (`m nothing`), `diag.yml` (disk usage). Run **Check ROM configuration** first, then **Build ROM**. CI-level fixes go on `main` and are merged into this branch.
 
+## Source sync and storage
+
+The default `SYNC_GROUPS=default,-kernel-platform` excludes Bliss manifest projects tagged `kernel-platform`. This device tree sets `TARGET_FORCE_PREBUILT_KERNEL := true` and packages a prebuilt kernel, so the separate Android GKI kernel-platform source trees are not used by this device build. Override `SYNC_GROUPS` only if you intentionally switch this device to building one of those kernel trees. The sync uses four concurrent Repo jobs, stores sync logs in the runner temp directory, and stops retrying immediately on `ENOSPC`.
+
+The `15-bliss-product.sh` fixup adds `bliss_blossom.mk` and registers `bliss_blossom-cp2a-userdebug`. The original device tree only registers `lineage_blossom`, while Bliss `breakfast blossom` requests the Bliss-prefixed product; the fixup keeps the original Lineage product intact.
+
+The runner creates the ROM workspace before installing the full Android host dependency set, reserves 5 GiB of host disk, and does not allocate a disk swapfile during Repo sync. A small disk swapfile is attempted only after source sync/pruning, and is skipped when it would consume the host reserve. This improves the standard hosted runner's peak source space, but is not a substitute for a larger runner if the selected Bliss manifest still exceeds the available disk. Google's current Android 17 AOSP setup guide lists 400 GB free disk (250 GB checkout + 150 GB build) and 64 GB RAM for a full AOSP workstation; this filtered Bliss device build is smaller, but the stock runner's roughly 145 GB disk / 15 GB RAM is still a hard resource ceiling, not a guaranteed full-build environment.
+
 ## Variants (vanilla / microg / gms)
 
 **Build ROM** has a `variant` choice. `buildflags.txt` maps it to what the device tree would otherwise need:
