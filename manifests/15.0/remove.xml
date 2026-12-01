@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- Optional CI-only <remove-project> entries. Keep empty unless needed:
-     Soong parses every Android.bp, so removing a project can break module lookups. -->
-<manifest>
-</manifest>

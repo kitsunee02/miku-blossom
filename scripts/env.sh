@@ -6,18 +6,20 @@ export ROM_ROOT="${ROM_ROOT:-/home/runner/rom}"
 export SRC="${SRC:-${ROM_ROOT}/src}"
 export REPO_DIR="${REPO_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 
-export ROM_VERSION="${ROM_VERSION:-15.0}"
+export ROM_VERSION="${ROM_VERSION:-17.0}"
 export DEVICE="${DEVICE:-blossom}"
 
 # ============================ EDIT FOR YOUR ROM ============================
-# BlissOS (Voyager) branch: lunch + the `blissify` make target, vanilla variant.
+# BlissOS Android 17 (xylobium): lunch + the `blissify` make target. The vanilla/microg/gms
+# differences (BLISS_BUILD_VARIANT, WITH_GMS, GApps settings, lunch) live in buildflags.txt.
 ROM_NAME="BlissOS"                                   # shown in logs and release titles
 ROM_MANIFEST_URL="https://github.com/BlissRoms/stable_releases"
-ROM_BRANCH="voyager"                                  # manifest branch or refs/tags/...
+ROM_BRANCH="xylobium"                                  # manifest branch or refs/tags/...
 ROM_PRODUCT="bliss_blossom"                        # product name from the device tree
-ROM_LUNCH_TARGET="bliss_blossom-ap4a-userdebug"    # exact lunch combo
+ROM_LUNCH_TARGET="bliss_blossom-cp2a-userdebug"    # exact lunch combo
 ROM_BUILD_TARGET="blissify"                           # make target (bacon, ...)
-ROM_RELEASE_PREFIX="bliss-android15-blossom"
+ROM_RELEASE_PREFIX="bliss-android17-blossom"
+ROM_ANDROID="17"                                      # shown in captions and release titles
 ROM_BUILD_USERNAME="fiyuu"
 ROM_BUILD_HOSTNAME="fiyuu-blossom-ci"
 # Path of the ROM's roomservice script, or "" when the local manifest lists everything.
@@ -29,10 +31,14 @@ ROM_VENDOR_DIR="vendor/bliss"                      # holds build/ and config/ (c
 ROM_KEYS_REPO="https://github.com/kitsunee02/android_vendor_lineage-priv_keys"
 ROM_KEYS_DIR="vendor/lineage-priv/keys"
 # Extra exports as "KEY=value KEY2=value" (a caller's value wins), e.g. a build variant.
-ROM_EXPORTS="BLISS_BUILD_VARIANT=vanilla"
+ROM_EXPORTS=""
 # ===========================================================================
 
-export ROM_NAME ROM_RELEASE_PREFIX ROM_ROOMSERVICE ROM_VENDOR_DIR ROM_KEYS_REPO ROM_KEYS_DIR
+export ROM_NAME ROM_ANDROID ROM_RELEASE_PREFIX ROM_ROOMSERVICE ROM_VENDOR_DIR ROM_KEYS_REPO ROM_KEYS_DIR
+# Build flavor: vanilla | microg | gms (workflow input). buildflags.txt maps it to the
+# ROM's variables and may set LUNCH_TARGET / BUILD_TARGET (workflow inputs win).
+export BUILD_FLAVOR="${BUILD_FLAVOR:-vanilla}"
+source "${REPO_DIR}/scripts/buildflags.sh" || return 1
 export MANIFEST_URL="${MANIFEST_URL:-$ROM_MANIFEST_URL}"
 export MANIFEST_BRANCH="${MANIFEST_BRANCH:-$ROM_BRANCH}"
 export LUNCH_TARGET="${LUNCH_TARGET:-$ROM_LUNCH_TARGET}"

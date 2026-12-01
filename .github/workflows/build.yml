@@ -1,5 +1,5 @@
 name: Build ROM (blossom)
-run-name: Build ROM for blossom${{ inputs.resume_run_id && format(' (resume {0})', inputs.resume_run_id) || '' }}
+run-name: Build ROM for blossom (${{ inputs.variant }})${{ inputs.resume_run_id && format(' (resume {0})', inputs.resume_run_id) || '' }}
 
 on:
   workflow_dispatch:
@@ -9,16 +9,22 @@ on:
         type: string
         default: "xylobium"
         required: true
+      variant:
+        description: "Build variant: vanilla, microg or gms (sets BLISS_BUILD_VARIANT / WITH_GMS / GApps via buildflags.txt)"
+        type: choice
+        options: [vanilla, microg, gms]
+        default: vanilla
+        required: true
       lunch_target:
-        description: "Full lunch combo"
+        description: "Lunch combo override (blank = from buildflags.txt for the variant)"
         type: string
-        default: "bliss_blossom-up1a-userdebug"
-        required: true
+        default: ""
+        required: false
       build_target:
-        description: "Make target (Bliss default: blissify)"
+        description: "Make target override (blank = from buildflags.txt, blissify)"
         type: string
-        default: "blissify"
-        required: true
+        default: ""
+        required: false
       keys_release_tag:
         description: "Signing: tag of an earlier release whose *-keys.7z to reuse (blank = new keys, or the resumed run's)"
         type: string
@@ -62,6 +68,7 @@ jobs:
       manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
+      variant: ${{ inputs.variant }}
       keys_release_tag: ${{ inputs.keys_release_tag }}
       keep_git: ${{ inputs.keep_git }}
       debug_terminal: ${{ inputs.debug_terminal }}
@@ -87,6 +94,7 @@ jobs:
       manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
+      variant: ${{ inputs.variant }}
       keys_release_tag: ${{ inputs.keys_release_tag }}
       keep_git: ${{ inputs.keep_git }}
       debug_terminal: ${{ inputs.debug_terminal }}
@@ -112,6 +120,7 @@ jobs:
       manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
+      variant: ${{ inputs.variant }}
       keys_release_tag: ${{ inputs.keys_release_tag }}
       keep_git: ${{ inputs.keep_git }}
       debug_terminal: ${{ inputs.debug_terminal }}
@@ -137,6 +146,7 @@ jobs:
       manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
+      variant: ${{ inputs.variant }}
       keys_release_tag: ${{ inputs.keys_release_tag }}
       keep_git: ${{ inputs.keep_git }}
       debug_terminal: ${{ inputs.debug_terminal }}
@@ -162,6 +172,7 @@ jobs:
       manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
+      variant: ${{ inputs.variant }}
       keys_release_tag: ${{ inputs.keys_release_tag }}
       keep_git: ${{ inputs.keep_git }}
       debug_terminal: ${{ inputs.debug_terminal }}
@@ -187,6 +198,7 @@ jobs:
       manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
+      variant: ${{ inputs.variant }}
       keys_release_tag: ${{ inputs.keys_release_tag }}
       keep_git: ${{ inputs.keep_git }}
       debug_terminal: ${{ inputs.debug_terminal }}
@@ -212,6 +224,7 @@ jobs:
       manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
+      variant: ${{ inputs.variant }}
       keys_release_tag: ${{ inputs.keys_release_tag }}
       keep_git: ${{ inputs.keep_git }}
       debug_terminal: ${{ inputs.debug_terminal }}
@@ -237,6 +250,7 @@ jobs:
       manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
+      variant: ${{ inputs.variant }}
       keys_release_tag: ${{ inputs.keys_release_tag }}
       keep_git: ${{ inputs.keep_git }}
       debug_terminal: ${{ inputs.debug_terminal }}

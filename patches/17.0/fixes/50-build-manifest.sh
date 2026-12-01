@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
+# scope: all
 set -euo pipefail
-cd "${SRC:?SRC must be set to the source tree}"
-
 # build-manifest.xml runs `repo manifest -r`, which needs the git object stores that
 # prune.sh deletes to save disk ("ResolveCommit" traceback at ~92% of the build).
 # Use the pinned manifest that sync.sh already resolved instead (same content).
