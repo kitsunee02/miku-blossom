@@ -15,6 +15,12 @@ on:
         type: string
         default: ""
         required: false
+      variant:
+        description: "Build variant to check"
+        type: choice
+        options: [vanilla, microg, gms]
+        default: vanilla
+        required: false
       lunch_target:
         description: "Full lunch combo override (blank = default from scripts/env.sh)"
         type: string
@@ -43,6 +49,7 @@ jobs:
       MANIFEST_BRANCH: ${{ inputs.manifest_branch }}
       LUNCH_TARGET: ${{ inputs.lunch_target }}
       BUILD_TARGET: nothing
+      BUILD_FLAVOR: ${{ inputs.variant || 'vanilla' }}
       KEEP_GIT: "0"
     steps:
       - uses: actions/checkout@v7

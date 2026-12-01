@@ -7,6 +7,7 @@ on:
       manifest_branch: { type: string, required: false, default: "" }
       lunch_target: { type: string, required: false, default: "" }
       build_target: { type: string, required: false, default: "" }
+      variant: { type: string, required: false, default: "vanilla" }
       keys_release_tag: { type: string, required: false, default: "" }
       keep_git: { type: boolean, required: false, default: false }
       debug_terminal: { type: boolean, required: false, default: false }
@@ -52,6 +53,7 @@ jobs:
       MANIFEST_BRANCH: ${{ inputs.manifest_branch }}
       LUNCH_TARGET: ${{ inputs.lunch_target }}
       BUILD_TARGET: ${{ inputs.build_target }}
+      BUILD_FLAVOR: ${{ inputs.variant }}
       KEEP_GIT: ${{ inputs.keep_git && '1' || '0' }}
       STAGE: ${{ inputs.stage }}
       GH_TOKEN: ${{ github.token }}
@@ -283,7 +285,7 @@ jobs:
         if: steps.result.outputs.status == 'done'
         uses: actions/upload-artifact@v7
         with:
-          name: ROM-Android15-blossom
+          name: ROM-blossom-${{ inputs.variant }}
           path: /home/runner/rom/release
           compression-level: 0
           retention-days: 30
@@ -294,11 +296,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           source blossom-ci/scripts/env.sh
-          TAG="${ROM_RELEASE_PREFIX}-$(date -u +%Y%m%d)-${GITHUB_RUN_ID}"
+          TAG="${ROM_RELEASE_PREFIX}-${BUILD_FLAVOR}-$(date -u +%Y%m%d)-${GITHUB_RUN_ID}"
           gh release create "$TAG" "$ROM_ROOT"/release/* \
             --repo "$GITHUB_REPOSITORY" \
-            --title "${ROM_NAME} Android 15 for Redmi 9A (blossom) - $(date -u +%Y-%m-%d)" \
-            --notes "Unofficial test build for blossom. Built from ${ROM_NAME} manifest ${MANIFEST_BRANCH}, lunch target ${LUNCH_TARGET}. Back up device data and critical partitions before flashing."
+            --title "${ROM_NAME} ${BUILD_FLAVOR} for Redmi 9A (blossom) - $(date -u +%Y-%m-%d)" \
+            --notes "Unofficial ${BUILD_FLAVOR} test build for blossom. Built from ${ROM_NAME} manifest ${MANIFEST_BRANCH}, lunch target ${LUNCH_TARGET}. Back up device data and critical partitions before flashing."
 
       # The existing kitsunee02_bot token is used directly. No second bot and no
       # always-on Python polling process are started by this workflow.

@@ -33,6 +33,10 @@ ROM_EXPORTS=""
 # ===========================================================================
 
 export ROM_NAME ROM_RELEASE_PREFIX ROM_ROOMSERVICE ROM_VENDOR_DIR ROM_KEYS_REPO ROM_KEYS_DIR
+# Build flavor: vanilla | microg | gms (workflow input). buildflags.txt maps it to the
+# ROM's variables and may set LUNCH_TARGET / BUILD_TARGET (workflow inputs win).
+export BUILD_FLAVOR="${BUILD_FLAVOR:-vanilla}"
+source "${REPO_DIR}/scripts/buildflags.sh" || return 1
 export MANIFEST_URL="${MANIFEST_URL:-$ROM_MANIFEST_URL}"
 export MANIFEST_BRANCH="${MANIFEST_BRANCH:-$ROM_BRANCH}"
 export LUNCH_TARGET="${LUNCH_TARGET:-$ROM_LUNCH_TARGET}"
