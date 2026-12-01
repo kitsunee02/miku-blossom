@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  
+  <!-- Remotes -->
+  	<remote name="gh" fetch="https://github.com" />
+  	<remote name="cg" fetch="https://codeberg.org" />
+
+  <!-- Device Trees -->
+	<project name="kitsunee02/android_device_xiaomi_blossom" path="device/xiaomi/blossom" remote="gh" revision="17.0" />
+
+  <!-- SELinux policies -->
+	<project name="Jayedkhan800/android_device_mediatek_sepolicy_vndr" path="device/mediatek/sepolicy_vndr" remote="gh" revision="17.0" />
+  
+  <!-- Hardware Supports -->
+    <project path="hardware/mediatek" name="Jayedkhan800/android_hardware_mediatek" remote="gh" revision="17.0" />
+
+  <!-- kernel tree -->
+  	<project path="device/xiaomi/blossom-kernel" name="kitsunee02/android_kernel_xiaomi_blossom" remote="gh" revision="nadeko" >
+		<linkfile src="headers" dest="kernel/xiaomi/blossom" />
+	</project> 
+
+  <!-- Vendor Trees -->
+	<project name="Jayedkhan800/proprietary_vendor_xiaomi_blossom" path="vendor/xiaomi/blossom" remote="gh" revision="17.0" /> 
+  
+  <!-- Dolby -->
+    <project name="HaiKito18/Dolby-blossom" path="hardware/dolby" remote="cg" revision="sony-1.5" />
+  
+  <!-- MiuiCamera -->
+    <project name="jayedkhan800/vendor_xiaomi_miuicamera" path="vendor/xiaomi/miuicamera" remote="gh" revision="main" />
+
+</manifest>
