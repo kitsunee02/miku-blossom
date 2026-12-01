@@ -68,8 +68,22 @@ mkdir -p "$ROM_ROOT/diagnostics"
 BUILD_LOG="$ROM_ROOT/diagnostics/build.log"
 : > "$BUILD_LOG"
 "$REPO_DIR/scripts/progress.sh" start || true
+
+# Prevent temporary GitHub Actions tokens from entering Soong's environment/log.
+_PROGRESS_GH_TOKEN="${GH_TOKEN:-}"
+unset GH_TOKEN
+
 timeout -s INT -k 600 "$SECS" build/soong/soong_ui.bash --make-mode "$TARGET" -j"$JOBS" -k 2>&1 | tee -a "$BUILD_LOG"
+
 rc=${PIPESTATUS[0]}
+
+if [[ -n "$_PROGRESS_GH_TOKEN" ]]; then
+  export GH_TOKEN="$_PROGRESS_GH_TOKEN"
+else
+  unset GH_TOKEN
+fi
+unset _PROGRESS_GH_TOKEN
+
 set -e
 "$REPO_DIR/scripts/progress.sh" stop || true
 "$REPO_DIR/scripts/mem-guard.sh" stop || true
