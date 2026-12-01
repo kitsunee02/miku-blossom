@@ -5,8 +5,8 @@
 # TEMPLATE: replace with your ROM's flags. Examples (Bliss-style) are commented out.
 
 [all]
-BUILD_USERNAME=ci
-BUILD_HOSTNAME=blossom-ci
+BUILD_USERNAME=fiyuu
+BUILD_HOSTNAME=kitsunee-blossom-ci
 # BUILD_TARGET=bacon
 # LUNCH_TARGET=myrom_blossom-bp1a-userdebug
 
