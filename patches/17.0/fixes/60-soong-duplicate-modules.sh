@@ -1,37 +1,37 @@
 
 #!/usr/bin/env bash
 # scope: all
-# Remove duplicate MediaTek HIDL and protobuf vendorcompat modules.
+# Fix duplicate MediaTek HIDL and protobuf vendorcompat modules.
 set -euo pipefail
 
 python3 -I - <<'PY'
 import re
 from pathlib import Path
 
-def find_module_blocks(path, module_type, name):
-    text = path.read_text(encoding="utf-8")
-
+def module_blocks(text, module_type, name):
     pattern = re.compile(
-        rf"(?ms)^{re.escape(module_type)}\s*\{{.*?^\}}\s*"
+        rf"(?ms)^[ \t]*{re.escape(module_type)}[ \t]*"
+        rf"\{{.*?^\}}[ \t]*(?:\n|$)"
     )
-
+    name_pattern = re.compile(
+        rf'(?m)^[ \t]*name:[ \t]*"{re.escape(name)}"[ \t]*,?[ \t]*$'
+    )
     return [
         match for match in pattern.finditer(text)
-        if re.search(
-            rf'(?m)^\s*name:\s*"{re.escape(name)}"\s*,?\s*$',
-            match.group(0)
-        )
+        if name_pattern.search(match.group())
     ]
 
 def require_one(path, module_type, name):
     if not path.is_file():
         raise SystemExit(f"::error::Missing {path}")
 
-    matches = find_module_blocks(path, module_type, name)
-
+    matches = module_blocks(
+        path.read_text(encoding="utf-8"), module_type, name
+    )
     if len(matches) != 1:
         raise SystemExit(
-            f"::error::Expected one {name} in {path}, found {len(matches)}"
+            f"::error::Expected exactly one {name} in {path}; "
+            f"found {len(matches)}"
         )
 
 def remove_duplicate(path, module_type, name):
@@ -39,7 +39,7 @@ def remove_duplicate(path, module_type, name):
         raise SystemExit(f"::error::Missing {path}")
 
     text = path.read_text(encoding="utf-8")
-    matches = find_module_blocks(path, module_type, name)
+    matches = module_blocks(text, module_type, name)
 
     if len(matches) == 0:
         print(f"[fixups] already removed: {name}")
@@ -47,18 +47,17 @@ def remove_duplicate(path, module_type, name):
 
     if len(matches) != 1:
         raise SystemExit(
-            f"::error::Expected one duplicate {name} in {path}, "
+            f"::error::Expected one duplicate {name} in {path}; "
             f"found {len(matches)}"
         )
 
     match = matches[0]
     text = text[:match.start()] + text[match.end():]
-    text = re.sub(r"\n{3,}", "\n\n", text)
-
     path.write_text(text, encoding="utf-8")
     print(f"[fixups] removed duplicate: {name}")
 
-# 1. MediaTek: preserve the interfaces/ definitions.
+# 1. MediaTek:
+# Keep interfaces/Android.bp; remove duplicates from hardware/mediatek/.
 mediatek_root = Path("hardware/mediatek/Android.bp")
 mediatek_interfaces = Path("hardware/mediatek/interfaces/Android.bp")
 
@@ -67,22 +66,35 @@ mediatek_modules = [
     "hidl_vendor_mediatek_hardware_mms_interface",
 ]
 
-for module in mediatek_modules:
-    require_one(mediatek_interfaces, "prebuilt_hidl_interfaces", module)
-    remove_duplicate(mediatek_root, "prebuilt_hidl_interfaces", module)
+for name in mediatek_modules:
+    require_one(mediatek_interfaces, "prebuilt_hidl_interfaces", name)
+    remove_duplicate(mediatek_root, "prebuilt_hidl_interfaces", name)
 
-# 2. Protobuf: preserve the Lineage compatibility definitions.
-lineage_compat = Path("hardware/lineage/compat/Android.bp")
-aosp_prebuilt = Path("prebuilts/misc/protobuf_vendorcompat/Android.bp")
+# 2. Protobuf:
+# Keep hardware/lineage/compat, which has the appropriate
+# arm32/arm64 and 16 KB arm64-compatible definitions.
+# Remove only the duplicate AOSP definitions.
+lineage_bp = Path("hardware/lineage/compat/Android.bp")
+aosp_bp = Path("prebuilts/misc/protobuf_vendorcompat/Android.bp")
 
 protobuf_modules = [
-    "prebuilt_libprotobuf-cpp-full-21.12-vendorcompat",
-    "prebuilt_libprotobuf-cpp-lite-21.12-vendorcompat",
+    "libprotobuf-cpp-full-21.12-vendorcompat",
+    "libprotobuf-cpp-lite-21.12-vendorcompat",
 ]
 
-for module in protobuf_modules:
-    require_one(lineage_compat, "cc_prebuilt_library_shared", module)
-    remove_duplicate(aosp_prebuilt, "cc_prebuilt_library_shared", module)
+for name in protobuf_modules:
+    require_one(lineage_bp, "cc_prebuilt_library_shared", name)
+    remove_duplicate(aosp_bp, "cc_prebuilt_library_shared", name)
 
-print("[fixups] all four Soong duplicate definitions handled")
+    remaining = module_blocks(
+        aosp_bp.read_text(encoding="utf-8"),
+        "cc_prebuilt_library_shared",
+        name
+    )
+    if remaining:
+        raise SystemExit(
+            f"::error::AOSP duplicate remains: {name}"
+        )
+
+print("[fixups] all four duplicate Soong definitions handled")
 PY
