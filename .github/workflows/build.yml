@@ -7,7 +7,7 @@ on:
       manifest_branch:
         description: "Bliss manifest branch or tag"
         type: string
-        default: "xylobium"
+        default: "universe"
         required: true
       variant:
         description: "Build variant: vanilla, microg or gms (sets BLISS_BUILD_VARIANT / WITH_GMS / GApps via buildflags.txt)"

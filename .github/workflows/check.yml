@@ -44,7 +44,7 @@ jobs:
     timeout-minutes: 240
     env:
       ROM_ROOT: /home/runner/rom
-      ROM_VERSION: "17.0"
+      ROM_VERSION: "14.0"
       DEVICE: blossom
       MANIFEST_BRANCH: ${{ inputs.manifest_branch }}
       LUNCH_TARGET: ${{ inputs.lunch_target }}

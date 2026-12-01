@@ -6,20 +6,20 @@ export ROM_ROOT="${ROM_ROOT:-/home/runner/rom}"
 export SRC="${SRC:-${ROM_ROOT}/src}"
 export REPO_DIR="${REPO_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 
-export ROM_VERSION="${ROM_VERSION:-17.0}"
+export ROM_VERSION="${ROM_VERSION:-14.0}"
 export DEVICE="${DEVICE:-blossom}"
 
 # ============================ EDIT FOR YOUR ROM ============================
-# BlissOS Android 17 (xylobium): lunch + the `blissify` make target. The vanilla/microg/gms
+# BlissOS Android 14 (universe): lunch + the `blissify` make target. The vanilla/microg/gms
 # differences (BLISS_BUILD_VARIANT, WITH_GMS, GApps settings, lunch) live in buildflags.txt.
 ROM_NAME="BlissOS"                                   # shown in logs and release titles
 ROM_MANIFEST_URL="https://github.com/BlissRoms/stable_releases"
-ROM_BRANCH="xylobium"                                  # manifest branch or refs/tags/...
+ROM_BRANCH="universe"                                  # manifest branch or refs/tags/...
 ROM_PRODUCT="bliss_blossom"                        # product name from the device tree
-ROM_LUNCH_TARGET="bliss_blossom-cp2a-userdebug"    # exact lunch combo
+ROM_LUNCH_TARGET="bliss_blossom-ap2a-userdebug"    # exact lunch combo
 ROM_BUILD_TARGET="blissify"                           # make target (bacon, ...)
-ROM_RELEASE_PREFIX="bliss-android17-blossom"
-ROM_ANDROID="17"                                      # shown in captions and release titles
+ROM_RELEASE_PREFIX="bliss-android14-blossom"
+ROM_ANDROID="14"                                      # shown in captions and release titles
 ROM_BUILD_USERNAME="fiyuu"
 ROM_BUILD_HOSTNAME="fiyuu-blossom-ci"
 # Path of the ROM's roomservice script, or "" when the local manifest lists everything.

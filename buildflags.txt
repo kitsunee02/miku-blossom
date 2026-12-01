@@ -1,23 +1,25 @@
 # Build flags, one KEY=VALUE per line.
 # [all] applies to every build; [vanilla] / [microg] / [gms] are added on top.
 # Workflow inputs override values set here.
+# Android 14 / Bliss universe (lunch release ap2a). GApps come from vendor/gapps (synced by the manifest).
 
 [all]
 BUILD_USERNAME=fiyuu
 BUILD_HOSTNAME=fiyuu-blossom-ci
 BUILD_TARGET=blissify
-TARGET_RELEASE=cp2a
+TARGET_RELEASE=ap2a
 
 [vanilla]
 BLISS_BUILD_VARIANT=vanilla
-LUNCH_TARGET=bliss_blossom-cp2a-userdebug
+LUNCH_TARGET=bliss_blossom-ap2a-userdebug
 
+# universe only syncs vendor/gapps; microg needs vendor/microg added to manifests/14.0/device.xml
+# (patches/14.0/fixes/05-microg-check.sh stops the build early if it is missing).
 [microg]
 BLISS_BUILD_VARIANT=microg
-LUNCH_TARGET=bliss_blossom-cp2a-userdebug
+LUNCH_TARGET=bliss_blossom-ap2a-userdebug
 
+# gms = `blissify -g`. WITH_GMS (partner_gms) is not set here: it needs the private vendor/partner_gms.
 [gms]
 BLISS_BUILD_VARIANT=gapps
-WITH_GMS=true
-GAPPS_ARCH=arm64
-LUNCH_TARGET=bliss_blossom-cp2a-userdebug
+LUNCH_TARGET=bliss_blossom-ap2a-userdebug
