@@ -1,15 +1,12 @@
-# Build flags, one KEY=VALUE per line, exported before lunch and the build.
-# [all] applies to every build; [vanilla] / [microg] / [gms] are added on top of it for the
-# "variant" you pick when starting the workflow. Later lines win; flavor beats [all].
-# A value you set in the workflow inputs (lunch_target, build_target) always wins over this file.
-# Bliss: gms = BLISS_BUILD_VARIANT=gapps (what `blissify -g` sets), microg = `blissify -m`.
-# Equivalent of `blissify -g blossom` = these exports + lunch + `mka blissify`.
-# Android 17 / xylobium (lunch release cp2a, GApps = MindTheGapps).
+# Build flags, one KEY=VALUE per line.
+# [all] applies to every build; [vanilla] / [microg] / [gms] are added on top.
+# Workflow inputs override values set here.
 
 [all]
 BUILD_USERNAME=fiyuu
 BUILD_HOSTNAME=fiyuu-blossom-ci
 BUILD_TARGET=blissify
+TARGET_RELEASE=cp2a
 
 [vanilla]
 BLISS_BUILD_VARIANT=vanilla
@@ -22,6 +19,5 @@ LUNCH_TARGET=bliss_blossom-cp2a-userdebug
 [gms]
 BLISS_BUILD_VARIANT=gapps
 WITH_GMS=true
-# xylobium: vendor/gapps/$(GAPPS_ARCH)/... (arm, arm64 or x86_64)
 GAPPS_ARCH=arm64
 LUNCH_TARGET=bliss_blossom-cp2a-userdebug
