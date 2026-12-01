@@ -1,7 +1,5 @@
 
-<?xml version="1.0" encoding="UTF-8"?>
 <manifest>
-
   <remove-project name="platform_vendor_prebuilts" />
 
   <project name="platform_vendor_prebuilts"
@@ -10,5 +8,4 @@
            revision="8d7e08940def1161ca604fc86f4bbaf5aafa3c02"
            upstream="universe"
            dest-branch="universe" />
-
 </manifest>
