@@ -13,3 +13,10 @@ while IFS= read -r f; do
   fi
 done < <(find device/mediatek -path '*sepolicy*' -type f \( -name '*.te' -o -name 'genfs_contexts' -o -name 'file_contexts' \) 2>/dev/null)
 echo "[fixups] iso9660: $n file(s) changed"
+# A resumed build restores out/ from the artifact: ninja then keeps the stale generated policy
+# (.conf/.cil still contain iso9660, same error line as before). Drop the generated sepolicy
+# intermediates so they are rebuilt from the cleaned sources.
+if (( n > 0 )) && [[ -d out/soong/.intermediates/system/sepolicy ]]; then
+  rm -rf out/soong/.intermediates/system/sepolicy
+  echo "[fixups] iso9660: dropped stale generated sepolicy intermediates"
+fi
