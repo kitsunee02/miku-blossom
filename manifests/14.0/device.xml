@@ -8,8 +8,6 @@
 
   <project name="android_device_mediatek_sepolicy_vndr" path="device/mediatek/sepolicy_vndr" remote="Fiyuu" revision="fourteen" />
 
-  <project name="HaiKito18/vendor_xiaomi_miuicamera" path="vendor/xiaomi/miuicamera" remote="gh" revision="main" />
-
   <project name="proprietary_vendor_xiaomi_blossom" path="vendor/xiaomi/blossom" remote="Fiyuu" revision="fourteen" />
 
   <project path="hardware/mediatek" name="AsTechpro20/android_hardware_mediatek" remote="gh" revision="fourteen" />
@@ -19,11 +17,5 @@
   <project path="device/xiaomi/blossom-kernel" name="android_kernel_xiaomi_blossom" remote="Fiyuu" revision="stock">
     <linkfile src="headers" dest="kernel/xiaomi/blossom" />
   </project>
-
-  <!-- Dolby Atmos (Android 14 /vendor 32-bit DAX3) -->
-<project path="hardware/dolby"
-         name="Mudit200408/android_hardware_dolby"
-         remote="gh"
-         revision="14" />
 
 </manifest>
