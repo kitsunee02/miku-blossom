@@ -6,11 +6,13 @@
 
 [all]
 BUILD_USERNAME=fiyuu
-BUILD_HOSTNAME=kitsunee-blossom-ci
+BUILD_HOSTNAME=fiyuu-blossom-ci
 # BUILD_TARGET=bacon
 # LUNCH_TARGET=myrom_blossom-bp1a-userdebug
 
 [vanilla]
+CHERISH_VANILLA=true
+WITH_GMS=false
 
 [microg]
 # BLISS_BUILD_VARIANT=microg
