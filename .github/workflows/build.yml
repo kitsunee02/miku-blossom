@@ -5,25 +5,25 @@ on:
   workflow_dispatch:
     inputs:
       manifest_branch:
-        description: "Manifest branch/tag override (blank = default from scripts/env.sh)"
+        description: "Manifest branch of cherish"
         type: string
-        default: ""
+        default: "uqpr2"
         required: false
       variant:
-        description: "Build variant: vanilla, microg or gms (see buildflags.txt)"
+        description: "Build variant: vanilla, microg or gms"
         type: choice
         options: [vanilla, microg, gms]
         default: vanilla
         required: true
       lunch_target:
-        description: "Full lunch combo override (blank = default from scripts/env.sh)"
+        description: "Full lunch combo override"
         type: string
-        default: ""
+        default: "cherish_blossom-ap1a-userdebug"
         required: false
       build_target:
-        description: "Make target override (blank = default from scripts/env.sh)"
+        description: "Make target override"
         type: string
-        default: ""
+        default: "bacon"
         required: false
       keys_release_tag:
         description: "Signing: tag of an earlier release whose *-keys.7z to reuse (blank = new keys, or the resumed run's)"
