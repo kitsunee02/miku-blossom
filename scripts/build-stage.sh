@@ -26,6 +26,15 @@ if [[ "$RESUMED" == 1 ]]; then
     | xargs -0 -P"$(nproc)" -n 5000 touch -h -d @946684800 -- 2>/dev/null || true
 fi
 
+# Source mtimes were reset to 2000 above, so ninja never notices source edits made by fixes
+# (e.g. 20-sepolicy-iso9660). Drop generated sepolicy that still carries the stripped type.
+if [[ -d out/soong/.intermediates/system/sepolicy ]] \
+   && grep -rlsq iso9660 out/soong/.intermediates/system/sepolicy 2>/dev/null \
+   && ! grep -rqs iso9660 device/mediatek/sepolicy_vndr 2>/dev/null; then
+  echo "[stage] removing stale generated sepolicy (contains iso9660)"
+  rm -rf out/soong/.intermediates/system/sepolicy
+fi
+
 NOW="$(date +%s)"
 SECS=$((DEADLINE - NOW))
 echo "[stage] build time remaining: $((SECS / 60)) minutes"
