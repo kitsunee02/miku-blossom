@@ -141,6 +141,13 @@ ELAPSED=$(( NOW_EPOCH - START_EPOCH ))
 (( ELAPSED < 0 )) && ELAPSED=0
 HOURS=$(( ELAPSED / 3600 )); MINUTES=$(( (ELAPSED % 3600) / 60 )); SECS=$(( ELAPSED % 60 ))
 RUNTIME_TEXT="${HOURS}h ${MINUTES}m ${SECS}s"
+# Resumed builds: add the time the earlier runs already spent (see runtime-chain.sh).
+TOTAL_LINE=""
+PREV_TOTAL="$(bash "$(dirname "${BASH_SOURCE[0]}")/runtime-chain.sh" read 2>/dev/null | tail -1)"
+if [[ "$PREV_TOTAL" =~ ^[0-9]+$ ]] && (( PREV_TOTAL > 0 )); then
+  ALL=$(( PREV_TOTAL + ELAPSED ))
+  TOTAL_LINE=$'\n'"Total (all runs): $(( ALL / 3600 ))h $(( (ALL % 3600) / 60 ))m $(( ALL % 60 ))s"
+fi
 
 STAGE_HISTORY=""
 STAGE_NUM="${STAGE:-1}"
@@ -162,7 +169,7 @@ CAPTION="✅ ${ROM_NAME} Android ${ROM_ANDROID:-} ${BUILD_FLAVOR:-vanilla} build
 ${STAGE_HISTORY}
 Started: ${STARTED_TEXT}
 Finished: ${FINISHED_TEXT}
-Runtime: ${RUNTIME_TEXT}
+Runtime: ${RUNTIME_TEXT}${TOTAL_LINE}
 Workflow: ${RUN_URL}${RESUME_TEXT}"
 
 send_document() {
@@ -272,7 +279,7 @@ PY
 ${failure_history}
 Started: ${STARTED_TEXT}
 Failed at: ${FINISHED_TEXT}
-Runtime: ${RUNTIME_TEXT}
+Runtime: ${RUNTIME_TEXT}${TOTAL_LINE}
 Workflow: ${RUN_URL}"
   if ! upload_with_parts "$error_zip" "$failure_caption"; then
     UPLOAD_ERRORS=$((UPLOAD_ERRORS + 1))
