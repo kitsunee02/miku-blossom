@@ -139,6 +139,20 @@ jobs:
           path: /home/runner/rom/pinned.xml
           retention-days: 7
 
+      - name: Record runtime of earlier runs
+        if: inputs.stage == 1
+        continue-on-error: true
+        run: blossom-ci/scripts/runtime-chain.sh prepare "${{ inputs.resume_run_id }}"
+
+      - name: Upload runtime chain
+        if: inputs.stage == 1
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: runtime-chain
+          path: ${{ runner.temp }}/runtime-chain/prev_total
+          retention-days: 30
+
       - name: Signing config
         id: sign
         run: |
