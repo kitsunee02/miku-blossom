@@ -6,20 +6,20 @@ export ROM_ROOT="${ROM_ROOT:-/home/runner/rom}"
 export SRC="${SRC:-${ROM_ROOT}/src}"
 export REPO_DIR="${REPO_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 
-export ROM_VERSION="${ROM_VERSION:-15.0}"
+export ROM_VERSION="${ROM_VERSION:-14.0}"
 export DEVICE="${DEVICE:-blossom}"
 
 # ============================ EDIT FOR YOUR ROM ============================
 # One ROM per branch: copy this template branch, then edit this block.
-ROM_NAME="MyROM"                                   # shown in logs and release titles
-ROM_MANIFEST_URL="https://github.com/example/manifest.git"
-ROM_BRANCH="main"                                  # manifest branch or refs/tags/...
-ROM_PRODUCT="myrom_blossom"                        # product name from the device tree
-ROM_LUNCH_TARGET="myrom_blossom-bp1a-userdebug"    # exact lunch combo
+ROM_NAME="Cherish"                                   # shown in logs and release titles
+ROM_MANIFEST_URL="https://github.com/CherishOS/android_manifest"
+ROM_BRANCH="uqpr2"                                  # manifest branch or refs/tags/...
+ROM_PRODUCT="cherish_blossom"                        # product name from the device tree
+ROM_LUNCH_TARGET="cherish_blossom-ap1a-userdebug"    # exact lunch combo
 ROM_BUILD_TARGET="bacon"                           # make target (bacon, ...)
-ROM_RELEASE_PREFIX="myrom-android15-blossom"
-ROM_BUILD_USERNAME="ci"
-ROM_BUILD_HOSTNAME="blossom-ci"
+ROM_RELEASE_PREFIX="cherish-android14-blossom"
+ROM_BUILD_USERNAME="fiyuu"
+ROM_BUILD_HOSTNAME="fiyuu-blossom-ci"
 # Path of the ROM's roomservice script, or "" when the local manifest lists everything.
 ROM_ROOMSERVICE=""
 ROM_VENDOR_DIR="vendor/myrom"                      # holds build/ and config/ (clang pruning)
