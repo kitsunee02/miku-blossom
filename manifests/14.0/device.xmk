@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+
+  <remote name="Fiyuu" fetch="https://github.com/kitsunee02" />
+  <remote name="gh" fetch="https://github.com" />
+
+  <project name="device_xiaomi_blossom" path="device/xiaomi/blossom" remote="Fiyuu" revision="cherish14" />
+
+  <project name="android_device_mediatek_sepolicy_vndr" path="device/mediatek/sepolicy_vndr" remote="Fiyuu" revision="fourteen" />
+
+  <project name="proprietary_vendor_xiaomi_blossom" path="vendor/xiaomi/blossom" remote="Fiyuu" revision="fourteen" />
+
+  <project path="hardware/mediatek" name="AsTechpro20/android_hardware_mediatek" remote="gh" revision="fourteen" />
+
+  <project name="HaiKito18/ViaBrowser" path="packages/apps/ViaBrowser" remote="gh" revision="main" />
+
+  <project path="device/xiaomi/blossom-kernel" name="android_kernel_xiaomi_blossom" remote="Fiyuu" revision="stock">
+    <linkfile src="headers" dest="kernel/xiaomi/blossom" />
+  </project>
+
+</manifest>
