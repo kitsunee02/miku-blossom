@@ -34,7 +34,7 @@ if (( SECS < 600 )); then
   exit 0
 fi
 
-JOBS="${BUILD_JOBS:-2}"
+JOBS="${BUILD_JOBS:-$(nproc)}"
 
 # Keep Go (soong_build and friends) from growing past what the runner can hold,
 # and keep the VM responsive by killing the biggest process if memory runs out.
