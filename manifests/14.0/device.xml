@@ -23,7 +23,11 @@
   </project>
 
   <project path="packages/apps/ParanoidSense" name="android_packages_apps_ParanoidSense" remote="cherish-gitlab" revision="udc" />
-  <project path="packages/modules/Connectivity" name="android_packages_modules_Connectivity" remote="cherish-gitlab" revision="udc" />
+  <project
+    path="packages/modules/Connectivity"
+    name="LineageOS/android_packages_modules_Connectivity"
+    remote="gh"
+    revision="71086be55e8d36faee11f6c20f291b101995143d" />
 
   <!-- source fix -->
   <extend-project
