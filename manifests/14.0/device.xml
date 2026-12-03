@@ -24,5 +24,12 @@
 
   <project path="packages/apps/ParanoidSense" name="android_packages_apps_ParanoidSense" remote="cherish-gitlab" revision="udc" />
   <project path="packages/modules/Connectivity" name="android_packages_modules_Connectivity" remote="cherish-gitlab" revision="udc" />
+
+  <!-- source fix -->
+  <extend-project
+    name="android_vendor_qcom_opensource_libfmjni"
+    path="vendor/qcom/opensource/libfmjni"
+    revision="e33227ed63c6b8e7df0b638f556bf14fa99acd83" />
+  
   
 </manifest>
