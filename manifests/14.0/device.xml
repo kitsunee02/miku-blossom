@@ -4,6 +4,8 @@
   <remote name="Fiyuu" fetch="https://github.com/kitsunee02" />
   <remote name="gh" fetch="https://github.com" />
 
+  <remove-project name="android_hardware_mediatek" />
+
   <project name="device_xiaomi_blossom" path="device/xiaomi/blossom" remote="Fiyuu" revision="cherish14" />
 
   <project name="android_device_mediatek_sepolicy_vndr" path="device/mediatek/sepolicy_vndr" remote="Fiyuu" revision="fourteen" />
