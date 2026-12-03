@@ -49,7 +49,9 @@ export GOGC="${GOGC:-50}"
 # alive build. Best effort: silently skipped if cgroup v2 is not writable.
 if [[ -z "${BUILD_MEM_HIGH:-}" ]]; then
   _total_mb=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
-  BUILD_MEM_HIGH="$(( _total_mb - 3072 ))M"
+
+  # Reserve 5 GiB for the runner, OS, SSH and filesystem cache.
+  BUILD_MEM_HIGH="$(( _total_mb - 5120 ))M"
 fi
 CG=/sys/fs/cgroup/blossombuild
 if [[ -f /sys/fs/cgroup/cgroup.controllers ]] && grep -qw memory /sys/fs/cgroup/cgroup.controllers; then
