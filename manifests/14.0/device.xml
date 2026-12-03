@@ -27,7 +27,7 @@
     path="packages/modules/Connectivity"
     name="LineageOS/android_packages_modules_Connectivity"
     remote="gh"
-    revision="71086be55e8d36faee11f6c20f291b101995143d" />
+    revision="6780d3523095ab2a51ad654cc559195bd97da09f" />
 
   <!-- source fix -->
   <extend-project
