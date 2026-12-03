@@ -26,7 +26,7 @@ ROM_VENDOR_DIR="vendor/cherish"                      # holds build/ and config/ 
 # Release signing (optional): the maintainer's key-generator repo, cloned into ROM_KEYS_DIR and run
 # (venv + gen_keys.py). Needs the KEYS_PASSPHRASE repository secret. Leave ROM_KEYS_REPO empty
 # to build with the default test keys.
-ROM_KEYS_REPO="ttps://github.com/kitsunee02/android_vendor_lineage-priv_keys"
+ROM_KEYS_REPO="https://github.com/kitsunee02/android_vendor_lineage-priv_keys"
 ROM_KEYS_DIR="vendor/lineage-priv/keys"
 # Extra exports as "KEY=value KEY2=value" (a caller's value wins), e.g. a build variant.
 ROM_EXPORTS=""
