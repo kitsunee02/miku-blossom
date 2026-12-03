@@ -58,7 +58,10 @@ export GOGC="${GOGC:-50}"
 # alive build. Best effort: silently skipped if cgroup v2 is not writable.
 if [[ -z "${BUILD_MEM_HIGH:-}" ]]; then
   _total_mb=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
-  BUILD_MEM_HIGH="$(( _total_mb - 2048 ))M"
+  # Leave 4 GiB outside the build cgroup: zram keeps compressed pages in RAM and the runner
+  # agent/sshd/page cache need room too. total-2 GiB let stage 3 of run 46934096581 starve the
+  # VM ("hosted runner lost communication").
+  BUILD_MEM_HIGH="$(( _total_mb - 4096 ))M"
 fi
 CG=/sys/fs/cgroup/blossombuild
 if [[ -f /sys/fs/cgroup/cgroup.controllers ]] && grep -qw memory /sys/fs/cgroup/cgroup.controllers; then
