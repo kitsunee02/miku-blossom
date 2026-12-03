@@ -17,7 +17,7 @@ PIDF="$DIAG/mem-guard.pid"
 INTERVAL="${MEM_GUARD_INTERVAL:-5}"
 PSI_LIMIT="${MEM_GUARD_PSI_FULL:-60}"      # memory "full" avg10 percentage
 PSI_STRIKES="${MEM_GUARD_STRIKES:-6}"      # consecutive samples over the limit
-MIN_AVAIL_MB="${MEM_GUARD_MIN_AVAIL_MB:-350}"
+MIN_AVAIL_MB="${MEM_GUARD_MIN_AVAIL_MB:-500}"
 
 run() {
   local strikes=0
