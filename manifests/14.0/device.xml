@@ -9,6 +9,9 @@
   <!-- PixelOS already has a sepolicy_vndr at this path; remove-project must come before the add
        (local manifests are read alphabetically, device.xml before remove.xml). -->
   <remove-project name="LineageOS/android_device_mediatek_sepolicy_vndr" />
+  <extend-project
+      name="LineageOS/android_vendor_qcom_opensource_libfmjni"
+      revision="e33227ed63c6b8e7df0b638f556bf14fa99acd83" />
 
   <project name="android_device_mediatek_sepolicy_vndr" path="device/mediatek/sepolicy_vndr" remote="Fiyuu" revision="fourteen" />
 
