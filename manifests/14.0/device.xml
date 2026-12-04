@@ -5,6 +5,7 @@
   <remote name="gh" fetch="https://github.com" />
 
   <remove-project name="android_hardware_mediatek" />
+  <!-- ParanoidSense (face unlock) is dropped; see patches/14.0/fixes/30-drop-paranoidsense.sh -->
   <remove-project name="android_packages_apps_ParanoidSense" />
   <remove-project name="android_packages_modules_Connectivity" />
   <remove-project name="android_kernel_configs" />
@@ -23,12 +24,14 @@
     <linkfile src="headers" dest="kernel/xiaomi/blossom" />
   </project>
 
-  <project path="packages/apps/ParanoidSense" name="android_packages_apps_ParanoidSense" remote="cherish-gitlab" revision="udc" />
+  <!-- Connectivity: stock AOSP at the tree's base tag (Cherish's fork lives on a host that is down;
+       Lineage/GitLab commits did not match the tree's statsd atoms). Remote "aosp" and the tag
+       come from Cherish's own manifest. -->
   <project
     path="packages/modules/Connectivity"
-    name="LineageOS/android_packages_modules_Connectivity"
-    remote="gh"
-    revision="6780d3523095ab2a51ad654cc559195bd97da09f" />
+    name="platform/packages/modules/Connectivity"
+    remote="aosp"
+    revision="refs/tags/android-14.0.0_r35" />
 
   <!-- source fix -->
   <extend-project
