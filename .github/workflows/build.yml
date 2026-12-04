@@ -7,7 +7,7 @@ on:
       manifest_branch:
         description: "PixelOS manifest branch or tag (blank = fourteen)"
         type: string
-        default: "universe"
+        default: "fourteen"
         required: true
       variant:
         description: "Build variant: vanilla, microg or gms (all three are the same for PixelOS; see buildflags.txt)"
