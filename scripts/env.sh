@@ -12,17 +12,17 @@ export DEVICE="${DEVICE:-blossom}"
 # ============================ EDIT FOR YOUR ROM ============================
 # One ROM per branch: copy this template branch, then edit this block.
 ROM_NAME="Cherish"                                   # shown in logs and release titles
-ROM_MANIFEST_URL="https://github.com/CherishOS/android_manifest"
-ROM_BRANCH="uqpr2"                                  # manifest branch or refs/tags/...
-ROM_PRODUCT="cherish_blossom"                        # product name from the device tree
-ROM_LUNCH_TARGET="cherish_blossom-ap1a-userdebug"    # exact lunch combo
+ROM_MANIFEST_URL="https://github.com/NervOS-pj/magi.git"
+ROM_BRANCH="lilith"                                  # manifest branch or refs/tags/...
+ROM_PRODUCT="nerv_blossom"                        # product name from the device tree
+ROM_LUNCH_TARGET="nerv_blossom-ap1a-userdebug"    # exact lunch combo
 ROM_BUILD_TARGET="bacon"                           # make target (bacon, ...)
-ROM_RELEASE_PREFIX="cherish-android14-blossom"
+ROM_RELEASE_PREFIX="nervos-android14-blossom"
 ROM_BUILD_USERNAME="fiyuu"
 ROM_BUILD_HOSTNAME="fiyuu-blossom-ci"
 # Path of the ROM's roomservice script, or "" when the local manifest lists everything.
 ROM_ROOMSERVICE=""
-ROM_VENDOR_DIR="vendor/cherish"                      # holds build/ and config/ (clang pruning)
+ROM_VENDOR_DIR="vendor/nerv"                      # holds build/ and config/ (clang pruning)
 # Release signing (optional): the maintainer's key-generator repo, cloned into ROM_KEYS_DIR and run
 # (venv + gen_keys.py). Needs the KEYS_PASSPHRASE repository secret. Leave ROM_KEYS_REPO empty
 # to build with the default test keys.
