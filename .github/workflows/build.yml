@@ -18,7 +18,7 @@ on:
       lunch_target:
         description: "Full lunch combo override"
         type: string
-        default: "lilith_blossom-ap1a-userdebug"
+        default: "nerv_blossom-ap2a-userdebug"
         required: false
       build_target:
         description: "Make target override"
