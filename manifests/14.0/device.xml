@@ -12,6 +12,9 @@
   <extend-project
       name="LineageOS/android_vendor_qcom_opensource_libfmjni"
       revision="e33227ed63c6b8e7df0b638f556bf14fa99acd83" />
+  <extend-project
+      name="TheParasiteProject/packages_apps_BtHelper"
+      revision="f16f4cad29ec5b3e393730ef2b3663e22fa43cf6" />
 
   <project name="android_device_mediatek_sepolicy_vndr" path="device/mediatek/sepolicy_vndr" remote="Fiyuu" revision="fourteen" />
 
