@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       manifest_branch:
-        description: "Manifest branch of cherish"
+        description: "Manifest branch of nervos"
         type: string
-        default: "uqpr2"
+        default: "lilith"
         required: false
       variant:
         description: "Build variant: vanilla, microg or gms"
@@ -18,7 +18,7 @@ on:
       lunch_target:
         description: "Full lunch combo override"
         type: string
-        default: "cherish_blossom-ap1a-userdebug"
+        default: "lilith_blossom-ap1a-userdebug"
         required: false
       build_target:
         description: "Make target override"
