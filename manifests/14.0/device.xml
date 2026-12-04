@@ -4,7 +4,11 @@
   <remote name="Fiyuu" fetch="https://github.com/kitsunee02" />
   <remote name="gh" fetch="https://github.com" />
 
-  <project name="device_xiaomi_blossom" path="device/xiaomi/blossom" remote="Fiyuu" revision="bliss14" />
+  <project name="device_xiaomi_blossom" path="device/xiaomi/blossom" remote="Fiyuu" revision="pixel-14" />
+
+  <!-- PixelOS already has a sepolicy_vndr at this path; remove-project must come before the add
+       (local manifests are read alphabetically, device.xml before remove.xml). -->
+  <remove-project name="LineageOS/android_device_mediatek_sepolicy_vndr" />
 
   <project name="android_device_mediatek_sepolicy_vndr" path="device/mediatek/sepolicy_vndr" remote="Fiyuu" revision="fourteen" />
 
@@ -12,7 +16,7 @@
 
   <project path="hardware/mediatek" name="AsTechpro20/android_hardware_mediatek" remote="gh" revision="fourteen" />
 
-  <project name="HaiKito18/ViaBrowser" path="packages/apps/ViaBrowser" remote="gh" revision="main" />
+  <project name="platform_packages_app_Cromite" path="packages/apps/Cromite" remote="Fiyuu" revision="main" />
 
   <project path="device/xiaomi/blossom-kernel" name="android_kernel_xiaomi_blossom" remote="Fiyuu" revision="stock">
     <linkfile src="headers" dest="kernel/xiaomi/blossom" />

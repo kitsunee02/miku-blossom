@@ -1,12 +1,3 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- stable_releases universe pins platform_vendor_prebuilts to 8d7e0894..., a commit that is no
-     longer on the remote's universe branch ("not a valid SHA1", repo sync fails). Track the branch
-     tip instead. -->
 <manifest>
-  <remove-project name="platform_vendor_prebuilts" />
-
-  <project name="platform_vendor_prebuilts"
-           path="vendor/prebuilts"
-           remote="BlissRoms-gitlab"
-           revision="universe" />
 </manifest>

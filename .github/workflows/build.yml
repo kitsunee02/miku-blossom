@@ -5,12 +5,12 @@ on:
   workflow_dispatch:
     inputs:
       manifest_branch:
-        description: "Bliss manifest branch or tag"
+        description: "PixelOS manifest branch or tag (blank = fourteen)"
         type: string
         default: "universe"
         required: true
       variant:
-        description: "Build variant: vanilla, microg or gms (sets BLISS_BUILD_VARIANT / WITH_GMS / GApps via buildflags.txt)"
+        description: "Build variant: vanilla, microg or gms (all three are the same for PixelOS; see buildflags.txt)"
         type: choice
         options: [vanilla, microg, gms]
         default: vanilla
@@ -21,7 +21,7 @@ on:
         default: ""
         required: false
       build_target:
-        description: "Make target override (blank = from buildflags.txt, blissify)"
+        description: "Make target override (blank = from buildflags.txt, bacon)"
         type: string
         default: ""
         required: false
