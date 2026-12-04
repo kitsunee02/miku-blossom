@@ -4,13 +4,7 @@
   <remote name="Fiyuu" fetch="https://github.com/kitsunee02" />
   <remote name="gh" fetch="https://github.com" />
 
-  <remove-project name="android_hardware_mediatek" />
-  <!-- ParanoidSense (face unlock) is dropped; see patches/14.0/fixes/30-drop-paranoidsense.sh -->
-  <remove-project name="android_packages_apps_ParanoidSense" />
-  <remove-project name="android_packages_modules_Connectivity" />
-  <remove-project name="android_kernel_configs" />
-
-  <project name="device_xiaomi_blossom" path="device/xiaomi/blossom" remote="Fiyuu" revision="cherish14" />
+  <project name="device_xiaomi_blossom" path="device/xiaomi/blossom" remote="Fiyuu" revision="lilith" />
 
   <project name="android_device_mediatek_sepolicy_vndr" path="device/mediatek/sepolicy_vndr" remote="Fiyuu" revision="fourteen" />
 
@@ -23,26 +17,4 @@
   <project path="device/xiaomi/blossom-kernel" name="android_kernel_xiaomi_blossom" remote="Fiyuu" revision="stock">
     <linkfile src="headers" dest="kernel/xiaomi/blossom" />
   </project>
-
-  <!-- Connectivity: stock AOSP at the tree's base tag (Cherish's fork lives on a host that is down;
-       Lineage/GitLab commits did not match the tree's statsd atoms). Remote "aosp" and the tag
-       come from Cherish's own manifest. -->
-  <project
-    path="packages/modules/Connectivity"
-    name="platform/packages/modules/Connectivity"
-    remote="aosp"
-    revision="refs/tags/android-14.0.0_r35" />
-
-  <!-- source fix -->
-  <extend-project
-    name="android_vendor_qcom_opensource_libfmjni"
-    path="vendor/qcom/opensource/libfmjni"
-    revision="e33227ed63c6b8e7df0b638f556bf14fa99acd83" />
-
-  <project
-    path="kernel/configs"
-    name="BlissRoms/platform_kernel_configs"
-    remote="gh"
-    revision="5da1af4336121276bd65437e329c95c770923a35" />
-  
 </manifest>
