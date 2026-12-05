@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # scope: all
+# DISABLED: renamed to .disabled so fixups.sh (fixes/*.sh) does not run it. Kept for reference; the
+# Lineage repos are pinned to Oct 2024 in manifests/14.0/pins.xml instead. Rename back to enable.
 # PixelOS Android 14 PackageManager exposes resolveActivityAsUser(Intent, flags, userId).
 # The LineageOS IntentResolver injector has a newer overload with a separate resolvedType.
 # Android 14 derives the resolved MIME type from the Intent itself.

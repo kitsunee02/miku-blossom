@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # scope: all
+# DISABLED: renamed to .disabled so fixups.sh (fixes/*.sh) does not run it. Kept for reference; the
+# Lineage repos are pinned to Oct 2024 in manifests/14.0/pins.xml instead. Rename back to enable.
 # LineageOS Telephony uses TelephonyPermissions.isShell(), which is absent from
 # PixelOS's Android 14 frameworks/base fork. Backport the upstream helper semantics.
 set -euo pipefail
