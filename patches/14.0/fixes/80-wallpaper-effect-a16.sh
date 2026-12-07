@@ -55,8 +55,9 @@ m = re.search(r'android_app_import \{\n\tname: "WallpaperEffect",.*?\n\}\n', s, 
 assert m, 'WallpaperEffect block not found in Android.bp'
 blk = m.group(0)
 if 'certificate: "platform"' not in blk:
-    nb = blk.replace('presigned: true,', 'certificate: "platform",')
-    assert nb != blk, 'presigned: true not found in WallpaperEffect block'
+    # preprocessed implies presigned and excludes certificate, so drop both and let Soong sign it
+    nb = re.sub(r'\tpreprocessed: true,\n', '', blk).replace('presigned: true,', 'certificate: "platform",')
+    assert nb != blk and 'certificate: "platform"' in nb, 'presigned: true not found in WallpaperEffect block'
     s = s.replace(blk, nb); open(bp, 'w').write(s)
     print('[fix80] Android.bp: WallpaperEffect certificate "platform"')
 PY
