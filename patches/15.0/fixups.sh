@@ -137,4 +137,12 @@ if [[ -f "$DT_MK" ]] && ! grep -q "PRODUCT_BUILD_SUPER_EMPTY_IMAGE" "$DT_MK"; th
   echo "[fixups] set PRODUCT_BUILD_SUPER_EMPTY_IMAGE := false in $DT_MK"
 fi
 
+# Common blossom edits shared by every branch (device tree edits, Wi-Fi/mtkpower vendor blobs)
+HERE_FIX="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/fixes"
+for f in "$HERE_FIX"/*.sh; do
+  [[ -f "$f" ]] || continue
+  echo "[fixups] run  $(basename "$f")"
+  bash "$f"
+done
+
 echo "[fixups] completed Android 15 source-tree fixups"
