@@ -2,8 +2,8 @@
 # [all] applies to every build; [vanilla] / [microg] / [gms] are added on top of it for the
 # "variant" you pick when starting the workflow. Later lines win; flavor beats [all].
 # A value you set in the workflow inputs (lunch_target, build_target) always wins over this file.
-# Android 14 / PixelOS fourteen (lunch release ap2a). vendor/gms is always synced and built in by
-# PixelOS itself, so the three variants below are the same build.
+# Android 14 / LineageOS 21 (lunch release ap2a). Lineage has no Google apps, so the three variants
+# are the same build.
 
 [all]
 BUILD_USERNAME=fiyuu
@@ -12,10 +12,10 @@ BUILD_TARGET=bacon
 TARGET_RELEASE=ap2a
 
 [vanilla]
-LUNCH_TARGET=aosp_blossom-ap2a-userdebug
+LUNCH_TARGET=lineage_blossom-ap2a-userdebug
 
 [microg]
-LUNCH_TARGET=aosp_blossom-ap2a-userdebug
+LUNCH_TARGET=lineage_blossom-ap2a-userdebug
 
 [gms]
-LUNCH_TARGET=aosp_blossom-ap2a-userdebug
+LUNCH_TARGET=lineage_blossom-ap2a-userdebug

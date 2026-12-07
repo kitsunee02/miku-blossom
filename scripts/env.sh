@@ -10,28 +10,31 @@ export ROM_VERSION="${ROM_VERSION:-14.0}"
 export DEVICE="${DEVICE:-blossom}"
 
 # ============================ EDIT FOR YOUR ROM ============================
-# PixelOS Android 14 (fourteen, AOSP android-14.0.0_r73): lunch + the `bacon` make target.
-# PixelOS always includes vendor/gms (GitLab), so the vanilla/microg/gms variants are identical.
-ROM_NAME="PixelOS"                                   # shown in logs and release titles
-ROM_MANIFEST_URL="https://github.com/PixelOS-AOSP/manifest"
-ROM_BRANCH="fourteen"                                  # manifest branch or refs/tags/...
-ROM_PRODUCT="aosp_blossom"                        # product name from the device tree
-ROM_LUNCH_TARGET="aosp_blossom-ap2a-userdebug"    # exact lunch combo
+# LineageOS 21 (Android 14, lineage-21.0): lunch + the `bacon` make target.
+# Everything the device needs on top of the LineageOS manifest comes from manifests/14.0/device.xml;
+# nothing is pinned (the lineage-21.0 tips are consistent with each other). Changes to the device tree
+# or the sources are made by patches/14.0/fixes/*.sh, so the device tree repo is never edited for CI.
+ROM_NAME="LineageOS"                                 # shown in logs and release titles
+ROM_MANIFEST_URL="https://github.com/LineageOS/android"
+ROM_BRANCH="lineage-21.0"                              # manifest branch or refs/tags/...
+ROM_PRODUCT="lineage_blossom"                     # product name from the device tree
+ROM_LUNCH_TARGET="lineage_blossom-ap2a-userdebug" # exact lunch combo
 ROM_BUILD_TARGET="bacon"                           # make target (bacon, ...)
-ROM_RELEASE_PREFIX="pixelos-android14-blossom"
+ROM_RELEASE_PREFIX="lineage-android14-blossom"
 ROM_ANDROID="14"                                      # shown in captions and release titles
 ROM_BUILD_USERNAME="fiyuu"
 ROM_BUILD_HOSTNAME="fiyuu-blossom-ci"
 # Path of the ROM's roomservice script, or "" when the local manifest lists everything.
 ROM_ROOMSERVICE=""
-ROM_VENDOR_DIR="vendor/aosp"                      # holds build/ and config/ (clang pruning)
+ROM_VENDOR_DIR="vendor/lineage"                   # holds build/ and config/ (clang pruning)
 # Release signing: clone the maintainer's key repo into ROM_KEYS_DIR and run gen_keys.py (venv + pip)
 # after repo sync. All stages share one key set (stage 1 makes it, later stages restore it).
 # Needs the KEYS_PASSPHRASE repository secret. Empty ROM_KEYS_REPO = default test keys.
 ROM_KEYS_REPO="https://github.com/kitsunee02/android_vendor_lineage-priv_keys"
 ROM_KEYS_DIR="vendor/lineage-priv/keys"
 # Extra exports as "KEY=value KEY2=value" (a caller's value wins), e.g. a build variant.
-ROM_EXPORTS=""
+# Plain `lunch` (not `breakfast`) does not set LINEAGE_BUILD, which gates BoardConfigLineage.mk/Soong vars.
+ROM_EXPORTS="LINEAGE_BUILD=blossom"
 # ===========================================================================
 
 export ROM_NAME ROM_ANDROID ROM_RELEASE_PREFIX ROM_ROOMSERVICE ROM_VENDOR_DIR ROM_KEYS_REPO ROM_KEYS_DIR

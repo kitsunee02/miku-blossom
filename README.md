@@ -1,3 +1,14 @@
+# LineageOS 21 (lineage-21) - blossom CI
+
+Plain LineageOS 21 (`LineageOS/android` `lineage-21.0`, product `lineage_blossom`, target `bacon`).
+Nothing is pinned and the device tree repo is not edited for CI: tree changes are made at build time by
+`patches/14.0/fixes/*.sh` (05 device tree edits, 10 soong go env, 20 sepolicy iso9660, 50 build-manifest,
+60 drop vendor mtkpower/HIDL supplicant blobs, 70 Bluetooth erroneous-data-reporting skip).
+Device tree: `kitsunee02/device_xiaomi_blossom` branch `lineage-21`; add new tree edits to fix 05.
+Lineage has no Google Wallpaper app, so there is no Cinematic wallpaper here.
+
+---
+
 # BlissOS Android 14 (universe) — Redmi 9A (blossom) CI
 
 Staged, resumable GitHub Actions build of BlissOS for the Redmi 9A (`blossom`).

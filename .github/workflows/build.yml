@@ -5,12 +5,12 @@ on:
   workflow_dispatch:
     inputs:
       manifest_branch:
-        description: "PixelOS manifest branch or tag (blank = fourteen)"
+        description: "LineageOS manifest branch or tag (blank = lineage-21.0)"
         type: string
-        default: "fourteen"
+        default: "lineage-21.0"
         required: true
       variant:
-        description: "Build variant: vanilla, microg or gms (all three are the same for PixelOS; see buildflags.txt)"
+        description: "Build variant: vanilla, microg or gms (all three are the same for LineageOS; see buildflags.txt)"
         type: choice
         options: [vanilla, microg, gms]
         default: vanilla
