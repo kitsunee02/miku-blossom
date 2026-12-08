@@ -9,10 +9,13 @@
 #   3. build props + maintainer (BuildDesc next to BuildFingerprint, MAINTAINER, if missing)
 #   4. no 32-bit mtkpower power lib (ABI-incompatible with the vendor blob; fix 60 + the stub replace it)
 set -euo pipefail
+# pixel-14 is Google based (Chrome is the browser): never add Cromite here
+export BLOSSOM_NO_CROMITE=1
 DT="${DT:-${SRC:?SRC must be set to the source tree}/device/xiaomi/blossom}"
 [[ -d "$DT" ]] || { echo "[fix05] $DT missing, skipping"; exit 0; }
 python3 -I - "$DT" <<'PY'
 import sys, re, glob, os
+NO_CROMITE = os.environ.get("BLOSSOM_NO_CROMITE") == "1"   # e.g. Google-based ROMs that ship Chrome
 dt = sys.argv[1]
 def log(m): print("[fix05]", m)
 def rw(path, fn):
@@ -44,7 +47,9 @@ for pm in sorted(glob.glob(os.path.join(dt, "*_blossom.mk"))):
     commented = re.search(r"^# PRODUCT_PACKAGES \+= Cromite\n?", s, re.M)
     s = s.replace("ifneq ($(wildcard vendor/cromite_browser/Android.bp),)", "ifneq ($(wildcard packages/apps/Cromite/Android.bp)$(wildcard vendor/cromite_browser/Android.bp),)")
     s = s.replace("# Browser: Cromite, when the ROM tree ships a Cromite module (vendor/cromite_browser)", "# Browser: Cromite, when the tree has it (packages/apps/Cromite from the CI manifest, or vendor/cromite_browser)")
-    if "wildcard vendor/cromite_browser" not in s and not re.search(r"^PRODUCT_PACKAGES \+= Cromite", s, re.M):
+    if NO_CROMITE:
+        pass
+    elif "wildcard vendor/cromite_browser" not in s and not re.search(r"^PRODUCT_PACKAGES \+= Cromite", s, re.M):
         if via: s = s.replace(via.group(0), "\n" + cromite("ViaBrowser"))
         elif commented: s = s.replace(commented.group(0), cromite())
         else: s = s.rstrip("\n") + "\n\n" + cromite()
