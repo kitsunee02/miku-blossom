@@ -16,7 +16,15 @@ mkdir -p "$(dirname "$G/$REL")"
 TMP="$(mktemp)"
 curl -fsSL --retry 4 --retry-delay 5 -o "$TMP" "$URL" || { echo "::error::[fix81] download failed: $URL"; exit 1; }
 SZ=$(stat -c %s "$TMP")
-[[ "$SZ" == 46550797 ]] || { echo "::error::[fix81] unexpected APK size $SZ (expected 46550797)"; exit 1; }
+EXPECTED_SIZE=45541398
+EXPECTED_SHA256=66049f31fb6930fc8bbc694dcbafe42c3601498220c48793bf785f7cbc4e7710
+
+[[ "$SZ" == "$EXPECTED_SIZE" ]] || {
+    echo "::error::[fix81] unexpected APK size $SZ (expected $EXPECTED_SIZE)"
+    exit 1
+}
+
+echo "$EXPECTED_SHA256  $TMP" | sha256sum -c -
 
 python3 -I - "$TMP" "$G/$REL" "$G/common/Android.bp" "$G/common/common-vendor.mk" <<'PY'
 import sys, struct, zipfile, re, os, hashlib
