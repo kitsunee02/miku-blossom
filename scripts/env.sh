@@ -31,7 +31,7 @@ ROM_VENDOR_DIR="vendor/aosp"                      # holds build/ and config/ (cl
 ROM_KEYS_REPO="https://github.com/kitsunee02/android_vendor_lineage-priv_keys"
 ROM_KEYS_DIR="vendor/lineage-priv/keys"
 # Extra exports as "KEY=value KEY2=value" (a caller's value wins), e.g. a build variant.
-ROM_EXPORTS=""
+ROM_EXPORTS="IS_OFFICIAL=true"                   # ships the Updates app (feed: see fix 84)
 # ===========================================================================
 
 export ROM_NAME ROM_ANDROID ROM_RELEASE_PREFIX ROM_ROOMSERVICE ROM_VENDOR_DIR ROM_KEYS_REPO ROM_KEYS_DIR
