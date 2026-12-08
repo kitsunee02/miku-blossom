@@ -36,12 +36,14 @@ for pm in sorted(glob.glob(os.path.join(dt, "*_blossom.mk"))):
     if "PRODUCT_NAME" not in s: continue
     o = s
     def cromite(fallback=""):
-        t = ("# Browser: Cromite, when the ROM tree ships a Cromite module (vendor/cromite_browser)\n"
-             "ifneq ($(wildcard vendor/cromite_browser/Android.bp),)\nPRODUCT_PACKAGES += Cromite\n")
+        t = ("# Browser: Cromite, when the tree has it (packages/apps/Cromite from the CI manifest, or vendor/cromite_browser)\n"
+             "ifneq ($(wildcard packages/apps/Cromite/Android.bp)$(wildcard vendor/cromite_browser/Android.bp),)\nPRODUCT_PACKAGES += Cromite\n")
         if fallback: t += "else\nPRODUCT_PACKAGES += " + fallback + "\n"
         return t + "endif\n"
     via = re.search(r"\nPRODUCT_PACKAGES \+= \\\n    ViaBrowser\n", s)
     commented = re.search(r"^# PRODUCT_PACKAGES \+= Cromite\n?", s, re.M)
+    s = s.replace("ifneq ($(wildcard vendor/cromite_browser/Android.bp),)", "ifneq ($(wildcard packages/apps/Cromite/Android.bp)$(wildcard vendor/cromite_browser/Android.bp),)")
+    s = s.replace("# Browser: Cromite, when the ROM tree ships a Cromite module (vendor/cromite_browser)", "# Browser: Cromite, when the tree has it (packages/apps/Cromite from the CI manifest, or vendor/cromite_browser)")
     if "wildcard vendor/cromite_browser" not in s and not re.search(r"^PRODUCT_PACKAGES \+= Cromite", s, re.M):
         if via: s = s.replace(via.group(0), "\n" + cromite("ViaBrowser"))
         elif commented: s = s.replace(commented.group(0), cromite())
