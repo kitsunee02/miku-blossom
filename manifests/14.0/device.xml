@@ -28,4 +28,7 @@
     <linkfile src="headers" dest="kernel/xiaomi/blossom" />
   </project>
 
+  <!-- Camera Go (google cameralite, 32-bit prebuilt) instead of MIUI Camera; see fix 83 -->
+  <project name="packages_app_camerago" path="packages/apps/CamGo" remote="Fiyuu" revision="main" />
+
 </manifest>
