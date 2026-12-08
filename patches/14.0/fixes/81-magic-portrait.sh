@@ -28,6 +28,57 @@ echo "$EXPECTED_SHA256  $TMP" | sha256sum -c -
 
 python3 -I - "$TMP" "$G/$REL" "$G/common/Android.bp" "$G/common/common-vendor.mk" <<'PY'
 import sys, struct, zipfile, re, os, hashlib
+import zlib
+# Android 16 only class: the app check-casts to it on startup -> NoClassDefFoundError on A14. nop those casts.
+DESC = b'Landroid/app/wallpaper/WallpaperDescription;'
+_L = [1]*256
+def _S(a, b, n):
+    for x in range(a, b+1): _L[x] = n
+_S(2,2,2);_S(3,3,3);_S(5,5,2);_S(6,6,3);_S(8,8,2);_S(9,9,3);_S(0x13,0x13,2);_S(0x14,0x14,3);_S(0x15,0x16,2);_S(0x17,0x17,3);_S(0x18,0x18,5)
+_S(0x19,0x19,2);_S(0x1a,0x1a,2);_S(0x1b,0x1b,3);_S(0x1c,0x1c,2);_S(0x1f,0x20,2);_S(0x22,0x23,2);_S(0x24,0x26,3);_S(0x29,0x29,2);_S(0x2a,0x2b,3);_S(0x2c,0x2c,3)
+_S(0x2d,0x3d,2);_S(0x44,0x6d,2);_S(0x6e,0x72,3);_S(0x74,0x78,3);_S(0x90,0xaf,2);_S(0xd0,0xe2,2);_S(0xfa,0xfa,4);_S(0xfb,0xfb,4);_S(0xfc,0xfc,3);_S(0xfd,0xfd,2);_S(0xfe,0xfe,2)
+def patch_dex(data):
+    """nop out every check-cast to WallpaperDescription (a class only Android 16 has). Returns (data, count)."""
+    d = bytearray(data)
+    u32 = lambda o: struct.unpack_from('<I', d, o)[0]
+    u16 = lambda o: struct.unpack_from('<H', d, o)[0]
+    def uleb(o):
+        r = s = 0
+        while True:
+            b = d[o]; o += 1; r |= (b & 0x7f) << s; s += 7
+            if not b & 0x80: return r, o
+    ss, so, ts, to, cs, co = u32(56), u32(60), u32(64), u32(68), u32(96), u32(100)
+    def string(i):
+        o = u32(so+4*i); _, o = uleb(o); return bytes(d[o:d.index(b'\0', o)])
+    tid = None
+    for i in range(ts):
+        if string(u32(to+4*i)) == DESC: tid = i; break
+    if tid is None: return bytes(d), 0
+    cnt = 0
+    for c in range(cs):
+        cd = u32(co+32*c+24)
+        if not cd: continue
+        sf, p = uleb(cd); ifl, p = uleb(p); dm, p = uleb(p); vm, p = uleb(p)
+        for _ in range(sf+ifl): _, p = uleb(p); _, p = uleb(p)
+        for k in range(dm+vm):
+            _, p = uleb(p); _, p = uleb(p); cod, p = uleb(p)
+            if not cod: continue
+            n = u32(cod+12); base = cod+16; i = 0
+            while i < n:
+                w = u16(base+2*i); op = w & 255
+                if op == 0 and w != 0:
+                    if w == 0x100: i += u16(base+2*i+2)*2+4
+                    elif w == 0x200: i += u16(base+2*i+2)*4+2
+                    else: i += (u32(base+2*i+4)*u16(base+2*i+2)+1)//2+4
+                    continue
+                if op == 0x1f and u16(base+2*i+2) == tid:
+                    struct.pack_into('<HH', d, base+2*i, 0, 0); cnt += 1
+                i += _L[op]
+            assert i == n, 'dex instruction walk misaligned'
+    if cnt:
+        d[12:32] = hashlib.sha1(bytes(d[32:])).digest()
+        struct.pack_into('<I', d, 8, zlib.adler32(bytes(d[12:])) & 0xffffffff)
+    return bytes(d), cnt
 src, dst, bp, mk = sys.argv[1:5]
 zin = zipfile.ZipFile(src)
 man = bytearray(zin.read('AndroidManifest.xml'))
@@ -56,6 +107,8 @@ with zipfile.ZipFile(tmp, 'w') as zout:
         if it.filename.startswith('META-INF/') and re.search(r'\.(RSA|DSA|EC|SF)$|MANIFEST\.MF$', it.filename):
             continue
         data = bytes(man) if it.filename == 'AndroidManifest.xml' else zin.read(it.filename)
+        if re.fullmatch(r'classes\d*\.dex', it.filename):
+            data, nc = patch_dex(data); print('[fix81]', it.filename, 'check-casts neutralised:', nc)
         zi = zipfile.ZipInfo(it.filename, it.date_time); zi.compress_type = it.compress_type
         zi.external_attr = it.external_attr
         zout.writestr(zi, data)
