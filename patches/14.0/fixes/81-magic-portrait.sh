@@ -50,6 +50,16 @@ while pos < len(man):
                 man[ab+i*20+16:ab+i*20+20] = struct.pack('<i', 34); done = True
     pos += sz
 assert done, 'minSdkVersion not found'
+# The A14 wallpaper picker (CreativeCategoryFetcher) lists every service that answers this action and crashes
+# (Uri.parse(null)) on Magic Portrait's A16-style entry, taking the picker down. Same-length rename in the string
+# pool so the picker no longer discovers it; the app is reached through the launcher instead.
+ACT = 'com.google.android.apps.wallpaper.action.WALLPAPER_CREATION'
+ai = [i for i, v in enumerate(S) if v == ACT]
+assert ai, 'WALLPAPER_CREATION action not found'
+for i in ai:
+    p = base + offs[i] + 2 + 2*(len(ACT)-1)
+    assert man[p:p+2] == 'N'.encode('utf-16-le')
+    man[p:p+2] = 'X'.encode('utf-16-le')
 tmp = dst + '.tmp'
 with zipfile.ZipFile(tmp, 'w') as zout:
     for it in zin.infolist():
