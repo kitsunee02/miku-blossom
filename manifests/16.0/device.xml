@@ -7,14 +7,14 @@
   <remote name="gitlab1" fetch="https://gitlab.com" />
   <remote name="lineage" fetch="https://github.com/LineageOS" />
 
-  <!-- Device tree -->
-  <project name="kitsunee02/android_device_xiaomi_blossom" path="device/xiaomi/blossom" remote="gh" revision="16.0" />
+  <!-- Device tree (kitsunee02/android_device_xiaomi_blossom, branch clover-16) -->
+  <project name="kitsunee02/android_device_xiaomi_blossom" path="device/xiaomi/blossom" remote="gh" revision="clover-16" />
 
   <!-- SELinux policies -->
   <project name="Jayedkhan800/android_device_mediatek_sepolicy_vndr" path="device/mediatek/sepolicy_vndr" remote="gh" revision="sixteen" />
 
-  <!-- MiuiCamera (disabled) -->
-  <!-- <project name="jayedkhan800/vendor_xiaomi_miuicamera" path="vendor/xiaomi/miuicamera" remote="gh" revision="main" /> -->
+  <!-- MiuiCamera (the device tree includes its SEPolicy.mk and MiuiCamera.mk) -->
+  <project name="Jayedkhan800/vendor_xiaomi_miuicamera" path="vendor/xiaomi/miuicamera" remote="gh" revision="main" />
 
   <!-- Vendor blobs -->
   <project name="crdroidandroid/proprietary_vendor_xiaomi_blossom" path="vendor/xiaomi/blossom" remote="gh" revision="16.0" />

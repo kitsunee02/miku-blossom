@@ -1,38 +1,29 @@
-# BlissOS Android 16 (refs/tags/v19.1-stable-waterlily) — Redmi 9A (blossom) CI
+# Project Clover Android 16 QPR1 (16-qpr1) — Redmi 9A (blossom) CI
 
-Staged, resumable GitHub Actions build of BlissOS for the Redmi 9A (`blossom`). This branch is created from the ROM-neutral template on `main`.
+Staged, resumable GitHub Actions build of Project Clover for the Redmi 9A (`blossom`). This branch is created from the ROM-neutral template on `main`.
 
 | Part | Value |
 |---|---|
-| ROM manifest | `https://github.com/BlissRoms/stable_releases` branch/tag `refs/tags/v19.1-stable-waterlily` |
-| Lunch / target | `bliss_blossom-bp2a-userdebug` / `blissify` (from `buildflags.txt`) |
-| Device sources | `manifests/16.0/device.xml` (device tree, sepolicy, hardware, kernel, vendor blobs) |
-| Signing | your `android_vendor_lineage-priv_keys` -> `vendor/lineage-priv/keys` + `gen_keys.py`, keys kept as encrypted `signing-keys` artifact |
+| ROM manifest | `https://github.com/The-Clover-Project/manifest` branch `16-qpr1` (AOSP `android-16.0.0_r3` + Lineage and Clover repos) |
+| Lunch / target | `clover_blossom-bp3a-userdebug` / `clover` (`mka clover`), from `buildflags.txt` |
+| Device sources | `manifests/16.0/device.xml`: device tree `kitsunee02/android_device_xiaomi_blossom` branch `clover-16`, sepolicy, MiuiCamera, hardware, kernel headers, vendor blobs (same set as `kitsunee02/local_manifests` branch `a16-cvr`) |
+| Product | the tree only ships `lineage_blossom`; fix 12 generates `clover_blossom.mk` from it |
+| Signing | your `android_vendor_lineage-priv_keys` -> `vendor/lineage-priv/keys` + `gen_keys.py` (fix 13 adds the `vendor/clover-priv/keys/keys.mk` shim Clover looks for); keys kept as encrypted `signing-keys` artifact |
 
 ROM identity (name, manifest, release prefix, keys) is in the **EDIT FOR YOUR ROM** block of `scripts/env.sh`.
 
 Workflows: `build.yml` (staged build + release), `stage.yml` (one stage), `check.yml` (`m nothing`), `diag.yml` (disk usage). Run **Check ROM configuration** first, then **Build ROM**. CI-level fixes go on `main` and are merged into this branch.
 
-## Variants (vanilla / microg / gms)
+## Variants (vanilla / gms)
 
-**Build ROM** has a `variant` choice. `buildflags.txt` maps it to what the device tree would otherwise need:
-
-| variant | exports | same as |
-|---|---|---|
-| `vanilla` | `BLISS_BUILD_VARIANT=vanilla` | `blissify blossom` |
-| `microg` | `BLISS_BUILD_VARIANT=microg` | `blissify -m blossom` |
-| `gms` | `BLISS_BUILD_VARIANT=gapps`, `WITH_GMS=true`, GApps vars (see `buildflags.txt`) | `blissify -g blossom` |
-
-`buildflags.txt` is read by `scripts/env.sh` before lunch and the build. `[all]` applies to every build (username, hostname, make target), `[vanilla]`/`[microg]`/`[gms]` are added on top, and a workflow input (`lunch_target`, `build_target`) always wins. Add any flag you want as `KEY=VALUE`. Releases, artifacts and Telegram captions carry the variant name.
-
-Fixes in `patches/16.0/fixes/*.sh` have a `# scope:` line: `all` runs always, `nogms` is skipped for `gms` builds (`WITH_GMS=true` or `BLISS_BUILD_VARIANT=gapps`). A fix whose target code is missing in this Bliss version prints a warning and is skipped. `SKIP_FIXES="30 40"` skips fixes by number.
+`buildflags.txt` maps the workflow `variant` input: `vanilla` = plain Clover, `gms` = `WITH_GMS=true` (`vendor/gms` is in the Clover manifest). Clover has no microg mode, so `microg` builds like `vanilla`.
 
 ## Signing
 
 After `repo sync`, the build runs your commands: clone the key repo to `vendor/lineage-priv/keys`, venv, `pip install pyOpenSSL cryptography`, `./gen_keys.py`.
 
 - **Stage 1** makes the keys; every later stage restores the same set (passed as the encrypted `signing-keys` run artifact), so one build never mixes keys.
-- The **release** gets `bliss-keys.7z` next to the ROM zip, `boot.img` and `SHA256SUMS`. It holds `~/.android-certs` and `vendor/lineage-priv/keys`, AES-256 encrypted incl. file names (password = the `KEYS_PASSPHRASE` secret; open it with 7-Zip: `7z x bliss-keys.7z`). Download it and keep it (with the passphrase) somewhere safe.
+- The **release** gets `<release-prefix>-keys.7z` next to the ROM zip, `boot.img` and `SHA256SUMS`. It holds `~/.android-certs` and `vendor/lineage-priv/keys`, AES-256 encrypted incl. file names (password = the `KEYS_PASSPHRASE` secret; open it with 7-Zip: `7z x <release-prefix>-keys.7z`). Download it and keep it (with the passphrase) somewhere safe.
 - To build again with the **same keys**, run **Build ROM** with `keys_release_tag` = that release's tag. Left blank, a fresh build makes **new keys** (updates from older builds then need a wipe).
 - The release is public, so the passphrase must be long and random; losing it or the file means you can never update installed devices.
 

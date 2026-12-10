@@ -2,27 +2,19 @@
 # [all] applies to every build; [vanilla] / [microg] / [gms] are added on top of it for the
 # "variant" you pick when starting the workflow. Later lines win; flavor beats [all].
 # A value you set in the workflow inputs (lunch_target, build_target) always wins over this file.
-# Bliss: gms = BLISS_BUILD_VARIANT=gapps (what `blissify -g` sets), microg = `blissify -m`.
-# Equivalent of `blissify -g blossom` = these exports + lunch + `mka blissify`.
-# Android 16 (refs/tags/v19.1-stable-waterlily, lunch release bp2a).
+# Project Clover (16-qpr1): `lunch clover_blossom-bp3a-userdebug` + `mka clover`.
+# GMS is the WITH_GMS switch (vendor/gms is part of the Clover manifest); there is no microg mode,
+# so the microg variant builds the same as vanilla.
 
 [all]
 BUILD_USERNAME=fiyuu
 BUILD_HOSTNAME=fiyuu-blossom-ci
-BUILD_TARGET=blissify
+BUILD_TARGET=clover
+LUNCH_TARGET=clover_blossom-bp3a-userdebug
 
 [vanilla]
-BLISS_BUILD_VARIANT=vanilla
-LUNCH_TARGET=bliss_blossom-bp2a-userdebug
 
 [microg]
-BLISS_BUILD_VARIANT=microg
-LUNCH_TARGET=bliss_blossom-bp2a-userdebug
 
 [gms]
-BLISS_BUILD_VARIANT=gapps
 WITH_GMS=true
-# waterlily: GApps tier (pico, nano, micro, full); qpr2 pulls vendor/gms from the manifest.
-# Unverified for 16 / 16-qpr1: Bliss has no gapps wiring there, so check the build log.
-TARGET_GAPPS_VARIANT=pico
-LUNCH_TARGET=bliss_blossom-bp2a-userdebug
