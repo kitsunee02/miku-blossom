@@ -7,13 +7,13 @@ on:
       manifest_branch:
         description: "Clover manifest branch or tag"
         type: string
-        default: "refs/tags/v19.1-stable-waterlily"
+        default: "16-qpr1"
         required: true
       variant:
         description: "Build variant: vanilla, microg or gms (vanilla/microg = plain Clover, gms sets WITH_GMS via buildflags.txt)"
         type: choice
-        options: [vanilla, microg, gms]
-        default: vanilla
+        options: [gms]
+        default: gms
         required: true
       lunch_target:
         description: "Lunch combo override (blank = from buildflags.txt for the variant)"
