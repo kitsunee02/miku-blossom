@@ -22,6 +22,9 @@
   <!-- Hardware -->
   <project name="haikito18/android_hardware_mediatek" path="hardware/mediatek" remote="gitlab1" revision="lineage-23" />
 
+  <!-- Dolby (device.mk inherits hardware/dolby/dolby.mk; MediaTek build, matches the sepolicy_vndr above) -->
+  <project name="Jayedkhan800/hardware_dolby" path="hardware/dolby" remote="gh" revision="16" />
+
   <!-- Apps -->
   <project name="HaiKito18/ViaBrowser" path="packages/apps/ViaBrowser" remote="gh" revision="main" />
 
