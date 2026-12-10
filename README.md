@@ -7,8 +7,8 @@ Staged, resumable GitHub Actions build of Project Clover for the Redmi 9A (`blos
 | ROM manifest | `https://github.com/The-Clover-Project/manifest` branch `16-qpr1` (AOSP `android-16.0.0_r3` + Lineage and Clover repos) |
 | Lunch / target | `clover_blossom-bp3a-userdebug` / `clover` (`mka clover`), from `buildflags.txt` |
 | Device sources | `manifests/16.0/device.xml`: device tree `kitsunee02/android_device_xiaomi_blossom` branch `clover-16`, sepolicy, MiuiCamera, hardware, kernel headers, vendor blobs (same set as `kitsunee02/local_manifests` branch `a16-cvr`) |
-| Product | the tree only ships `lineage_blossom`; fix 12 generates `clover_blossom.mk` from it |
-| Signing | your `android_vendor_lineage-priv_keys` -> `vendor/lineage-priv/keys` + `gen_keys.py` (fix 13 adds the `vendor/clover-priv/keys/keys.mk` shim Clover looks for); keys kept as encrypted `signing-keys` artifact |
+| Product | `clover_blossom` ships in the device tree; fix 12 only generates it from `lineage_blossom` if a tree lacks it |
+| Signing | your `android_vendor_lineage-priv_keys` -> `vendor/lineage-priv/keys` + `gen_keys.py` (your dt includes `vendor/lineage-priv/keys/keys.mk` itself); keys kept as encrypted `signing-keys` artifact |
 
 ROM identity (name, manifest, release prefix, keys) is in the **EDIT FOR YOUR ROM** block of `scripts/env.sh`.
 

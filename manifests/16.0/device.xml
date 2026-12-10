@@ -6,6 +6,7 @@
   <remote name="gh" fetch="https://github.com" />
   <remote name="gitlab1" fetch="https://gitlab.com" />
   <remote name="lineage" fetch="https://github.com/LineageOS" />
+  <remote name="cg" fetch="https://codeberg.org" />
 
   <!-- Device tree (kitsunee02/android_device_xiaomi_blossom, branch clover-16) -->
   <project name="kitsunee02/android_device_xiaomi_blossom" path="device/xiaomi/blossom" remote="gh" revision="clover-16" />
@@ -22,8 +23,8 @@
   <!-- Hardware -->
   <project name="haikito18/android_hardware_mediatek" path="hardware/mediatek" remote="gitlab1" revision="lineage-23" />
 
-  <!-- Dolby (device.mk inherits hardware/dolby/dolby.mk; MediaTek build, matches the sepolicy_vndr above) -->
-  <project name="Jayedkhan800/hardware_dolby" path="hardware/dolby" remote="gh" revision="16" />
+  <!-- Dolby (from your local_manifests branch 17; device.mk inherits hardware/dolby/dolby.mk) -->
+  <project name="HaiKito18/Dolby-blossom" path="hardware/dolby" remote="cg" revision="sony-1.5" />
 
   <!-- Apps -->
   <project name="HaiKito18/ViaBrowser" path="packages/apps/ViaBrowser" remote="gh" revision="main" />
