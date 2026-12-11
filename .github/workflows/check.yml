@@ -125,7 +125,7 @@ jobs:
       - run: blossom-ci/scripts/apply-patches.sh
       - run: blossom-ci/scripts/prune.sh
       - name: Enable disk swap after source sync
-        run: bash blossom-ci/scripts/enable-swap.sh 2
+        run: bash blossom-ci/scripts/enable-swap.sh 24
       - name: Lunch and run m nothing
         run: |
           DEADLINE=$(( $(date +%s) + 60 * 60 ))

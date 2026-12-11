@@ -253,7 +253,7 @@ jobs:
         run: blossom-ci/scripts/prune.sh
 
       - name: Enable disk swap after source sync
-        run: bash blossom-ci/scripts/enable-swap.sh 2
+        run: bash blossom-ci/scripts/enable-swap.sh 24
 
       # Restore out/ only after source sync and pruning so the source checkout and build cache
       # do not compete for the runner's limited workspace at the same time.
