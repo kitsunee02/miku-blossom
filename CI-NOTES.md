@@ -79,6 +79,9 @@ unless marked Z (UTC). "(approx)" = exact time not kept. Read this file first in
 - Folders: main=myrom (placeholder), hsin=hsin, bliss-*=bliss, lilith-14=nervos, lineage-21=lineage, pixel-14=pixelos, clover-16=clover. User may rename (edit ROM_SF_DIR in scripts/env.sh).
 - Ported by script (scratchpad port_sf.py); only env/syntax checked, none of it tested end-to-end. Needs secrets SF_USER, SF_SSH_KEY.
 
+### 2026-12-12 20:26 - bliss-17 full build
+- Check 48979669291 (GOGC=20): analysis ran the whole 60-min check limit, swap plateaued at ~38 GB used (no OOM), no config errors. Started full build bliss-17 variant=vanilla, debug_terminal on, new keys (run id: see gh run list). Watch: does Soong analysis finish (likely hours, heavy swap)? If OOM again: remove memory.high cap / trim modules.
+
 ## Open items / next
 1. Watch clover resume run 48930612952; if OK, check it publishes the ROM zip + boot.img (Telegram). If it fails, read `error-log-stage-1`.
 2. Watch bliss-17 check 48930983439: next error after libui. Then a full bliss-17 build when the user says (variant? keys?).
