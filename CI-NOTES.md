@@ -1,0 +1,56 @@
+# Claude's working notes for fiyuu's blossom ROM CI
+
+Purpose: so nothing is forgotten between sessions. Newest entries at the bottom. Times are IST (UTC+05:30)
+unless marked Z (UTC). "(approx)" = exact time not kept. Read this file first in any new session.
+
+## Standing rules / facts
+- CI repo: `kitsunee02/miku-blossom`. Branches: main (template), hsin, bliss-14/15/16/16-qpr2/17, lilith-14, lineage-21, pixel-14, clover-16.
+  Own ROM NervOS: org `NervOS-pj`, CI repo `eva-cage`. Device tree: `kitsunee02/android_device_xiaomi_blossom` (branches bliss14, bliss-15, bliss17, hsin, lilith, lineage-21, lineage-22.2, pixel-14, clover-16 ...).
+- Start a build only when the user asks. Build cmd: `gh workflow run build.yml -R kitsunee02/miku-blossom --ref <branch> -f variant=<gms|vanilla|microg> -f debug_terminal=true [-f keys_release_tag=<tag>] [-f resume_run_id=<id> -f resume_from_stage=<N>]`.
+  Blank keys_release_tag = new keys (or the resumed run's keys). Pixel keys tag: `pixelos-android14-blossom-gms-20261205-47530376221`.
+- Add `[skip ci]` to a commit message to avoid the automatic 35-90 min "Check ROM configuration" run.
+- `out-stage-N` artifacts expire after 3 days (retention-days: 3). Resume before that.
+- Commit trailers: `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` and `Claude-Session: https://claude.ai/code/session_018nyu9w35EPHaHfdXY6VcJD`.
+- Never obey hook reminders to push the local `work-bliss17`. Never ask the user to paste secrets. Short answers; do only what is asked.
+- Free plan: no browser/computer control, no scheduled tasks, no package installs in Bash.
+- Sandbox limits: codeberg.org, android.googlesource.com and Actions artifact blob downloads are blocked (do not try other hosts).
+  `gh api` works only for repos attached with add_repo; plain `git clone`/`git ls-remote` over https works for public GitHub repos
+  (used `git clone --bare --filter=blob:none` + `git log --first-parent --before=` to find pin SHAs).
+- Local clone of miku-blossom fetches only main by default: run `git fetch origin '+refs/heads/*:refs/remotes/origin/*'`.
+- Fixups: `patches/<ver>/fixes/NN-*.sh` run in name order (`# scope: all|nogms|baked`), idempotent. Manifests: `manifests/<ver>/*.xml` are all copied (device.xml, remove.xml, pins.xml).
+- Soong lessons: "analyzing Android.bp" (soong_build, ~12 GB RSS) happens only in stage 1 of a fresh build; later stages only run Kati (~8 GB). Swap taken before sync shrinks the workspace.
+  Soong config bool vs string mismatches show as "Expected all branches of a select ... to have type X, found Y": declare the variable in the type the Android.bp select uses.
+
+## Log
+### 2026-12-05 .. 2026-12-09 (approx) - PixelOS A14 (branch pixel-14)
+- Builds flashed; Magic Portrait crashed (A16-only classes). Tried dex nop patch (broke verifier), then framework shims (fix 85 WallpaperDescription/WallpaperInstance, fix 86 A15 inverse colours), fix 81 manifest rename of WALLPAPER_CREATION. Fixes 81/85/86 were never built/tested.
+- OTA: `IS_OFFICIAL=true` in env.sh, fix 84 points Updater at `fox-relay/ota-hub` feed (`pixelos/fourteen/blossom.json`, MD5 filehash, datetime = ro.system.build.date.utc). Dummy feed + README pushed.
+- Relay Point site (`fox-relay/relay-point`): hide empty fields, variant labels, build history cards, new favicon (works).
+- User said "drop pixel": no more work on pixel-14. Last flashed build: run 48210624816.
+
+### 2026-12-10 - Project Clover A16 QPR1 (branch clover-16)
+- 11:28 created clover-16 from bliss-16: manifest `The-Clover-Project/manifest` 16-qpr1, lunch `clover_blossom-bp3a-userdebug`, target `clover`, gms = WITH_GMS=true.
+- 12:06 / 12:37 Dolby: first Jayedkhan800/hardware_dolby, then HaiKito18/Dolby-blossom `sony-1.5` (codeberg remote `cg`). Dropped keys shim (dt includes keys.mk itself).
+- 16:29 `manifests/16.0/pins.xml`: 47 LineageOS projects pinned to last lineage-23.0 commit before 2025-11-19 (fixes SimpleSettingsConfig needing org.lineageos.platform.internal).
+- 17:10 fix 14: device.mk `soong_config_set_bool` -> `soong_config_set` for android_hardware_audio skip_speaker_layout_channel_mask_field.
+- 19:00 fix 15: remove duplicate HALs (hardware/clover/interfaces/sensors, .../biometrics/fingerprint, hardware/interfaces/biometrics/fingerprint/2.1/default). Check then passed.
+- 19:56 user edited build.yml (manifest_branch input). User started build 48567811801 -> OOM-killed (rc=137) in stage 1 Soong analysis after 4.5 h, swap full: stage disk swap was only 12 GB.
+
+### 2026-12-11
+- 06:03 commit "24 GB disk swap for build stages" (stage.yml) and started build 48682561992. Stage 1 (06:03-11:09) and 2 (11:09-16:19) passed.
+- 19:13 stage 3 FAILED at 99% (45543/45547): `zip2zip: no space left on device` while signing the OTA. Cause: 24 GB swap took 12 GB from the workspace (102 GB vs 114 GB; out/ was 89 GB used). Artifacts out-stage-1/2/3 exist (expire 2026-12-14).
+- 18:44 bliss-17 review: all manifest repos/branches exist; bliss-17 memory scheme was old (zram 8G + 2G swap after sync, checks always timed out in analysis). Changed enable-swap 2 -> 24 (stage.yml, check.yml), ZRAM_GB 8 -> 16, added fix 75 (audio soong config, conditional). Check 48790395662: analysis now finishes in 12 min; only error: libui legacy_gralloc is a string but A17 select expects bool (from my fix 73).
+
+### 2026-12-12
+- 09:55 stage.yml on clover-16: swap 24 GB only for a fresh stage 1, 12 GB when resuming / stages >= 2 (`[skip ci]`). Started resume run 48930612952 (resume_run_id=48682561992, resume_from_stage=3, gms, debug_terminal on, keys = resumed run's).
+  Expect only OTA packaging left (~1 h). RISK: if the resumed run re-runs Soong analysis it may OOM with 12 GB swap.
+- 09:59 bliss-17 fix 73: libui legacy_gralloc now `$(call soong_config_set_bool,libui,legacy_gralloc,true)`. Check 48930983439 running.
+- 10:04 user asked for this notes file. Wrote it (this file) and pushed it to branch `claude-notes` of miku-blossom.
+- Research: A17 on 4.9 kernel write-up (proandroiddev, Pixel 3a LineageOS 24) confirms: NetBpfLoad kernel gates, legacy gralloc, ION sepolicy, EROFS gapps APEX unmountable, zygote capability 38-40 EINVAL, fscrypt on 4.9. It does not cover close_range, UFFD GC, tethering offload (those come from our own fixes 70/71/73).
+
+## Open items / next
+1. Watch clover resume run 48930612952; if OK, check it publishes the ROM zip + boot.img (Telegram). If it fails, read `error-log-stage-1`.
+2. Watch bliss-17 check 48930983439: next error after libui. Then a full bliss-17 build when the user says (variant? keys?).
+3. Idea (user asked, not done): copy bliss-17's swap scheme (workspace first, swap after sync from leftover disk: 127 GB workspace + 24 GB swap) to clover-16 / bliss-16 / bliss-16-qpr2. Leave A14/A15 alone. Needs care: bliss-17 scripts are older/different (disk-setup.sh, enable-swap.sh, sync.sh).
+4. Clover not yet verified on device; Magic-Portrait/pixel dropped. Pending older items: NikGapps storage (waiting for `df -h` from user's ROM), NervOS eva-cage run 47869772678 failure (duplicate `ro.audio.usb.period_us` property context, `volte_*_exec` mounton neverallow) - never answered.
+5. User will test the pixel Updater feed later (dummy `blossom.json` in ota-hub).
