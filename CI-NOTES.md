@@ -64,6 +64,11 @@ unless marked Z (UTC). "(approx)" = exact time not kept. Read this file first in
 - Pushed to clover-16 (`[skip ci]`): telegram-upload.sh sends a text notice with the run link instead of splitting (TELEGRAM_SPLIT_LARGE=1 restores splitting); stage.yml release step skips assets over 2 GiB. Same change NOT yet on other branches (main, bliss-16/17, etc.).
 - Idea for later if the user wants ROM under 2 GB: trim apps/GMS, or host elsewhere (SourceForge/GoFile/Pixeldrain) - needs user choice/secrets.
 
+### 2026-12-12 12:10 - SourceForge upload (clover-16 only so far)
+- scripts/sourceforge-upload.sh + stage.yml step "Upload to SourceForge" (after GitHub release, before Telegram). Layout `/home/frs/project/xiaomiblossom/<ROM_SF_DIR>/<YYYYMMDD>/` (clover -> `clover`). Uploads ROM zip (identical -ota.zip copy dropped), boot.img, SHA256SUMS; skips files already there with same size; sftp mkdir for folders; rsync over SSH with retries; failure = warning only. Writes `$ROM_ROOT/sf_url`, used by the Telegram oversize notice.
+- Needs user to add secrets `SF_USER` (SourceForge username) and `SF_SSH_KEY` (private key; public half at https://sourceforge.net/auth/shell_services; ed25519 recommended). Without them the step is skipped. NOT tested against SourceForge (no creds, sandbox); dry-run logic tested locally.
+- TODO: after first successful test, port to other branches (env.sh ROM_SF_DIR per ROM: bliss, pixelos, ...; scripts differ per branch).
+
 ## Open items / next
 1. Watch clover resume run 48930612952; if OK, check it publishes the ROM zip + boot.img (Telegram). If it fails, read `error-log-stage-1`.
 2. Watch bliss-17 check 48930983439: next error after libui. Then a full bliss-17 build when the user says (variant? keys?).
