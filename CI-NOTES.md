@@ -57,6 +57,13 @@ unless marked Z (UTC). "(approx)" = exact time not kept. Read this file first in
 - Earlier statement "bliss-17 gets 127 GB + 24 GB swap, port it to clover" was misleading. No space gain from porting.
 - Applied the same per-stage rule to bliss-17 stage.yml (enable-swap 12 GB when resume=1, else 24; [skip ci]).
 
+### 2026-12-12 11:27 - Clover resume run 48930612952 result
+- Resume worked: no re-analysis, only OTA packaging left; run took 1h08m. ROM built: `CloverProject-v3.5-blossom-UNOFFICIAL-20261212-0512.zip` = 2,492,637,256 bytes (2.32 GiB).
+- Job still marked failed: `gh release create` -> HTTP 422 (GitHub release assets max 2 GiB). Artifact `ROM-blossom-gms` (5.06 GB, 30 days) is fine.
+- telegram-upload.sh split the zip into `.zip.part-000` (1.95 GB) + `.part-001` (542 MB) + boot.img. User does not want split uploads.
+- Pushed to clover-16 (`[skip ci]`): telegram-upload.sh sends a text notice with the run link instead of splitting (TELEGRAM_SPLIT_LARGE=1 restores splitting); stage.yml release step skips assets over 2 GiB. Same change NOT yet on other branches (main, bliss-16/17, etc.).
+- Idea for later if the user wants ROM under 2 GB: trim apps/GMS, or host elsewhere (SourceForge/GoFile/Pixeldrain) - needs user choice/secrets.
+
 ## Open items / next
 1. Watch clover resume run 48930612952; if OK, check it publishes the ROM zip + boot.img (Telegram). If it fails, read `error-log-stage-1`.
 2. Watch bliss-17 check 48930983439: next error after libui. Then a full bliss-17 build when the user says (variant? keys?).
