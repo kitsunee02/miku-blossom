@@ -4,6 +4,7 @@ Purpose: so nothing is forgotten between sessions. Newest entries at the bottom.
 unless marked Z (UTC). "(approx)" = exact time not kept. Read this file first in any new session.
 
 ## Standing rules / facts
+- User preference (2026-12-12 10:11): notes are like a human's notes, not a replacement for remembering. Keep using what I know in the conversation AND keep these notes updated with date/time (IST) for every action.
 - CI repo: `kitsunee02/miku-blossom`. Branches: main (template), hsin, bliss-14/15/16/16-qpr2/17, lilith-14, lineage-21, pixel-14, clover-16.
   Own ROM NervOS: org `NervOS-pj`, CI repo `eva-cage`. Device tree: `kitsunee02/android_device_xiaomi_blossom` (branches bliss14, bliss-15, bliss17, hsin, lilith, lineage-21, lineage-22.2, pixel-14, clover-16 ...).
 - Start a build only when the user asks. Build cmd: `gh workflow run build.yml -R kitsunee02/miku-blossom --ref <branch> -f variant=<gms|vanilla|microg> -f debug_terminal=true [-f keys_release_tag=<tag>] [-f resume_run_id=<id> -f resume_from_stage=<N>]`.
@@ -62,3 +63,6 @@ unless marked Z (UTC). "(approx)" = exact time not kept. Read this file first in
 3. DECIDED NOT to port bliss-17's swap scheme to clover-16 (see 2026-12-12 10:20 correction). Per-stage swap (24 GB first stage of a fresh build, 12 GB resumed/later stages) is the rule on clover-16 and bliss-17. Consider the same for bliss-16/bliss-16-qpr2 when they are built.
 4. Clover not yet verified on device; Magic-Portrait/pixel dropped. Pending older items: NikGapps storage (waiting for `df -h` from user's ROM), NervOS eva-cage run 47869772678 failure (duplicate `ro.audio.usb.period_us` property context, `volte_*_exec` mounton neverallow) - never answered.
 5. User will test the pixel Updater feed later (dummy `blossom.json` in ota-hub).
+
+### 2026-12-12 10:11
+- User said bye and will wait. Running: clover resume 48930612952, bliss-17 check 48930983439. Nothing else pending from me.
