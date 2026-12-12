@@ -48,9 +48,17 @@ unless marked Z (UTC). "(approx)" = exact time not kept. Read this file first in
 - 10:04 user asked for this notes file. Wrote it (this file) and pushed it to branch `claude-notes` of miku-blossom.
 - Research: A17 on 4.9 kernel write-up (proandroiddev, Pixel 3a LineageOS 24) confirms: NetBpfLoad kernel gates, legacy gralloc, ION sepolicy, EROFS gapps APEX unmountable, zygote capability 38-40 EINVAL, fscrypt on 4.9. It does not cover close_range, UFFD GC, tethering offload (those come from our own fixes 70/71/73).
 
+### 2026-12-12 10:20 - CORRECTION about the swap schemes (I was wrong earlier)
+- Runner disk is ONE ext4 fs of 145 GB (about 14 GB OS, ~131 GB usable). The ROM workspace is a btrfs image on it.
+- clover-16 (disk-setup.sh with swap arg): swap file taken first, workspace image gets the rest -> 102 GB rigid cap with 24 GB swap.
+- bliss-17: workspace image sized 127 GB first (a ceiling, not a guarantee); after sync+prune the loop device returns trimmed space and enable-swap.sh makes the 24 GB swap from it.
+  Real host disk = 14 OS + workspace actually used + 24 swap <= 145, so the real workspace limit is still about 102 GB. It is NOT 127 + 24. If out/ grows past ~102 GB it fills the host disk (worse than a btrfs ENOSPC).
+- Earlier statement "bliss-17 gets 127 GB + 24 GB swap, port it to clover" was misleading. No space gain from porting.
+- Applied the same per-stage rule to bliss-17 stage.yml (enable-swap 12 GB when resume=1, else 24; [skip ci]).
+
 ## Open items / next
 1. Watch clover resume run 48930612952; if OK, check it publishes the ROM zip + boot.img (Telegram). If it fails, read `error-log-stage-1`.
 2. Watch bliss-17 check 48930983439: next error after libui. Then a full bliss-17 build when the user says (variant? keys?).
-3. Idea (user asked, not done): copy bliss-17's swap scheme (workspace first, swap after sync from leftover disk: 127 GB workspace + 24 GB swap) to clover-16 / bliss-16 / bliss-16-qpr2. Leave A14/A15 alone. Needs care: bliss-17 scripts are older/different (disk-setup.sh, enable-swap.sh, sync.sh).
+3. DECIDED NOT to port bliss-17's swap scheme to clover-16 (see 2026-12-12 10:20 correction). Per-stage swap (24 GB first stage of a fresh build, 12 GB resumed/later stages) is the rule on clover-16 and bliss-17. Consider the same for bliss-16/bliss-16-qpr2 when they are built.
 4. Clover not yet verified on device; Magic-Portrait/pixel dropped. Pending older items: NikGapps storage (waiting for `df -h` from user's ROM), NervOS eva-cage run 47869772678 failure (duplicate `ro.audio.usb.period_us` property context, `volte_*_exec` mounton neverallow) - never answered.
 5. User will test the pixel Updater feed later (dummy `blossom.json` in ota-hub).
