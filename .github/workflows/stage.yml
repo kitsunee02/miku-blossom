@@ -80,7 +80,7 @@ jobs:
         run: blossom-ci/scripts/free-space.sh
 
       - name: Create compressed workspace and swap
-        run: blossom-ci/scripts/disk-setup.sh /home/runner/rom 24
+        run: blossom-ci/scripts/disk-setup.sh /home/runner/rom ${{ steps.meta.outputs.resume == '1' && 12 || 24 }}
 
       - name: Install Android build dependencies
         run: |
