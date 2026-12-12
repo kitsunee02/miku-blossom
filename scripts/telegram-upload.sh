@@ -190,6 +190,12 @@ send_document() {
   return 0
 }
 
+send_text() {
+  curl --silent --show-error --max-time 60 \
+    -F "chat_id=${TELEGRAM_CHAT_ID}" --form-string "text=$1" \
+    "$API_BASE/bot${TELEGRAM_BOT_TOKEN}/sendMessage" >/dev/null 2>&1 || log "Could not send the text notice."
+}
+
 upload_with_parts() {
   local file="$1" caption="$2" size base prefix part_count part_idx part part_caption
   local -a parts=()
@@ -197,6 +203,14 @@ upload_with_parts() {
   if (( size <= MAX_PART_BYTES )); then
     send_document "$file" "$caption"
     return $?
+  fi
+  # Over Telegram's file limit: do not upload split parts (unusable to flash). Tell where the file is instead.
+  if [[ "${TELEGRAM_SPLIT_LARGE:-0}" != 1 ]]; then
+    log "$(basename "$file") is $(numfmt --to=iec "$size"), over the Telegram limit; not uploading it."
+    send_text "⚠️ $(basename "$file") is $(numfmt --to=iec "$size"), over Telegram's file limit, so it was NOT uploaded.
+Download it from the workflow run (Artifacts > ROM-blossom-${BUILD_FLAVOR:-gms}, kept 30 days):
+${RUN_URL}"
+    return 0
   fi
   base="$(basename "$file")"
   prefix="$SPLIT_DIR/${base}.part-"
