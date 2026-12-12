@@ -240,10 +240,25 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="hsin-android15-blossom-$(date -u +%Y%m%d)-${GITHUB_RUN_ID}"
-          gh release create "$TAG" "$ROM_ROOT"/release/* \
+          # GitHub release assets are limited to 2 GiB; larger files stay in the run artifact only.
+          ASSETS=(); SKIPPED=""
+          for f in "$ROM_ROOT"/release/*; do
+            if (( $(stat -c %s "$f") <= 2147483648 )); then ASSETS+=("$f"); else SKIPPED+=" $(basename "$f")"; fi
+          done
+          [[ -n "$SKIPPED" ]] && echo "::warning::Not attached to the release (over 2 GiB):${SKIPPED}. Download from the run artifact."
+          gh release create "$TAG" "${ASSETS[@]}" \
             --repo "$GITHUB_REPOSITORY" \
             --title "HsinOS Android 15 for Redmi 9A (blossom) - $(date -u +%Y-%m-%d)" \
             --notes "Unofficial test build for blossom. Built from HsinOS manifest branch ${HSIN_BRANCH}, lunch target ${LUNCH_TARGET}. Back up device data and critical partitions before flashing."
+
+      - name: Upload to SourceForge
+        if: steps.result.outputs.status == 'done'
+        env:
+          SF_USER: ${{ secrets.SF_USER }}
+          SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
+        run: |
+          source blossom-ci/scripts/env.sh
+          bash blossom-ci/scripts/sourceforge-upload.sh
 
       # The existing kitsunee02_bot token is used directly. No second bot and no
       # always-on Python polling process are started by this workflow.
