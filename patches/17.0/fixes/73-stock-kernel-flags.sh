@@ -17,7 +17,7 @@ if grep -q "^OVERRIDE_ENABLE_UFFD_GC" "$dt/device.mk"; then echo "[fixups] UFFD 
 else add_block "$dt/device.mk" "ci: stock kernel UFFD GC off" "OVERRIDE_ENABLE_UFFD_GC := false"; fi
 
 if grep -q "legacy_gralloc" frameworks/native/libs/ui/Android.bp 2>/dev/null; then
-  add_block "$dt/BoardConfig.mk" "ci: libui legacy gralloc" $'SOONG_CONFIG_NAMESPACES += libui\nSOONG_CONFIG_libui += legacy_gralloc\nSOONG_CONFIG_libui_legacy_gralloc := true'
+  add_block "$dt/BoardConfig.mk" "ci: libui legacy gralloc" '$(call soong_config_set_bool,libui,legacy_gralloc,true)'
 else echo "[fixups] libui has no legacy_gralloc option in this tree, skipping"; fi
 
 python3 -I - <<'PY'
