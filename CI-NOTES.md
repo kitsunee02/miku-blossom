@@ -74,6 +74,11 @@ unless marked Z (UTC). "(approx)" = exact time not kept. Read this file first in
 - Tried: GOGC 75 -> 20 in scripts/build-stage.sh (bliss-17) -> new check. If still OOM: try no memory.high cap, GOMEMLIMIT tuning, trim more modules, or look for a runaway module/variant explosion (compare with another A17 ROM).
 - Also found SourceForge secrets still to be added by user (SF_USER, SF_SSH_KEY).
 
+### 2026-12-12 19:20 - SourceForge ported to every branch
+- Pushed ([skip ci]) to main, hsin, bliss-14/15/16/16-qpr2/17, lilith-14, lineage-21, pixel-14 (clover-16 already had it): scripts/sourceforge-upload.sh, stage.yml step "Upload to SourceForge", env.sh `ROM_SF_DIR`/`SF_PROJECT`, telegram oversize notice (no splitting), release assets > 2 GiB skipped.
+- Folders: main=myrom (placeholder), hsin=hsin, bliss-*=bliss, lilith-14=nervos, lineage-21=lineage, pixel-14=pixelos, clover-16=clover. User may rename (edit ROM_SF_DIR in scripts/env.sh).
+- Ported by script (scratchpad port_sf.py); only env/syntax checked, none of it tested end-to-end. Needs secrets SF_USER, SF_SSH_KEY.
+
 ## Open items / next
 1. Watch clover resume run 48930612952; if OK, check it publishes the ROM zip + boot.img (Telegram). If it fails, read `error-log-stage-1`.
 2. Watch bliss-17 check 48930983439: next error after libui. Then a full bliss-17 build when the user says (variant? keys?).
