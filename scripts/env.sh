@@ -63,4 +63,8 @@ export USE_CCACHE=0
 export SKIP_ABI_CHECKS=true
 export PATH="${HOME}/bin:${PATH}"
 
+ROM_SF_DIR="lineage"   # SourceForge folder: /home/frs/project/$SF_PROJECT/$ROM_SF_DIR/<YYYYMMDD>/
+SF_PROJECT="xiaomiblossom"
+export ROM_SF_DIR SF_PROJECT
+
 set +o allexport
