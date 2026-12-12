@@ -69,6 +69,11 @@ unless marked Z (UTC). "(approx)" = exact time not kept. Read this file first in
 - Needs user to add secrets `SF_USER` (SourceForge username) and `SF_SSH_KEY` (private key; public half at https://sourceforge.net/auth/shell_services; ed25519 recommended). Without them the step is skipped. NOT tested against SourceForge (no creds, sandbox); dry-run logic tested locally.
 - TODO: after first successful test, port to other branches (env.sh ROM_SF_DIR per ROM: bliss, pixelos, ...; scripts differ per branch).
 
+### 2026-12-12 18:55 - bliss-17 analysis OOM
+- Check 48930983439 and user's build 48940852979 (vanilla): soong_build killed (exit 137) ~40 min into analysis. libui bool fix worked (error gone). mem.log: soong_build RSS stuck ~12 GB (cgroup memory.high 12483M), swap used grows ~1 GB/min from 1 GB to 40 GB (16G zram + 24G disk) with no plateau; 28 min system time (thrash). A16 Clover analysis needs ~24 GB total, A17 >52 GB and growing.
+- Tried: GOGC 75 -> 20 in scripts/build-stage.sh (bliss-17) -> new check. If still OOM: try no memory.high cap, GOMEMLIMIT tuning, trim more modules, or look for a runaway module/variant explosion (compare with another A17 ROM).
+- Also found SourceForge secrets still to be added by user (SF_USER, SF_SSH_KEY).
+
 ## Open items / next
 1. Watch clover resume run 48930612952; if OK, check it publishes the ROM zip + boot.img (Telegram). If it fails, read `error-log-stage-1`.
 2. Watch bliss-17 check 48930983439: next error after libui. Then a full bliss-17 build when the user says (variant? keys?).
