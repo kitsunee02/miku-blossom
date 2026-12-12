@@ -208,7 +208,8 @@ upload_with_parts() {
   if [[ "${TELEGRAM_SPLIT_LARGE:-0}" != 1 ]]; then
     log "$(basename "$file") is $(numfmt --to=iec "$size"), over the Telegram limit; not uploading it."
     send_text "⚠️ $(basename "$file") is $(numfmt --to=iec "$size"), over Telegram's file limit, so it was NOT uploaded.
-Download it from the workflow run (Artifacts > ROM-blossom-${BUILD_FLAVOR:-gms}, kept 30 days):
+$( [[ -s "$ROM_ROOT/sf_url" ]] && echo "Download (SourceForge): $(cat "$ROM_ROOT/sf_url")" )
+Workflow run (Artifacts > ROM-blossom-${BUILD_FLAVOR:-gms}, kept 30 days):
 ${RUN_URL}"
     return 0
   fi
