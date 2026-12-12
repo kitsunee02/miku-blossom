@@ -39,7 +39,7 @@ JOBS="$(nproc)"
 # Keep Go (soong_build and friends) from growing past what the runner can hold,
 # and keep the VM responsive by killing the biggest process if memory runs out.
 export GOMEMLIMIT="${GOMEMLIMIT:-9GiB}"
-export GOGC="${GOGC:-75}"
+export GOGC="${GOGC:-20}"
 "$REPO_DIR/scripts/mem-guard.sh" start || true
 
 # Put the build in its own cgroup with a soft memory ceiling (memory.high). When
