@@ -13,7 +13,7 @@ try_glances() {
   local V=/tmp/glances-venv
   python3 -m venv "$V" >/dev/null 2>&1 || return 1
   "$V/bin/pip" install --quiet --disable-pip-version-check 'glances[web]' >/dev/null 2>&1 || return 1
-  setsid nohup nice -n 10 "$V/bin/glances" -w -B "$IP" -p "$PORT" -t 3 --disable-plugin cloud,sensors,wifi,docker,ports,raid,smart,irq,folders,amps >/tmp/glances.log 2>&1 &
+  setsid nohup nice -n 10 "$V/bin/glances" -w -B "$IP" -p "$PORT" -t 3 >/tmp/glances.log 2>&1 &
   GPID=$!
   echo 1000 | sudo tee "/proc/$GPID/oom_score_adj" >/dev/null 2>&1 || true
   local i html src ok
