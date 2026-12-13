@@ -24,7 +24,9 @@ fi
 command -v ttyd >/dev/null 2>&1 || { log "could not install ttyd; web view skipped."; exit 0; }
 RO=(); ttyd --help 2>&1 | grep -q -- '--writable' || RO=(-R)   # ttyd >= 1.7 is read-only unless -W
 export LANG=C.UTF-8 TERM=xterm-256color
-setsid nohup nice -n 10 ttyd -i tailscale0 -p "$HUD_PORT" "${RO[@]}" -t fontSize=14 /usr/local/bin/hud >/tmp/ttyd-hud.log 2>&1 &
+# Tokyo Night colours for the terminal (the 16 ANSI colours map to the palette, so the HUD text is recoloured too).
+TN_THEME='theme={"background":"#16161e","foreground":"#c0caf5","cursor":"#c0caf5","selectionBackground":"#292e42","black":"#15161e","red":"#f7768e","green":"#9ece6a","yellow":"#e0af68","blue":"#7aa2f7","magenta":"#bb9af7","cyan":"#7dcfff","white":"#a9b1d6","brightBlack":"#414868","brightRed":"#f7768e","brightGreen":"#9ece6a","brightYellow":"#e0af68","brightBlue":"#7aa2f7","brightMagenta":"#bb9af7","brightCyan":"#7dcfff","brightWhite":"#c0caf5"}'
+setsid nohup nice -n 10 ttyd -i tailscale0 -p "$HUD_PORT" "${RO[@]}" -t fontSize=14 -t 'fontFamily=JetBrainsMono Nerd Font, FiraCode Nerd Font, monospace' -t "$TN_THEME" /usr/local/bin/hud >/tmp/ttyd-hud.log 2>&1 &
 pid=$!
 echo 1000 | sudo tee "/proc/$pid/oom_score_adj" >/dev/null 2>&1 || true
 for _ in $(seq 1 20); do
