@@ -165,7 +165,7 @@ if [[ -n "${RESUME_RUN_ID:-}" ]]; then
   RESUME_TEXT=$'\nResumed from run: '"${RESUME_RUN_ID}"' (stage '"${RESUME_FROM_STAGE:-1}"')'
 fi
 
-CAPTION="✅ ${ROM_NAME} ${BUILD_FLAVOR:-vanilla} build completed
+CAPTION="✅ ${ROM_NAME} Android ${ROM_ANDROID:-} ${BUILD_FLAVOR:-vanilla} build completed
 ${STAGE_HISTORY}
 Started: ${STARTED_TEXT}
 Finished: ${FINISHED_TEXT}
@@ -237,8 +237,10 @@ ${RUN_URL}"
 }
 
 make_and_send_error_zip() {
-  local error_dir="$ROM_ROOT/telegram-error"
-  local error_zip="$ROM_ROOT/error-stage-${STAGE:-unknown}.zip"
+  # Keep the archive outside ROM_ROOT: a full Btrfs workspace must not prevent
+  # us from packaging and sending the reason for the failure.
+  local error_dir="${RUNNER_TEMP:-/tmp}/telegram-error-${GITHUB_RUN_ID:-local}"
+  local error_zip="${RUNNER_TEMP:-/tmp}/error-stage-${STAGE:-unknown}.zip"
   local f rel found=0
   local -a candidates=(
     "$ROM_ROOT/src/out/error.log"
@@ -248,12 +250,18 @@ make_and_send_error_zip() {
     "$ROM_ROOT/diagnostics/mem.log"
     "$ROM_ROOT/diagnostics/trim-report.txt"
     "$ROM_ROOT/diagnostics/collect.log"
+    "$ROM_ROOT/diagnostics/build.log"
+    "${RUNNER_TEMP:-/tmp}/repo-sync-stage-${STAGE:-1}.log"
+    "${RUNNER_TEMP:-/tmp}/sync-disk-report-stage-${STAGE:-1}.txt"
   )
   rm -rf "$error_dir" "$error_zip"
   mkdir -p "$error_dir"
   for f in "${candidates[@]}"; do
     if [[ -s "$f" ]]; then
-      rel="${f#"$ROM_ROOT/"}"
+      case "$f" in
+        "$ROM_ROOT"/*) rel="${f#"$ROM_ROOT/"}" ;;
+        *) rel="runner-diagnostics/$(basename "$f")" ;;
+      esac
       mkdir -p "$error_dir/$(dirname "$rel")"
       cp -f "$f" "$error_dir/$rel"
       found=$((found + 1))
@@ -282,7 +290,7 @@ PY
     [[ -n "$failure_history" ]] && failure_history+=$'\n'
     failure_history+="$part"
   done
-  local failure_caption="❌ ${ROM_NAME} ${BUILD_FLAVOR:-vanilla} build failed
+  local failure_caption="❌ ${ROM_NAME} Android ${ROM_ANDROID:-} ${BUILD_FLAVOR:-vanilla} build failed
 ${failure_history}
 Started: ${STARTED_TEXT}
 Failed at: ${FINISHED_TEXT}

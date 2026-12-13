@@ -5,25 +5,25 @@ on:
   workflow_dispatch:
     inputs:
       manifest_branch:
-        description: "Manifest branch of nervos"
+        description: "LineageOS manifest branch or tag (blank = lineage-21.0)"
         type: string
-        default: "lilith"
-        required: false
+        default: "lineage-21.0"
+        required: true
       variant:
-        description: "Build variant: vanilla, microg or gms"
+        description: "Build variant: vanilla, microg or gms (all three are the same for LineageOS; see buildflags.txt)"
         type: choice
         options: [vanilla, microg, gms]
         default: vanilla
         required: true
       lunch_target:
-        description: "Full lunch combo override"
+        description: "Lunch combo override (blank = from buildflags.txt for the variant)"
         type: string
-        default: "nerv_blossom-ap2a-userdebug"
+        default: ""
         required: false
       build_target:
-        description: "Make target override"
+        description: "Make target override (blank = from buildflags.txt, bacon)"
         type: string
-        default: "bacon"
+        default: ""
         required: false
       keys_release_tag:
         description: "Signing: tag of an earlier release whose *-keys.7z to reuse (blank = new keys, or the resumed run's)"
