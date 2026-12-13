@@ -116,3 +116,7 @@ unless marked Z (UTC). "(approx)" = exact time not kept. Read this file first in
 
 ### 2026-12-12 10:11
 - User said bye and will wait. Running: clover resume 48930612952, bliss-17 check 48930983439. Nothing else pending from me.
+
+### 2026-12-13 13:35 IST
+- bliss-17 run 49051738324 (vanilla, 48 GB swap): Soong analysis finished in 2h11m, no OOM. Kati then failed on duplicate sensors module (hardware/bliss/interfaces/sensors vs hardware/mediatek/sensors). User says they fixed it; left alone. Check their fix removes the sensors folder too.
+- Dashboard (tcp/61208 on Tailscale IP) confirmed working by the user from Android (Tailscale app + Chrome). Only alive while the job runs.
