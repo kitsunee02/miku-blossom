@@ -100,6 +100,10 @@ unless marked Z (UTC). "(approx)" = exact time not kept. Read this file first in
 ### 2026-12-13 08:35 - dashboard disk pane
 - start-dashboard.sh now: tmux session (`-L dash`) with btop on top and a bottom pane (`watch` of df -hT / /mnt /home/runner/rom, swapon --show, free -h); ttyd serves `tmux attach -r`. Installs ttyd btop tmux. Pushed to all 11 branches [skip ci]. Untested. ci-debug SSH user has no sudo (by design), so the user cannot install things by hand there.
 
+### 2026-12-13 08:45 - dashboard: Glances first (pip), btop fallback
+- User: Glances looks much better (tested on their Arch). Google AI-mode link could not be fetched (robots); user pasted its text: pip install glances / 'glances[web]', `glances -w` port 61208, optional `-q --export csv --export-csv-file runner-stats.csv` background logging uploaded as an artifact (not added; idea: could add if wanted).
+- start-dashboard.sh now: python venv /tmp/glances-venv + `pip install 'glances[web]'`, run web UI on tailscale IP:61208 (plugins cloud,sensors,wifi,docker,ports,raid,smart,irq,folders,amps disabled), verifies every js/css referenced by the page is served, else falls back to ttyd+tmux btop (+disk pane). Pushed to all 11 branches [skip ci]. UNTESTED on a runner.
+
 ## Open items / next
 1. Watch clover resume run 48930612952; if OK, check it publishes the ROM zip + boot.img (Telegram). If it fails, read `error-log-stage-1`.
 2. Watch bliss-17 check 48930983439: next error after libui. Then a full bliss-17 build when the user says (variant? keys?).
