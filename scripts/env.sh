@@ -6,20 +6,20 @@ export ROM_ROOT="${ROM_ROOT:-/home/runner/rom}"
 export SRC="${SRC:-${ROM_ROOT}/src}"
 export REPO_DIR="${REPO_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 
-export ROM_VERSION="${ROM_VERSION:-14.0}"
+export ROM_VERSION="${ROM_VERSION:-15.0}"
 export DEVICE="${DEVICE:-blossom}"
 
 # ============================ EDIT FOR YOUR ROM ============================
-# BlissOS Android 14 (universe): lunch + the `blissify` make target. The vanilla/microg/gms
+# BlissOS Android 15 (voyager): lunch + the `blissify` make target. The vanilla/microg/gms
 # differences (BLISS_BUILD_VARIANT, WITH_GMS, GApps settings, lunch) live in buildflags.txt.
 ROM_NAME="BlissOS"                                   # shown in logs and release titles
 ROM_MANIFEST_URL="https://github.com/BlissRoms/stable_releases"
-ROM_BRANCH="universe"                                  # manifest branch or refs/tags/...
+ROM_BRANCH="voyager"                                  # manifest branch or refs/tags/...
 ROM_PRODUCT="bliss_blossom"                        # product name from the device tree
-ROM_LUNCH_TARGET="bliss_blossom-ap2a-userdebug"    # exact lunch combo
+ROM_LUNCH_TARGET="bliss_blossom-ap4a-userdebug"    # exact lunch combo
 ROM_BUILD_TARGET="blissify"                           # make target (bacon, ...)
-ROM_RELEASE_PREFIX="bliss-android14-blossom"
-ROM_ANDROID="14"                                      # shown in captions and release titles
+ROM_RELEASE_PREFIX="bliss-android15-blossom"
+ROM_ANDROID="15"                                      # shown in captions and release titles
 ROM_BUILD_USERNAME="fiyuu"
 ROM_BUILD_HOSTNAME="fiyuu-blossom-ci"
 # Path of the ROM's roomservice script, or "" when the local manifest lists everything.
@@ -41,8 +41,6 @@ export BUILD_FLAVOR="${BUILD_FLAVOR:-vanilla}"
 source "${REPO_DIR}/scripts/buildflags.sh" || return 1
 export MANIFEST_URL="${MANIFEST_URL:-$ROM_MANIFEST_URL}"
 export MANIFEST_BRANCH="${MANIFEST_BRANCH:-$ROM_BRANCH}"
-# The blossom BoardConfig forces a prebuilt kernel, so skip unrelated kernel-platform trees.
-export SYNC_GROUPS="${SYNC_GROUPS:-default,-kernel-platform}"
 export LUNCH_TARGET="${LUNCH_TARGET:-$ROM_LUNCH_TARGET}"
 export BUILD_TARGET="${BUILD_TARGET:-$ROM_BUILD_TARGET}"
 export VARIANT="${VARIANT:-userdebug}"

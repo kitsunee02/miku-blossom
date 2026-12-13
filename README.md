@@ -1,29 +1,31 @@
-# BlissOS Android 14 (universe) — Redmi 9A (blossom) CI
+# BlissOS Android 15 (voyager) — Redmi 9A (blossom) CI
 
-Staged, resumable GitHub Actions build of BlissOS for the Redmi 9A (`blossom`).
+Staged, resumable GitHub Actions build of BlissOS for the Redmi 9A (`blossom`). This branch is created from the ROM-neutral template on `main`.
 
 | Part | Value |
 |---|---|
-| ROM manifest | `https://github.com/BlissRoms/stable_releases` branch `universe` (AOSP android-14.0.0_r67) |
-| Lunch / target | `bliss_blossom-ap2a-userdebug` / `blissify` (from `buildflags.txt`) |
-| Device sources | `manifests/14.0/device.xml`: device tree branch `bliss-14` (must exist and define product `bliss_blossom`), sepolicy/vendor `fourteen`, hardware `fourteen`, kernel `stock` |
+| ROM manifest | `https://github.com/BlissRoms/stable_releases` branch/tag `voyager` |
+| Lunch / target | `bliss_blossom-ap4a-userdebug` / `blissify` (from `buildflags.txt`) |
+| Device sources | `manifests/15.0/device.xml` (device tree, sepolicy, hardware, kernel, vendor blobs) |
 | Signing | your `android_vendor_lineage-priv_keys` -> `vendor/lineage-priv/keys` + `gen_keys.py`, keys kept as encrypted `signing-keys` artifact |
 
-ROM identity is in the **EDIT FOR YOUR ROM** block of `scripts/env.sh`. Workflows: `build.yml` (staged build + release), `stage.yml` (one stage), `check.yml` (`m nothing`), `diag.yml`. Run **Check ROM configuration** first, then **Build ROM**.
+ROM identity (name, manifest, release prefix, keys) is in the **EDIT FOR YOUR ROM** block of `scripts/env.sh`.
 
-## Pipeline order (disk)
-
-repo sync (no swap yet) -> purge: unused clang revisions, `.repo` object stores, `trim.list` directories -> restore `out/` from the previous stage -> swap -> build. Same flow as the other Bliss branches.
+Workflows: `build.yml` (staged build + release), `stage.yml` (one stage), `check.yml` (`m nothing`), `diag.yml` (disk usage). Run **Check ROM configuration** first, then **Build ROM**. CI-level fixes go on `main` and are merged into this branch.
 
 ## Variants (vanilla / microg / gms)
+
+**Build ROM** has a `variant` choice. `buildflags.txt` maps it to what the device tree would otherwise need:
 
 | variant | exports | same as |
 |---|---|---|
 | `vanilla` | `BLISS_BUILD_VARIANT=vanilla` | `blissify blossom` |
-| `microg` | `BLISS_BUILD_VARIANT=microg` (needs `vendor/microg`, not in the universe manifest) | `blissify -m blossom` |
-| `gms` | `BLISS_BUILD_VARIANT=gapps` (vendor/gapps) | `blissify -g blossom` |
+| `microg` | `BLISS_BUILD_VARIANT=microg` | `blissify -m blossom` |
+| `gms` | `BLISS_BUILD_VARIANT=gapps`, `WITH_GMS=true`, GApps vars (see `buildflags.txt`) | `blissify -g blossom` |
 
-Fixes in `patches/14.0/fixes/*.sh` have a `# scope:` line (`all`, `nogms`, `baked`). Android 14 has no soong fsgen, no build-manifest task and the stock 4.19 kernel is native, so the Android 15/17 fixes (fsgen, system_ext multilib, duplicate modules, kernel gates) are intentionally not carried over. Only `50-build-manifest` (skips itself when the ROM has no such task) and `05-microg-check` remain. Add a fix here when a build shows a recurring error.
+`buildflags.txt` is read by `scripts/env.sh` before lunch and the build. `[all]` applies to every build (username, hostname, make target), `[vanilla]`/`[microg]`/`[gms]` are added on top, and a workflow input (`lunch_target`, `build_target`) always wins. Add any flag you want as `KEY=VALUE`. Releases, artifacts and Telegram captions carry the variant name.
+
+Fixes in `patches/15.0/fixes/*.sh` have a `# scope:` line: `all` runs always, `nogms` is skipped for `gms` builds (`WITH_GMS=true` or `BLISS_BUILD_VARIANT=gapps`). A fix whose target code is missing in this Bliss version prints a warning and is skipped. `SKIP_FIXES="30 40"` skips fixes by number.
 
 ## Signing
 
@@ -56,16 +58,3 @@ The uploader uses the existing manual uploader's conservative `1,950,000,000` by
 
 The workflow uses the existing private `kitsuneee02_bot` repository's `telegram-bot-api` binary, so `BOT_REPO_READ_TOKEN` is needed only to fetch that executable. Telegram upload failures do not fail the ROM compilation/release job; they are reported in the Actions log.
 
-## Stock-kernel (4.19) fixes for Android 17
-
-Applied from `patches/17.0/fixes/` after sync, without touching your device tree:
-
-| fix | scope | what |
-|---|---|---|
-| `70-bionic-cloexec-fallback` | all | hotspot: `close_range()` ENOSYS falls back to fcntl, so dnsmasq/clatd start |
-| `71-tether-bpf-offload-off` | all | hotspot: BPF tethering offload off (iptables NAT path) |
-| `72-netbpfload-kernel-gates` | all | boot: NetBpfLoad 5.4/5.10/5.15 kernel gates become log-only |
-| `73-stock-kernel-flags` | all | boot: `OVERRIDE_ENABLE_UFFD_GC := false`, libui legacy gralloc, cpustatsd disabled (each only if the tree has it) |
-| `74-ext4-share-dup-blocks` | baked | storage: `BOARD_EXT4_SHARE_DUP_BLOCKS` for microg/gms (not vanilla) |
-
-Not covered: BPF programs that themselves need a newer kernel (netd/bpfloader may still fail to load them), the Rust zygote capability guard, and MindTheGapps APEXes that need EROFS. Check boot logs for those.
