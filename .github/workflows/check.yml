@@ -86,6 +86,10 @@ jobs:
           CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
           STAGE: check
         run: bash blossom-ci/scripts/start-debug-ssh.sh
+
+      - name: Start private system dashboard
+        if: inputs.debug_terminal
+        run: bash blossom-ci/scripts/start-dashboard.sh
       - name: Repo sync
         id: sync
         run: blossom-ci/scripts/sync.sh
