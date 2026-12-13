@@ -19,6 +19,8 @@ git config --global user.name "hsin-blossom-ci"
 git config --global user.email "ci@hsin-blossom.invalid"
 git config --global color.ui false
 git config --global http.postBuffer 524288000
+# Handy listing tools for the debug SSH session (Ubuntu 24.04 universe). A miss only warns.
+sudo apt-get install -y -qq --no-install-recommends eza lsd || echo "::warning::could not install eza/lsd"
 git lfs install --skip-repo
 
 sudo sysctl -qw fs.inotify.max_user_watches=524288 || true
