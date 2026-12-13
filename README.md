@@ -1,49 +1,37 @@
-# LineageOS 21 (lineage-21) - blossom CI
+# Redmi 9A (blossom) ROM CI — template
 
-Plain LineageOS 21 (`LineageOS/android` `lineage-21.0`, product `lineage_blossom`, target `bacon`).
-Nothing is pinned and the device tree repo is not edited for CI: tree changes are made at build time by
-`patches/14.0/fixes/*.sh` (05 device tree edits, 10 soong go env, 20 sepolicy iso9660, 50 build-manifest,
-60 drop vendor mtkpower/HIDL supplicant blobs, 70 Bluetooth erroneous-data-reporting skip).
-Device tree: `kitsunee02/device_xiaomi_blossom` branch `lineage-21`; add new tree edits to fix 05.
-Lineage has no Google Wallpaper app, so there is no Cinematic wallpaper here.
+Staged, resumable GitHub Actions build for the Redmi 9A (`blossom`). **`main` is a ROM-neutral template.** Each ROM lives on its own branch created from it.
 
----
+## Branches
 
-# BlissOS Android 14 (universe) — Redmi 9A (blossom) CI
-
-Staged, resumable GitHub Actions build of BlissOS for the Redmi 9A (`blossom`).
-
-| Part | Value |
+| Branch | Purpose |
 |---|---|
-| ROM manifest | `https://github.com/BlissRoms/stable_releases` branch `universe` (AOSP android-14.0.0_r67) |
-| Lunch / target | `bliss_blossom-ap2a-userdebug` / `blissify` (from `buildflags.txt`) |
-| Device sources | `manifests/14.0/device.xml`: device tree branch `bliss-14` (must exist and define product `bliss_blossom`), sepolicy/vendor `fourteen`, hardware `fourteen`, kernel `stock` |
-| Signing | your `android_vendor_lineage-priv_keys` -> `vendor/lineage-priv/keys` + `gen_keys.py`, keys kept as encrypted `signing-keys` artifact |
+| `main` | this template (no ROM-specific settings) |
+| `hsin` | HsinOS build config (separate branch; older layout) |
+| `bliss-15` | BlissOS (Voyager) build config |
 
-ROM identity is in the **EDIT FOR YOUR ROM** block of `scripts/env.sh`. Workflows: `build.yml` (staged build + release), `stage.yml` (one stage), `check.yml` (`m nothing`), `diag.yml`. Run **Check ROM configuration** first, then **Build ROM**.
+## Starting a new ROM branch
 
-## Pipeline order (disk)
+1. `git checkout -b <rom> main`
+2. Edit the block marked **EDIT FOR YOUR ROM** in `scripts/env.sh`: ROM name, manifest URL and branch, product, lunch combo, make target, release prefix, vendor dir, optional roomservice and extra exports.
+3. Put the device sources in `manifests/15.0/device.xml` (device tree, vendor blobs, kernel, sepolicy, HALs). Use `remove.xml` / `trim.list` only if you need them.
+4. Add source fixups to `patches/15.0/fixups.sh` (or `*.patch` files per project, or files under `overrides/15.0/` copied over the tree). Record each fix in the ROM's ledger and never use `ALLOW_MISSING_DEPENDENCIES`.
+5. Run **Check ROM configuration** (`m nothing`), fix what it reports, then run **Build ROM**.
 
-repo sync (no swap yet) -> purge: unused clang revisions, `.repo` object stores, `trim.list` directories -> restore `out/` from the previous stage -> swap -> build. Same flow as the other Bliss branches.
+Workflow inputs for manifest branch, lunch combo and make target are optional overrides; blank uses `scripts/env.sh`.
 
-## Variants (vanilla / microg / gms)
+## Workflows
 
-| variant | exports | same as |
-|---|---|---|
-| `vanilla` | `BLISS_BUILD_VARIANT=vanilla` | `blissify blossom` |
-| `microg` | `BLISS_BUILD_VARIANT=microg` (needs `vendor/microg`, not in the universe manifest) | `blissify -m blossom` |
-| `gms` | `BLISS_BUILD_VARIANT=gapps` (vendor/gapps) | `blissify -g blossom` |
+- `build.yml`: full staged build, artifact and GitHub Release (title and tag come from `ROM_NAME` / `ROM_RELEASE_PREFIX`).
+- `stage.yml`: reusable stage; restores `out/`, syncs the pinned revisions, builds until its time budget ends, hands `out/` to the next stage.
+- `check.yml`: sync, patches, lunch, `m nothing` only.
+- `diag.yml`: report source and `.repo` disk usage.
 
-Fixes in `patches/14.0/fixes/*.sh` have a `# scope:` line (`all`, `nogms`, `baked`). Android 14 has no soong fsgen, no build-manifest task and the stock 4.19 kernel is native, so the Android 15/17 fixes (fsgen, system_ext multilib, duplicate modules, kernel gates) are intentionally not carried over. Only `50-build-manifest` (skips itself when the ROM has no such task) and `05-microg-check` remain. Add a fix here when a build shows a recurring error.
+Fixes to the CI itself (resume logic, keep-going builds, packing `out/` on failure) belong on `main`; merge `main` into the ROM branches afterwards.
 
-## Signing
+## Why the stages work
 
-After `repo sync`, the build runs your commands: clone the key repo to `vendor/lineage-priv/keys`, venv, `pip install pyOpenSSL cryptography`, `./gen_keys.py`.
-
-- **Stage 1** makes the keys; every later stage restores the same set (passed as the encrypted `signing-keys` run artifact), so one build never mixes keys.
-- The **release** gets `bliss-keys.7z` next to the ROM zip, `boot.img` and `SHA256SUMS`. It holds `~/.android-certs` and `vendor/lineage-priv/keys`, AES-256 encrypted incl. file names (password = the `KEYS_PASSPHRASE` secret; open it with 7-Zip: `7z x bliss-keys.7z`). Download it and keep it (with the passphrase) somewhere safe.
-- To build again with the **same keys**, run **Build ROM** with `keys_release_tag` = that release's tag. Left blank, a fresh build makes **new keys** (updates from older builds then need a wipe).
-- The release is public, so the passphrase must be long and random; losing it or the file means you can never update installed devices.
+Each GitHub-hosted runner is temporary. A later stage re-syncs the exact commits recorded in `pinned.xml`, restores the previous `out/`, sets source mtimes to a fixed old timestamp and continues the same make target. `out/` is compressed with zstd and split into 1.9 GB chunks for artifact upload (3-day retention). A failed or timed-out stage also uploads `out/`, so a resume run can continue from it (`resume_run_id`, `resume_from_stage`, `resume_manifest_run_id`).
 
 ## Telegram delivery (existing kitsunee02_bot)
 
@@ -67,16 +55,3 @@ The uploader uses the existing manual uploader's conservative `1,950,000,000` by
 
 The workflow uses the existing private `kitsuneee02_bot` repository's `telegram-bot-api` binary, so `BOT_REPO_READ_TOKEN` is needed only to fetch that executable. Telegram upload failures do not fail the ROM compilation/release job; they are reported in the Actions log.
 
-## Stock-kernel (4.19) fixes for Android 17
-
-Applied from `patches/17.0/fixes/` after sync, without touching your device tree:
-
-| fix | scope | what |
-|---|---|---|
-| `70-bionic-cloexec-fallback` | all | hotspot: `close_range()` ENOSYS falls back to fcntl, so dnsmasq/clatd start |
-| `71-tether-bpf-offload-off` | all | hotspot: BPF tethering offload off (iptables NAT path) |
-| `72-netbpfload-kernel-gates` | all | boot: NetBpfLoad 5.4/5.10/5.15 kernel gates become log-only |
-| `73-stock-kernel-flags` | all | boot: `OVERRIDE_ENABLE_UFFD_GC := false`, libui legacy gralloc, cpustatsd disabled (each only if the tree has it) |
-| `74-ext4-share-dup-blocks` | baked | storage: `BOARD_EXT4_SHARE_DUP_BLOCKS` for microg/gms (not vanilla) |
-
-Not covered: BPF programs that themselves need a newer kernel (netd/bpfloader may still fail to load them), the Rust zygote capability guard, and MindTheGapps APEXes that need EROFS. Check boot logs for those.

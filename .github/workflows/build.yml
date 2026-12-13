@@ -5,23 +5,23 @@ on:
   workflow_dispatch:
     inputs:
       manifest_branch:
-        description: "LineageOS manifest branch or tag (blank = lineage-21.0)"
+        description: "Manifest branch/tag override (blank = default from scripts/env.sh)"
         type: string
-        default: "lineage-21.0"
-        required: true
+        default: ""
+        required: false
       variant:
-        description: "Build variant: vanilla, microg or gms (all three are the same for LineageOS; see buildflags.txt)"
+        description: "Build variant: vanilla, microg or gms (see buildflags.txt)"
         type: choice
         options: [vanilla, microg, gms]
         default: vanilla
         required: true
       lunch_target:
-        description: "Lunch combo override (blank = from buildflags.txt for the variant)"
+        description: "Full lunch combo override (blank = default from scripts/env.sh)"
         type: string
         default: ""
         required: false
       build_target:
-        description: "Make target override (blank = from buildflags.txt, bacon)"
+        description: "Make target override (blank = default from scripts/env.sh)"
         type: string
         default: ""
         required: false

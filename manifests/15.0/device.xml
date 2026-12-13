@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TEMPLATE: local manifest for your ROM's device sources. Every *.xml in this
+     folder is copied to .repo/local_manifests before `repo sync`.
+     List the device tree, vendor blobs, kernel, sepolicy and HAL forks here. -->
+<manifest>
+
+  <remote name="gh" fetch="https://github.com" />
+
+  <!-- Example:
+  <project name="YourUser/device_xiaomi_blossom" path="device/xiaomi/blossom" remote="gh" revision="your-branch" />
+  <project name="YourUser/proprietary_vendor_xiaomi_blossom" path="vendor/xiaomi/blossom" remote="gh" revision="your-branch" />
+  -->
+
+</manifest>
