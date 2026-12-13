@@ -8,6 +8,7 @@ PORT="${DASHBOARD_PORT:-61208}"
 log() { echo "[dashboard] $*"; }
 IP="$(tailscale ip -4 2>/dev/null | head -1)"
 [[ -n "$IP" ]] || { log "no Tailscale address; not starting the dashboard."; exit 0; }
+bash "$(dirname "$0")/hud-setup.sh" || true   # `hud` command + web view on port 61209
 # --- 1) Glances (pip, current version: the Ubuntu 3.4 package renders a blank page) ---
 try_glances() {
   local V=/tmp/glances-venv
