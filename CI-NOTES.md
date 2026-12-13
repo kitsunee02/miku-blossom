@@ -91,6 +91,9 @@ unless marked Z (UTC). "(approx)" = exact time not kept. Read this file first in
 - User asked for a web system dashboard like htop over Tailscale; chose Glances. Added scripts/start-dashboard.sh + stage.yml step "Start private system dashboard" (only when debug_terminal=true, after the SSH step) on main, bliss-14/15/16/16-qpr2/17, lilith-14, lineage-21, pixel-14, clover-16 ([skip ci]). hsin skipped (no debug terminal there). Binds to the Tailscale IPv4 on tcp/61208, oom_score_adj 1000, nice 10, plugins trimmed. NOT tested on a real runner; tailnet ACL may need to allow tcp/61208 to tag:ci. Running build 49051738324 does not have it.
 - Build 49051738324 (bliss-17 vanilla, 48 GB swap): at 07:54 IST swap 63G total / 27G used, still in analysis.
 
+### 2026-12-13 08:30 - dashboard in check workflows + hsin
+- Dashboard step now also in check.yml (runs when a manual check is started with debug_terminal=true) on every branch, and hsin got it in both stage.yml and check.yml (hsin already had the SSH debug terminal; its CI dir is `hsin-blossom-ci/`). [skip ci]. Untested on a real runner.
+
 ## Open items / next
 1. Watch clover resume run 48930612952; if OK, check it publishes the ROM zip + boot.img (Telegram). If it fails, read `error-log-stage-1`.
 2. Watch bliss-17 check 48930983439: next error after libui. Then a full bliss-17 build when the user says (variant? keys?).
