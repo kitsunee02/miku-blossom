@@ -4,7 +4,7 @@
 # A value you set in the workflow inputs (lunch_target, build_target) always wins over this file.
 # Bliss: gms = BLISS_BUILD_VARIANT=gapps (what `blissify -g` sets), microg = `blissify -m`.
 # Equivalent of `blissify -g blossom` = these exports + lunch + `mka blissify`.
-# Android 15 (voyager, lunch release ap4a).
+# Android 16 (refs/tags/v19.1-stable-waterlily, lunch release bp2a).
 
 [all]
 BUILD_USERNAME=fiyuu
@@ -13,14 +13,16 @@ BUILD_TARGET=blissify
 
 [vanilla]
 BLISS_BUILD_VARIANT=vanilla
-LUNCH_TARGET=bliss_blossom-ap4a-userdebug
+LUNCH_TARGET=bliss_blossom-bp2a-userdebug
 
 [microg]
 BLISS_BUILD_VARIANT=microg
-LUNCH_TARGET=bliss_blossom-ap4a-userdebug
+LUNCH_TARGET=bliss_blossom-bp2a-userdebug
 
 [gms]
 BLISS_BUILD_VARIANT=gapps
 WITH_GMS=true
-# voyager: GApps comes from the ROM tree; only the variant switch is needed (check vendor/gapps in the manifest)
-LUNCH_TARGET=bliss_blossom-ap4a-userdebug
+# waterlily: GApps tier (pico, nano, micro, full); qpr2 pulls vendor/gms from the manifest.
+# Unverified for 16 / 16-qpr1: Bliss has no gapps wiring there, so check the build log.
+TARGET_GAPPS_VARIANT=pico
+LUNCH_TARGET=bliss_blossom-bp2a-userdebug
