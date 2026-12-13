@@ -104,6 +104,9 @@ unless marked Z (UTC). "(approx)" = exact time not kept. Read this file first in
 - User: Glances looks much better (tested on their Arch). Google AI-mode link could not be fetched (robots); user pasted its text: pip install glances / 'glances[web]', `glances -w` port 61208, optional `-q --export csv --export-csv-file runner-stats.csv` background logging uploaded as an artifact (not added; idea: could add if wanted).
 - start-dashboard.sh now: python venv /tmp/glances-venv + `pip install 'glances[web]'`, run web UI on tailscale IP:61208 (plugins cloud,sensors,wifi,docker,ports,raid,smart,irq,folders,amps disabled), verifies every js/css referenced by the page is served, else falls back to ttyd+tmux btop (+disk pane). Pushed to all 11 branches [skip ci]. UNTESTED on a runner.
 
+### 2026-12-13 09:00 - Glances 4 plugin error
+- First Glances-4 dashboard attempt fell back to btop: Glances 4 died with `CRITICAL Unknown plugin 'docker' passed to --disable-plugin` (plugin renamed 'containers'). Removed the --disable-plugin list; run with defaults. Pushed to all 11 branches [skip ci]. Still untested.
+
 ## Open items / next
 1. Watch clover resume run 48930612952; if OK, check it publishes the ROM zip + boot.img (Telegram). If it fails, read `error-log-stage-1`.
 2. Watch bliss-17 check 48930983439: next error after libui. Then a full bliss-17 build when the user says (variant? keys?).
