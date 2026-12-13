@@ -2,20 +2,20 @@
 # [all] applies to every build; [vanilla] / [microg] / [gms] are added on top of it for the
 # "variant" you pick when starting the workflow. Later lines win; flavor beats [all].
 # A value you set in the workflow inputs (lunch_target, build_target) always wins over this file.
-# TEMPLATE: replace with your ROM's flags. Examples (Bliss-style) are commented out.
+# Android 14 / PixelOS fourteen (lunch release ap2a). vendor/gms is always synced and built in by
+# PixelOS itself, so the three variants below are the same build.
 
 [all]
 BUILD_USERNAME=fiyuu
-BUILD_HOSTNAME=kitsunee-blossom-ci
-# BUILD_TARGET=bacon
-# LUNCH_TARGET=myrom_blossom-bp1a-userdebug
+BUILD_HOSTNAME=fiyuu-blossom-ci
+BUILD_TARGET=bacon
+TARGET_RELEASE=ap2a
 
 [vanilla]
+LUNCH_TARGET=aosp_blossom-ap2a-userdebug
 
 [microg]
-# BLISS_BUILD_VARIANT=microg
+LUNCH_TARGET=aosp_blossom-ap2a-userdebug
 
 [gms]
-WITH_GMS=true
-# BLISS_BUILD_VARIANT=gapps
-# GAPPS_ARCH=arm64
+LUNCH_TARGET=aosp_blossom-ap2a-userdebug

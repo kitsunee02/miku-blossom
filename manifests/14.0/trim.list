@@ -117,3 +117,13 @@ test/vts-testcase
 tools/asuite
 tools/tradefederation
 external/ltp
+
+# --- Qualcomm-only sources (blossom is MediaTek). Bliss/Lineage trees carry many of them. ---
+# Kept automatically if anything left in the tree still refers to them.
+hardware/qcom-caf
+hardware/qcom/audio
+hardware/qcom/bt
+hardware/qcom/display
+hardware/qcom/media
+device/qcom
+vendor/qcom

@@ -1,0 +1,15 @@
+// Launcher icon for Magic Portrait (the app has no launcher activity of its own).
+android_app {
+    name: "MagicPortraitLauncher",
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+    sdk_version: "current",
+    product_specific: true,
+    optimize: {
+        enabled: false,
+    },
+    dex_preopt: {
+        enabled: false,
+    },
+}

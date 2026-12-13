@@ -26,6 +26,15 @@ if [[ "$RESUMED" == 1 ]]; then
     | xargs -0 -P"$(nproc)" -n 5000 touch -h -d @946684800 -- 2>/dev/null || true
 fi
 
+# Source mtimes were reset to 2000 above, so ninja never notices source edits made by fixes
+# (e.g. 20-sepolicy-iso9660). Drop generated sepolicy that still carries the stripped type.
+if [[ -d out/soong/.intermediates/system/sepolicy ]] \
+   && grep -rlsq iso9660 out/soong/.intermediates/system/sepolicy 2>/dev/null \
+   && ! grep -rqs iso9660 device/mediatek/sepolicy_vndr 2>/dev/null; then
+  echo "[stage] removing stale generated sepolicy (contains iso9660)"
+  rm -rf out/soong/.intermediates/system/sepolicy
+fi
+
 NOW="$(date +%s)"
 SECS=$((DEADLINE - NOW))
 echo "[stage] build time remaining: $((SECS / 60)) minutes"
@@ -49,6 +58,9 @@ export GOGC="${GOGC:-50}"
 # alive build. Best effort: silently skipped if cgroup v2 is not writable.
 if [[ -z "${BUILD_MEM_HIGH:-}" ]]; then
   _total_mb=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
+  # Leave 3 GiB outside the build cgroup: zram keeps compressed pages in RAM and the runner
+  # agent/sshd/page cache need room too. total-2 GiB let stage 3 of run 46934096581 starve the
+  # VM ("hosted runner lost communication").
   BUILD_MEM_HIGH="$(( _total_mb - 3072 ))M"
 fi
 CG=/sys/fs/cgroup/blossombuild
@@ -68,8 +80,22 @@ mkdir -p "$ROM_ROOT/diagnostics"
 BUILD_LOG="$ROM_ROOT/diagnostics/build.log"
 : > "$BUILD_LOG"
 "$REPO_DIR/scripts/progress.sh" start || true
+
+# Prevent temporary GitHub Actions tokens from entering Soong's environment/log.
+_PROGRESS_GH_TOKEN="${GH_TOKEN:-}"
+unset GH_TOKEN
+
 timeout -s INT -k 600 "$SECS" build/soong/soong_ui.bash --make-mode "$TARGET" -j"$JOBS" -k 2>&1 | tee -a "$BUILD_LOG"
+
 rc=${PIPESTATUS[0]}
+
+if [[ -n "$_PROGRESS_GH_TOKEN" ]]; then
+  export GH_TOKEN="$_PROGRESS_GH_TOKEN"
+else
+  unset GH_TOKEN
+fi
+unset _PROGRESS_GH_TOKEN
+
 set -e
 "$REPO_DIR/scripts/progress.sh" stop || true
 "$REPO_DIR/scripts/mem-guard.sh" stop || true
