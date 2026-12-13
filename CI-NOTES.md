@@ -94,6 +94,9 @@ unless marked Z (UTC). "(approx)" = exact time not kept. Read this file first in
 ### 2026-12-13 08:30 - dashboard in check workflows + hsin
 - Dashboard step now also in check.yml (runs when a manual check is started with debug_terminal=true) on every branch, and hsin got it in both stage.yml and check.yml (hsin already had the SSH debug terminal; its CI dir is `hsin-blossom-ci/`). [skip ci]. Untested on a real runner.
 
+### 2026-12-13 08:25 - Glances replaced by btop-in-browser
+- Glances 3.4.0.3 (Ubuntu apt) web page rendered blank gray on the clover-16 check (also with default plugins; API /api/3/all worked). Replaced scripts/start-dashboard.sh on all 11 branches with ttyd + btop (read-only, bound to tailscale0, port 61208, nice 10, oom_score_adj 1000). UNTESTED - the user's next debug_terminal run is the test. ttyd flags: -W absent => read-only default; adds -R for old versions.
+
 ## Open items / next
 1. Watch clover resume run 48930612952; if OK, check it publishes the ROM zip + boot.img (Telegram). If it fails, read `error-log-stage-1`.
 2. Watch bliss-17 check 48930983439: next error after libui. Then a full bliss-17 build when the user says (variant? keys?).
