@@ -24,7 +24,7 @@ set -u
 # as well as resumed stages so Siso sees identical source mtimes when it restores
 # its filesystem state from out/. The source content is pinned by the manifest.
 echo "[stage] normalizing source mtimes to the baseline timestamp"
-find . -path ./out -prune -o -path ./.repo -prune -o -print0 \\
+find . -path ./out -prune -o -path ./.repo -prune -o -print0 \
   | xargs -0 -P"$(nproc)" -n 5000 touch -h -d @946684800 -- 2>/dev/null || true
 
 NOW="$(date +%s)"
