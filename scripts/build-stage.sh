@@ -34,12 +34,12 @@ if (( SECS < 600 )); then
   exit 0
 fi
 
-JOBS="$(nproc)"
+JOBS="${BUILD_JOBS:-$(nproc)}"
 
 # Keep Go (soong_build and friends) from growing past what the runner can hold,
 # and keep the VM responsive by killing the biggest process if memory runs out.
-export GOMEMLIMIT="${GOMEMLIMIT:-9GiB}"
-export GOGC="${GOGC:-75}"
+export GOMEMLIMIT="${GOMEMLIMIT:-7GiB}"
+export GOGC="${GOGC:-50}"
 "$REPO_DIR/scripts/mem-guard.sh" start || true
 
 # Put the build in its own cgroup with a soft memory ceiling (memory.high). When
@@ -49,9 +49,11 @@ export GOGC="${GOGC:-75}"
 # alive build. Best effort: silently skipped if cgroup v2 is not writable.
 if [[ -z "${BUILD_MEM_HIGH:-}" ]]; then
   _total_mb=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
-  BUILD_MEM_HIGH="$(( _total_mb - 3500 ))M"
+
+  # Reserve 5 GiB for the runner, OS, SSH and filesystem cache.
+  BUILD_MEM_HIGH="$(( _total_mb - 5120 ))M"
 fi
-CG=/sys/fs/cgroup/hsinbuild
+CG=/sys/fs/cgroup/blossombuild
 if [[ -f /sys/fs/cgroup/cgroup.controllers ]] && grep -qw memory /sys/fs/cgroup/cgroup.controllers; then
   sudo sh -c "echo +memory > /sys/fs/cgroup/cgroup.subtree_control" 2>/dev/null || true
   if sudo mkdir -p "$CG" 2>/dev/null \

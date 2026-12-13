@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Collect the final Hsin OTA ZIP plus useful images and checksums.
+# Collect the final ROM OTA ZIP plus useful images and checksums.
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
 PRODUCT_OUT="$SRC/out/target/product/$DEVICE"
@@ -18,7 +18,7 @@ for file in "${zip_files[@]}"; do
   collected=$((collected + 1))
 done
 if (( collected == 0 )); then
-  echo "No final Hsin ZIP found in $PRODUCT_OUT" >&2
+  echo "No final ROM ZIP found in $PRODUCT_OUT" >&2
   ls -lah "$PRODUCT_OUT" || true
   exit 1
 fi

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Remove CI-unneeded clang revisions and, by default, repo git object databases.
-# Set KEEP_GIT=1 if a future Hsin build step needs git history/object access.
+# Set KEEP_GIT=1 if a future build step needs git history/object access.
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
 cd "$SRC"
@@ -8,7 +8,7 @@ cd "$SRC"
 CLANG_DIR=prebuilts/clang/host/linux-x86
 if [[ -d "$CLANG_DIR" ]]; then
   keep="$(grep -rhoE 'clang-r[0-9]+[a-z]?' build/soong build/make/core \
-    build/make/target vendor/hsin/build vendor/hsin/config 2>/dev/null \
+    build/make/target "$ROM_VENDOR_DIR/build" "$ROM_VENDOR_DIR/config" 2>/dev/null \
     | sort -u | tr '\n' ' ')"
   echo "[prune] clang revisions to keep: ${keep} clang-stable"
   for dir in "$CLANG_DIR"/clang-r*; do

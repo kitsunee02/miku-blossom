@@ -14,7 +14,7 @@ DIAG="$ROM_ROOT/diagnostics"
 LOG="$DIAG/build.log"
 PIDF="$DIAG/progress.pid"
 INTERVAL="${PROGRESS_INTERVAL:-180}"
-CONTEXT="hsin/build stage ${STAGE:-?}"
+CONTEXT="build/stage ${STAGE:-?}"
 
 post() {   # post <state> <description>
   [[ -n "${GH_TOKEN:-}" && -n "${GITHUB_REPOSITORY:-}" && -n "${GITHUB_SHA:-}" ]] || return 0
