@@ -10,28 +10,28 @@ export ROM_VERSION="${ROM_VERSION:-14.0}"
 export DEVICE="${DEVICE:-blossom}"
 
 # ============================ EDIT FOR YOUR ROM ============================
-# PixelOS Android 14 (fourteen, AOSP android-14.0.0_r73): lunch + the `bacon` make target.
-# PixelOS always includes vendor/gms (GitLab), so the vanilla/microg/gms variants are identical.
-ROM_NAME="PixelOS"                                   # shown in logs and release titles
-ROM_MANIFEST_URL="https://github.com/PixelOS-AOSP/manifest"
-ROM_BRANCH="fourteen"                                  # manifest branch or refs/tags/...
-ROM_PRODUCT="aosp_blossom"                        # product name from the device tree
-ROM_LUNCH_TARGET="aosp_blossom-ap2a-userdebug"    # exact lunch combo
-ROM_BUILD_TARGET="bacon"                           # make target (bacon, ...)
-ROM_RELEASE_PREFIX="pixelos-android14-blossom"
+# BlissOS Android 14 (universe): lunch + the `blissify` make target. The vanilla/microg/gms
+# differences (BLISS_BUILD_VARIANT, WITH_GMS, GApps settings, lunch) live in buildflags.txt.
+ROM_NAME="BlissOS"                                   # shown in logs and release titles
+ROM_MANIFEST_URL="https://github.com/BlissRoms/stable_releases"
+ROM_BRANCH="universe"                                  # manifest branch or refs/tags/...
+ROM_PRODUCT="bliss_blossom"                        # product name from the device tree
+ROM_LUNCH_TARGET="bliss_blossom-ap2a-userdebug"    # exact lunch combo
+ROM_BUILD_TARGET="blissify"                           # make target (bacon, ...)
+ROM_RELEASE_PREFIX="bliss-android14-blossom"
 ROM_ANDROID="14"                                      # shown in captions and release titles
 ROM_BUILD_USERNAME="fiyuu"
 ROM_BUILD_HOSTNAME="fiyuu-blossom-ci"
 # Path of the ROM's roomservice script, or "" when the local manifest lists everything.
 ROM_ROOMSERVICE=""
-ROM_VENDOR_DIR="vendor/aosp"                      # holds build/ and config/ (clang pruning)
+ROM_VENDOR_DIR="vendor/bliss"                      # holds build/ and config/ (clang pruning)
 # Release signing: clone the maintainer's key repo into ROM_KEYS_DIR and run gen_keys.py (venv + pip)
 # after repo sync. All stages share one key set (stage 1 makes it, later stages restore it).
 # Needs the KEYS_PASSPHRASE repository secret. Empty ROM_KEYS_REPO = default test keys.
 ROM_KEYS_REPO="https://github.com/kitsunee02/android_vendor_lineage-priv_keys"
 ROM_KEYS_DIR="vendor/lineage-priv/keys"
 # Extra exports as "KEY=value KEY2=value" (a caller's value wins), e.g. a build variant.
-ROM_EXPORTS="IS_OFFICIAL=true"                   # ships the Updates app (feed: see fix 84)
+ROM_EXPORTS=""
 # ===========================================================================
 
 export ROM_NAME ROM_ANDROID ROM_RELEASE_PREFIX ROM_ROOMSERVICE ROM_VENDOR_DIR ROM_KEYS_REPO ROM_KEYS_DIR
@@ -60,7 +60,7 @@ export USE_CCACHE=0
 export SKIP_ABI_CHECKS=true
 export PATH="${HOME}/bin:${PATH}"
 
-ROM_SF_DIR="pixelos"   # SourceForge folder: /home/frs/project/$SF_PROJECT/$ROM_SF_DIR/<YYYYMMDD>/
+ROM_SF_DIR="bliss"   # SourceForge folder: /home/frs/project/$SF_PROJECT/$ROM_SF_DIR/<YYYYMMDD>/
 SF_PROJECT="xiaomiblossom"
 export ROM_SF_DIR SF_PROJECT
 
