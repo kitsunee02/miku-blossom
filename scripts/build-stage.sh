@@ -7,7 +7,9 @@ source "$(dirname "$0")/env.sh"
 # ulimit is process-local, so set it in this shell before starting Soong.
 ulimit -n 65535 || true
 DEADLINE="$1"
-RESUMED="${2:-0}"
+# Argument 2 is retained for workflow call-site compatibility. Source mtime
+# normalization is unconditional so every stage presents Siso with the same
+# source timestamps, including the first stage that creates its filesystem state.
 TARGET="${3:-$BUILD_TARGET}"
 cd "$SRC"
 
@@ -18,13 +20,12 @@ if ! source "$REPO_DIR/scripts/lunch.sh"; then
 fi
 set -u
 
-if [[ "$RESUMED" == 1 ]]; then
-  # On a fresh runner, synced sources are newer than restored out/. Give source
-  # files a stable old mtime so ninja can reuse completed outputs from earlier stages.
-  echo "[stage] setting source mtimes to the baseline timestamp"
-  find . -path ./out -prune -o -path ./.repo -prune -o -print0 \
-    | xargs -0 -P"$(nproc)" -n 5000 touch -h -d @946684800 -- 2>/dev/null || true
-fi
+# Every stage runs on a fresh checkout. Normalize source timestamps on stage 1
+# as well as resumed stages so Siso sees identical source mtimes when it restores
+# its filesystem state from out/. The source content is pinned by the manifest.
+echo "[stage] normalizing source mtimes to the baseline timestamp"
+find . -path ./out -prune -o -path ./.repo -prune -o -print0 \\
+  | xargs -0 -P"$(nproc)" -n 5000 touch -h -d @946684800 -- 2>/dev/null || true
 
 NOW="$(date +%s)"
 SECS=$((DEADLINE - NOW))
