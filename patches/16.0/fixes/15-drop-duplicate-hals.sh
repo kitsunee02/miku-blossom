@@ -5,8 +5,8 @@
 # (base_rules.mk:319 "already defined"). Drop the Clover/AOSP copies the MediaTek HALs replace.
 set -euo pipefail
 for d in \
-  hardware/bliss/interfaces/sensors \
-  hardware/bliss/interfaces/biometrics/fingerprint \
+  hardware/clover/interfaces/sensors \
+  hardware/clover/interfaces/biometrics/fingerprint \
   hardware/interfaces/biometrics/fingerprint/2.1/default; do
   if [[ -e "$d" ]]; then rm -rf "$d"; echo "[fixups] removed $d"; else echo "[fixups] $d not present"; fi
 done

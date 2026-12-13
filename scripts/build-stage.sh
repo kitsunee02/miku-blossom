@@ -39,7 +39,7 @@ JOBS="$(nproc)"
 # Keep Go (soong_build and friends) from growing past what the runner can hold,
 # and keep the VM responsive by killing the biggest process if memory runs out.
 export GOMEMLIMIT="${GOMEMLIMIT:-9GiB}"
-export GOGC="${GOGC:-20}"
+export GOGC="${GOGC:-75}"
 "$REPO_DIR/scripts/mem-guard.sh" start || true
 
 # Put the build in its own cgroup with a soft memory ceiling (memory.high). When
@@ -68,32 +68,8 @@ mkdir -p "$ROM_ROOT/diagnostics"
 BUILD_LOG="$ROM_ROOT/diagnostics/build.log"
 : > "$BUILD_LOG"
 "$REPO_DIR/scripts/progress.sh" start || true
-
-# Prevent temporary GitHub Actions tokens from entering Soong's environment/log.
-_PROGRESS_GH_TOKEN="${GH_TOKEN:-}"
-unset GH_TOKEN
-
-# A big swap (stage 1 of a fresh build) is only needed while Soong analyses Android.bp; shrink it afterwards.
-SHRINK_PID=""
-big_swap_mb="$(swapon --show=NAME,SIZE --bytes --noheadings 2>/dev/null | awk '$1 ~ /blossom-build.swap/ {print int($2/1048576)}' | head -1)"
-if [[ "${big_swap_mb:-0}" -gt 30000 ]]; then
-  "$REPO_DIR/scripts/shrink-swap.sh" "$PWD" 12 >> "$BUILD_LOG" 2>&1 &
-  SHRINK_PID=$!
-  echo "[stage] big swap (${big_swap_mb} MiB) will be replaced by 12 GB after the analysis (pid $SHRINK_PID)"
-fi
-
 timeout -s INT -k 600 "$SECS" build/soong/soong_ui.bash --make-mode "$TARGET" -j"$JOBS" -k 2>&1 | tee -a "$BUILD_LOG"
-
 rc=${PIPESTATUS[0]}
-[[ -n "${SHRINK_PID:-}" ]] && kill "$SHRINK_PID" 2>/dev/null || true
-
-if [[ -n "$_PROGRESS_GH_TOKEN" ]]; then
-  export GH_TOKEN="$_PROGRESS_GH_TOKEN"
-else
-  unset GH_TOKEN
-fi
-unset _PROGRESS_GH_TOKEN
-
 set -e
 "$REPO_DIR/scripts/progress.sh" stop || true
 "$REPO_DIR/scripts/mem-guard.sh" stop || true
