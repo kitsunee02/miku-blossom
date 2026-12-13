@@ -13,8 +13,16 @@ try_glances() {
   local V=/tmp/glances-venv
   python3 -m venv "$V" >/dev/null 2>&1 || return 1
   "$V/bin/pip" install --quiet --disable-pip-version-check 'glances[web]' >/dev/null 2>&1 || return 1
-  setsid nohup nice -n 10 "$V/bin/glances" -w -B "$IP" -p "$PORT" -t 3 >/tmp/glances.log 2>&1 &
+  # Hide the wifi, alert and disk I/O panels. If this Glances rejects a plugin name it exits at
+  # once, so start again with defaults rather than losing the dashboard.
+  setsid nohup nice -n 10 "$V/bin/glances" -w -B "$IP" -p "$PORT" -t 3 --disable-plugin wifi,alert,diskio >/tmp/glances.log 2>&1 &
   GPID=$!
+  sleep 4
+  if ! kill -0 "$GPID" 2>/dev/null; then
+    log "Glances rejected the plugin list; starting with defaults."
+    setsid nohup nice -n 10 "$V/bin/glances" -w -B "$IP" -p "$PORT" -t 3 >/tmp/glances.log 2>&1 &
+    GPID=$!
+  fi
   echo 1000 | sudo tee "/proc/$GPID/oom_score_adj" >/dev/null 2>&1 || true
   local i html src ok
   for i in $(seq 1 25); do
