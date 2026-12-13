@@ -97,6 +97,9 @@ unless marked Z (UTC). "(approx)" = exact time not kept. Read this file first in
 ### 2026-12-13 08:25 - Glances replaced by btop-in-browser
 - Glances 3.4.0.3 (Ubuntu apt) web page rendered blank gray on the clover-16 check (also with default plugins; API /api/3/all worked). Replaced scripts/start-dashboard.sh on all 11 branches with ttyd + btop (read-only, bound to tailscale0, port 61208, nice 10, oom_score_adj 1000). UNTESTED - the user's next debug_terminal run is the test. ttyd flags: -W absent => read-only default; adds -R for old versions.
 
+### 2026-12-13 08:35 - dashboard disk pane
+- start-dashboard.sh now: tmux session (`-L dash`) with btop on top and a bottom pane (`watch` of df -hT / /mnt /home/runner/rom, swapon --show, free -h); ttyd serves `tmux attach -r`. Installs ttyd btop tmux. Pushed to all 11 branches [skip ci]. Untested. ci-debug SSH user has no sudo (by design), so the user cannot install things by hand there.
+
 ## Open items / next
 1. Watch clover resume run 48930612952; if OK, check it publishes the ROM zip + boot.img (Telegram). If it fails, read `error-log-stage-1`.
 2. Watch bliss-17 check 48930983439: next error after libui. Then a full bliss-17 build when the user says (variant? keys?).
