@@ -82,6 +82,11 @@ unless marked Z (UTC). "(approx)" = exact time not kept. Read this file first in
 ### 2026-12-12 20:26 - bliss-17 full build
 - Check 48979669291 (GOGC=20): analysis ran the whole 60-min check limit, swap plateaued at ~38 GB used (no OOM), no config errors. Started full build bliss-17 variant=vanilla, debug_terminal on, new keys (run id: see gh run list). Watch: does Soong analysis finish (likely hours, heavy swap)? If OOM again: remove memory.high cap / trim modules.
 
+### 2026-12-12 21:37 - bliss-17 build 48988387813 failed, retry with big swap
+- Build 48988387813 (vanilla): stage 1 OOM-killed in Soong analysis after ~58 min (swapfree 1 GB; ~52 GB+ used, still growing). GOGC=20 only delayed it; the check's flat swap was just the capacity limit.
+- Fix pushed ([skip ci]): stage.yml enable-swap 48 GB for stage 1 of a fresh build (12 GB resumed/later), scripts/shrink-swap.sh started from build-stage.sh when swap > 30 GB: waits for out/soong/build.*.ninja + no soong_build process, then runs enable-swap.sh 12 (frees disk for the compile). Flow: sync -> 48 GB swap -> analysis -> 12 GB swap. Logic tested only with a dry run.
+- Started new vanilla build (see run list) at ~21:40 IST.
+
 ## Open items / next
 1. Watch clover resume run 48930612952; if OK, check it publishes the ROM zip + boot.img (Telegram). If it fails, read `error-log-stage-1`.
 2. Watch bliss-17 check 48930983439: next error after libui. Then a full bliss-17 build when the user says (variant? keys?).
