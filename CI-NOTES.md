@@ -120,3 +120,7 @@ unless marked Z (UTC). "(approx)" = exact time not kept. Read this file first in
 ### 2026-12-13 13:35 IST
 - bliss-17 run 49051738324 (vanilla, 48 GB swap): Soong analysis finished in 2h11m, no OOM. Kati then failed on duplicate sensors module (hardware/bliss/interfaces/sensors vs hardware/mediatek/sensors). User says they fixed it; left alone. Check their fix removes the sensors folder too.
 - Dashboard (tcp/61208 on Tailscale IP) confirmed working by the user from Android (Tailscale app + Chrome). Only alive while the job runs.
+
+### 2026-12-13 14:15 IST
+- Glances now starts with --disable-plugin wifi,alert,diskio (falls back to defaults if rejected). All 11 branches. MISTAKE: first push used stale scratchpad worktrees and left 11 duplicate commits on pixel-14 (tip tree is correct, history noisy; not rewritten). LESSON: always make fresh `git worktree add --detach <mktemp>/<b> origin/<b>` after a full-refspec fetch; never reuse old worktrees.
+- scripts/setup-runner.sh installs eza and lsd (apt, Ubuntu 24.04 universe, non-fatal) on every run (stage, check, diag) on all 11 branches. Untested on a runner.
