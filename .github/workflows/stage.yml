@@ -109,6 +109,10 @@ jobs:
           STAGE: ${{ inputs.stage }}
         run: bash hsin-blossom-ci/scripts/start-debug-ssh.sh
 
+      - name: Start private system dashboard
+        if: inputs.debug_terminal
+        run: bash hsin-blossom-ci/scripts/start-dashboard.sh
+
       - name: Download pinned manifest
         if: steps.meta.outputs.resume == '1'
         uses: actions/download-artifact@v8
