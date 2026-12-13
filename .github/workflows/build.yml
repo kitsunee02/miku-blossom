@@ -1,35 +1,23 @@
-name: Build ROM (blossom)
-run-name: Build ROM for blossom (${{ inputs.variant }})${{ inputs.resume_run_id && format(' (resume {0})', inputs.resume_run_id) || '' }}
+name: Build HsinOS Android 15 (blossom)
 
 on:
   workflow_dispatch:
     inputs:
-      manifest_branch:
-        description: "Clover manifest branch or tag"
+      hsin_branch:
+        description: "HsinOS manifest branch"
         type: string
-        default: "16-qpr1"
-        required: true
-      variant:
-        description: "Build variant: vanilla, microg or gms (vanilla/microg = plain Clover, gms sets WITH_GMS via buildflags.txt)"
-        type: choice
-        options: [gms]
-        default: gms
+        default: "Moon_fox"
         required: true
       lunch_target:
-        description: "Lunch combo override (blank = from buildflags.txt for the variant)"
+        description: "Full lunch combo"
         type: string
-        default: ""
-        required: false
+        default: "hsin_blossom-bp1a-userdebug"
+        required: true
       build_target:
-        description: "Make target override (blank = from buildflags.txt, clover)"
+        description: "Make target (HsinOS manifest README uses hsin)"
         type: string
-        default: ""
-        required: false
-      keys_release_tag:
-        description: "Signing: tag of an earlier release whose *-keys.7z to reuse (blank = new keys, or the resumed run's)"
-        type: string
-        default: ""
-        required: false
+        default: "hsin"
+        required: true
       keep_git:
         description: "Keep .repo project object databases (uses more disk)"
         type: boolean
@@ -57,7 +45,7 @@ permissions:
   statuses: write
 
 concurrency:
-  group: blossom-build-${{ github.ref }}
+  group: hsin-blossom-build-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -65,11 +53,9 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 1
-      manifest_branch: ${{ inputs.manifest_branch }}
+      hsin_branch: ${{ inputs.hsin_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
-      variant: ${{ inputs.variant }}
-      keys_release_tag: ${{ inputs.keys_release_tag }}
       keep_git: ${{ inputs.keep_git }}
       debug_terminal: ${{ inputs.debug_terminal }}
       resume_run_id: ${{ inputs.resume_run_id }}
@@ -77,7 +63,6 @@ jobs:
       resume_manifest_run_id: ${{ inputs.resume_manifest_run_id }}
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-      KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -91,11 +76,9 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 2
-      manifest_branch: ${{ inputs.manifest_branch }}
+      hsin_branch: ${{ inputs.hsin_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
-      variant: ${{ inputs.variant }}
-      keys_release_tag: ${{ inputs.keys_release_tag }}
       keep_git: ${{ inputs.keep_git }}
       debug_terminal: ${{ inputs.debug_terminal }}
       resume_run_id: ${{ inputs.resume_run_id }}
@@ -103,7 +86,6 @@ jobs:
       resume_manifest_run_id: ${{ inputs.resume_manifest_run_id }}
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-      KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -117,11 +99,9 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 3
-      manifest_branch: ${{ inputs.manifest_branch }}
+      hsin_branch: ${{ inputs.hsin_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
-      variant: ${{ inputs.variant }}
-      keys_release_tag: ${{ inputs.keys_release_tag }}
       keep_git: ${{ inputs.keep_git }}
       debug_terminal: ${{ inputs.debug_terminal }}
       resume_run_id: ${{ inputs.resume_run_id }}
@@ -129,7 +109,6 @@ jobs:
       resume_manifest_run_id: ${{ inputs.resume_manifest_run_id }}
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-      KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -143,11 +122,9 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 4
-      manifest_branch: ${{ inputs.manifest_branch }}
+      hsin_branch: ${{ inputs.hsin_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
-      variant: ${{ inputs.variant }}
-      keys_release_tag: ${{ inputs.keys_release_tag }}
       keep_git: ${{ inputs.keep_git }}
       debug_terminal: ${{ inputs.debug_terminal }}
       resume_run_id: ${{ inputs.resume_run_id }}
@@ -155,7 +132,6 @@ jobs:
       resume_manifest_run_id: ${{ inputs.resume_manifest_run_id }}
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-      KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -169,11 +145,9 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 5
-      manifest_branch: ${{ inputs.manifest_branch }}
+      hsin_branch: ${{ inputs.hsin_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
-      variant: ${{ inputs.variant }}
-      keys_release_tag: ${{ inputs.keys_release_tag }}
       keep_git: ${{ inputs.keep_git }}
       debug_terminal: ${{ inputs.debug_terminal }}
       resume_run_id: ${{ inputs.resume_run_id }}
@@ -181,7 +155,6 @@ jobs:
       resume_manifest_run_id: ${{ inputs.resume_manifest_run_id }}
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-      KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -195,11 +168,9 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 6
-      manifest_branch: ${{ inputs.manifest_branch }}
+      hsin_branch: ${{ inputs.hsin_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
-      variant: ${{ inputs.variant }}
-      keys_release_tag: ${{ inputs.keys_release_tag }}
       keep_git: ${{ inputs.keep_git }}
       debug_terminal: ${{ inputs.debug_terminal }}
       resume_run_id: ${{ inputs.resume_run_id }}
@@ -207,7 +178,6 @@ jobs:
       resume_manifest_run_id: ${{ inputs.resume_manifest_run_id }}
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-      KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -221,11 +191,9 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 7
-      manifest_branch: ${{ inputs.manifest_branch }}
+      hsin_branch: ${{ inputs.hsin_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
-      variant: ${{ inputs.variant }}
-      keys_release_tag: ${{ inputs.keys_release_tag }}
       keep_git: ${{ inputs.keep_git }}
       debug_terminal: ${{ inputs.debug_terminal }}
       resume_run_id: ${{ inputs.resume_run_id }}
@@ -233,7 +201,6 @@ jobs:
       resume_manifest_run_id: ${{ inputs.resume_manifest_run_id }}
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-      KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -247,11 +214,9 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 8
-      manifest_branch: ${{ inputs.manifest_branch }}
+      hsin_branch: ${{ inputs.hsin_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
-      variant: ${{ inputs.variant }}
-      keys_release_tag: ${{ inputs.keys_release_tag }}
       keep_git: ${{ inputs.keep_git }}
       debug_terminal: ${{ inputs.debug_terminal }}
       resume_run_id: ${{ inputs.resume_run_id }}
@@ -259,7 +224,6 @@ jobs:
       resume_manifest_run_id: ${{ inputs.resume_manifest_run_id }}
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-      KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
       TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
       CI_SSH_PUBLIC_KEY: ${{ secrets.CI_SSH_PUBLIC_KEY }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -274,5 +238,5 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - run: |
-          echo "::error::The ROM did not finish within 8 build stages. The final out/ artifact is available as out-stage-8."
+          echo "::error::HsinOS did not finish within 8 build stages. The final out/ artifact is available as out-stage-8."
           exit 1

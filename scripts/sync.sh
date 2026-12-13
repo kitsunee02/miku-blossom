@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sync the selected ROM (Android ${ROM_ANDROID:-}) and the blossom local manifest.
+# Sync HsinOS Android 15 and the blossom local manifest.
 # Usage: sync.sh [pinned-manifest.xml]
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
@@ -8,7 +8,7 @@ mkdir -p "$SRC"
 cd "$SRC"
 
 repo init -q --depth=1 --no-clone-bundle --git-lfs \
-  -u "$MANIFEST_URL" -b "$MANIFEST_BRANCH"
+  -u "$HSIN_MANIFEST_URL" -b "$HSIN_BRANCH"
 
 # Google source rate-limits (HTTP 429) aggressive parallel fetches; keep this modest.
 JOBS="${SYNC_JOBS:-$(( $(nproc) * 2 ))}"
@@ -48,7 +48,7 @@ sync_with_retry "${sync_cmd[@]}"
 if [[ -z "$PINNED" ]]; then
   "$REPO_DIR/scripts/resolve-deps.sh"
 
-  # The ROM roomservice may perform its own targeted repo sync and does not propagate
+  # Hsin roomservice performs its own targeted repo sync and does not propagate
   # that command's exit status. Re-sync the now-expanded manifest with the
   # normal retry/parallel settings so missing device dependencies cannot be
   # silently omitted from the pinned manifest.
