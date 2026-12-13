@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read-only system dashboard (btop in the browser via ttyd) on the runner's Tailscale interface only.
+# Read-only system dashboard (btop on top, disk/swap/memory details below, in the browser via ttyd + tmux) on the runner's Tailscale interface only.
 # Started when debug_terminal=true. Never fails the job. Open http://<tailscale-ip>:61208 from a device on the tailnet
 # (the tailnet ACL must allow your user to reach tag:ci on tcp/61208).
 set -uo pipefail
@@ -7,15 +7,21 @@ PORT="${DASHBOARD_PORT:-61208}"
 log() { echo "[dashboard] $*"; }
 IP="$(tailscale ip -4 2>/dev/null | head -1)"
 [[ -n "$IP" ]] || { log "no Tailscale address; not starting the dashboard."; exit 0; }
-if ! command -v ttyd >/dev/null 2>&1 || ! command -v btop >/dev/null 2>&1; then
-  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends -o Acquire::Retries=3 ttyd btop >/dev/null 2>&1 \
-    || { sudo apt-get update -qq >/dev/null 2>&1; sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ttyd btop >/dev/null 2>&1; }
+if ! command -v ttyd >/dev/null 2>&1 || ! command -v btop >/dev/null 2>&1 || ! command -v tmux >/dev/null 2>&1; then
+  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends -o Acquire::Retries=3 ttyd btop tmux >/dev/null 2>&1 \
+    || { sudo apt-get update -qq >/dev/null 2>&1; sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ttyd btop tmux >/dev/null 2>&1; }
 fi
-command -v ttyd >/dev/null 2>&1 && command -v btop >/dev/null 2>&1 || { log "could not install ttyd/btop; skipping."; exit 0; }
+command -v ttyd >/dev/null 2>&1 && command -v btop >/dev/null 2>&1 && command -v tmux >/dev/null 2>&1 || { log "could not install ttyd/btop/tmux; skipping."; exit 0; }
 # ttyd >= 1.7 is read-only unless -W is given; older versions need -R.
 RO=(); ttyd --help 2>&1 | grep -q -- '--writable' || RO=(-R)
-setsid nohup nice -n 10 ttyd -i tailscale0 -p "$PORT" "${RO[@]}" -t fontSize=15 \
-  env LANG=C.UTF-8 TERM=xterm-256color btop --utf-force >/tmp/ttyd.log 2>&1 &
+export LANG=C.UTF-8 TERM=xterm-256color
+tmux -L dash kill-server >/dev/null 2>&1 || true
+tmux -L dash -f /dev/null new-session -d -s dash -x 200 -y 60 "btop --utf-force" \
+  && tmux -L dash set-option -t dash status off \
+  && tmux -L dash split-window -v -l 14 -t dash "watch -t -n 5 'df -hT / /mnt /home/runner/rom 2>/dev/null | cut -c1-120; echo; swapon --show; echo; free -h'" \
+  && tmux -L dash select-pane -t dash:0.0
+setsid nohup nice -n 10 ttyd -i tailscale0 -p "$PORT" "${RO[@]}" -t fontSize=14 \
+  tmux -L dash attach -r -t dash >/tmp/ttyd.log 2>&1 &
 pid=$!
 echo 1000 | sudo tee "/proc/$pid/oom_score_adj" >/dev/null 2>&1 || true   # first to go if the kernel must kill something
 for _ in $(seq 1 20); do
