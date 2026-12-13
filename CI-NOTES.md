@@ -87,6 +87,10 @@ unless marked Z (UTC). "(approx)" = exact time not kept. Read this file first in
 - Fix pushed ([skip ci]): stage.yml enable-swap 48 GB for stage 1 of a fresh build (12 GB resumed/later), scripts/shrink-swap.sh started from build-stage.sh when swap > 30 GB: waits for out/soong/build.*.ninja + no soong_build process, then runs enable-swap.sh 12 (frees disk for the compile). Flow: sync -> 48 GB swap -> analysis -> 12 GB swap. Logic tested only with a dry run.
 - Started new vanilla build (see run list) at ~21:40 IST.
 
+### 2026-12-13 08:15 - Glances dashboard
+- User asked for a web system dashboard like htop over Tailscale; chose Glances. Added scripts/start-dashboard.sh + stage.yml step "Start private system dashboard" (only when debug_terminal=true, after the SSH step) on main, bliss-14/15/16/16-qpr2/17, lilith-14, lineage-21, pixel-14, clover-16 ([skip ci]). hsin skipped (no debug terminal there). Binds to the Tailscale IPv4 on tcp/61208, oom_score_adj 1000, nice 10, plugins trimmed. NOT tested on a real runner; tailnet ACL may need to allow tcp/61208 to tag:ci. Running build 49051738324 does not have it.
+- Build 49051738324 (bliss-17 vanilla, 48 GB swap): at 07:54 IST swap 63G total / 27G used, still in analysis.
+
 ## Open items / next
 1. Watch clover resume run 48930612952; if OK, check it publishes the ROM zip + boot.img (Telegram). If it fails, read `error-log-stage-1`.
 2. Watch bliss-17 check 48930983439: next error after libui. Then a full bliss-17 build when the user says (variant? keys?).
