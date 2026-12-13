@@ -8,7 +8,8 @@ ls -lh "$ROM_ROOT/parts"
 for part in "$ROM_ROOT/parts"/out.tar.zst.*; do
   cat "$part"
   rm -f "$part"
-done | zstd -d -T0 -q | tar -C "$SRC" -xf -
+done | zstd -d -T0 -q | tar -C "$SRC" -m -xf -
 rm -rf "$ROM_ROOT/parts"
+touch "$SRC/out"/build-*.ninja "$SRC/out"/.kati_stamp-* "$SRC/out"/.siso_* 2>/dev/null || true
 du -sh "$SRC/out"
 df -h "$ROM_ROOT"
