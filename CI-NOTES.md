@@ -129,3 +129,7 @@ unless marked Z (UTC). "(approx)" = exact time not kept. Read this file first in
 - User's build monitor now ships as scripts/hud.py + scripts/hud-setup.sh on all 11 branches. start-dashboard.sh calls hud-setup.sh: installs /usr/local/bin/hud (watch -n 3 -c -t python3 /usr/local/share/blossom-hud.py) and serves it read-only via ttyd on tcp/61209 (Tailscale IP). hud.py: HUD_OUT env override, state file per watch instance, waits if out dir missing. Untested on a runner (no ttyd here). User asked for "something else" on 61210 but did not say what; ask.
 - Bliss-17 run 49076078830 passed analysis AND Kati (sensors fix worked), compile started ~14:20 IST; runner 15.6 GB RAM, 28 GB swap (16 zram + 12 disk = shrink-swap worked), 144 GB disk.
 - Mistake: first push of the hud commit included scripts/__pycache__ (from my py_compile); removed in a follow-up commit on all branches. Use `python3 -I -c "compile(...)"` or PYTHONDONTWRITEBYTECODE=1 for checks inside worktrees.
+
+### 2026-12-13 15:50 IST
+- HUD (tcp/61209, ttyd) now has a Tokyo Night terminal theme + JetBrainsMono Nerd Font via ttyd -t theme=... (all 11 branches, scripts/hud-setup.sh, TN_THEME). User's Stylus CSS only suits Glances (61208); ttyd draws text in xterm.js so page CSS does not recolour it. Untested on a runner.
+- bliss-17 run 49076078830 compile at ~2.4% (5400/227974, 133 targets/min) at 15:18 IST; out 17.6 GB, disk 52%. Watch disk (A17 out likely > Clover 89 GB). Prepared idea if it fills: no disk swap in compile stages, more trim, different pack-out. Not applied.
