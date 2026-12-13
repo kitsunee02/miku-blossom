@@ -255,9 +255,10 @@ jobs:
 
       - name: Prune source checkout
         run: blossom-ci/scripts/prune.sh
+      # Every stage re-runs Soong analysis on its fresh runner (Android 17 / siso does not reuse it), so every stage gets the big swap; shrink-swap.sh drops it afterwards.
 
       - name: Enable disk swap after source sync
-        run: bash blossom-ci/scripts/enable-swap.sh ${{ steps.meta.outputs.resume == '1' && 12 || 48 }}
+        run: bash blossom-ci/scripts/enable-swap.sh 48
 
       # Restore out/ only after source sync and pruning so the source checkout and build cache
       # do not compete for the runner's limited workspace at the same time.
