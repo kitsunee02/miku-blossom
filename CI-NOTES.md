@@ -124,3 +124,8 @@ unless marked Z (UTC). "(approx)" = exact time not kept. Read this file first in
 ### 2026-12-13 14:15 IST
 - Glances now starts with --disable-plugin wifi,alert,diskio (falls back to defaults if rejected). All 11 branches. MISTAKE: first push used stale scratchpad worktrees and left 11 duplicate commits on pixel-14 (tip tree is correct, history noisy; not rewritten). LESSON: always make fresh `git worktree add --detach <mktemp>/<b> origin/<b>` after a full-refspec fetch; never reuse old worktrees.
 - scripts/setup-runner.sh installs eza and lsd (apt, Ubuntu 24.04 universe, non-fatal) on every run (stage, check, diag) on all 11 branches. Untested on a runner.
+
+### 2026-12-13 15:20 IST
+- User's build monitor now ships as scripts/hud.py + scripts/hud-setup.sh on all 11 branches. start-dashboard.sh calls hud-setup.sh: installs /usr/local/bin/hud (watch -n 3 -c -t python3 /usr/local/share/blossom-hud.py) and serves it read-only via ttyd on tcp/61209 (Tailscale IP). hud.py: HUD_OUT env override, state file per watch instance, waits if out dir missing. Untested on a runner (no ttyd here). User asked for "something else" on 61210 but did not say what; ask.
+- Bliss-17 run 49076078830 passed analysis AND Kati (sensors fix worked), compile started ~14:20 IST; runner 15.6 GB RAM, 28 GB swap (16 zram + 12 disk = shrink-swap worked), 144 GB disk.
+- Mistake: first push of the hud commit included scripts/__pycache__ (from my py_compile); removed in a follow-up commit on all branches. Use `python3 -I -c "compile(...)"` or PYTHONDONTWRITEBYTECODE=1 for checks inside worktrees.
