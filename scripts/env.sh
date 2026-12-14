@@ -37,6 +37,9 @@ ROM_EXPORTS=""
 export ROM_NAME ROM_ANDROID ROM_RELEASE_PREFIX ROM_ROOMSERVICE ROM_VENDOR_DIR ROM_KEYS_REPO ROM_KEYS_DIR
 # Build flavor: vanilla | microg | gms (workflow input). buildflags.txt maps it to the
 # ROM's variables and may set LUNCH_TARGET / BUILD_TARGET (workflow inputs win).
+# TEST BRANCH ONLY: every stage stops siso (gracefully) this many minutes after its compile starts, so a
+# stop-and-resume test takes minutes of compile instead of a whole 6-hour stage. Cancel the run when done.
+export TEST_COMPILE_MIN="${TEST_COMPILE_MIN:-20}"
 export BUILD_FLAVOR="${BUILD_FLAVOR:-vanilla}"
 source "${REPO_DIR}/scripts/buildflags.sh" || return 1
 export MANIFEST_URL="${MANIFEST_URL:-$ROM_MANIFEST_URL}"
