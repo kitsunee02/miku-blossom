@@ -152,3 +152,8 @@ unless marked Z (UTC). "(approx)" = exact time not kept. Read this file first in
 
 ### 2026-12-14 09:32 IST
 - Started the siso resume test: run 49209366461 on branch test (b142aa2), vanilla, debug_terminal, fresh (no resume). Expect stage 1 ~2.5h analysis + 20 min compile, then stage 2 on a fresh runner. Read the [diag] lines in stage 2 (sub-second mtimes > 0, analysis runs 0, first compile line near stage 1 last line). Cancel after stage 2 shows the answer.
+
+### 2026-12-14 14:50 IST  (test run 49209366461 on branch test)
+- Stage 1 OK (04:01-08:29Z): analysis once; graceful stop worked: siso 'Saved fs state ... total 373ms' after SIGINT to siso only; rc mapped to 124. [diag] first compile 339/228224, last 2379/228032 (2041 steps done in 20 min).
+- Stage 2 (started 08:29Z): analysis SKIPPED. Compile counter started [41/226973] (remaining ~226.9k vs stage 1 start ~227.9k -> only ~950 of the 2041 done steps counted as kept, +-200). User's siso_explain at ~15 min into stage 2: 6,640 lines, dirty 563 (8%, was 62%), deps-not-found 2,183, doesn't exist 3,893; build_license_metadata mentions 0 (was 7,674), bin/go/ mentions 4. => posix tar + consistent source mtimes + no tar -m fixed the host-tool dirty cascade.
+- Open: why ~half of stage-1 steps recounted; user lets stage 3 finish and will report (watch 'work left at stage start' = total minus early steps: stage1 ~227.9k, stage2 ~226.9k). Then start the real bliss-17 build (fresh, vanilla; same fixes, no TEST_COMPILE_MIN). siso in tree is v1.5.8.
