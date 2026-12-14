@@ -164,3 +164,6 @@ unless marked Z (UTC). "(approx)" = exact time not kept. Read this file first in
 
 ### 2026-12-14 15:49 IST
 - Real bliss-17 build started: run 49263535012 (c79186a), vanilla, debug_terminal, fresh, new keys. Test run was cancelled by user. Watch: stage 1 analysis ~2.5h (48 GB swap then shrink to 0), then compile; later stages should show [diag] analysis runs 0.
+
+### 2026-12-14 16:05 IST
+- User pointed out Clover ran Ninja (~0.4 GB) while bliss-17 runs siso (5-7 GB RSS): A17 compile has ~6 GB less headroom than Clover; my Clover memory numbers understated it. Cancelled run 49263535012 (0-GB swap version), changed bliss-17 to 4 GB disk swap for resumed stages and after the stage-1 analysis (da0ea98), restarted the real build (fresh, vanilla, debug_terminal). If a stage still dies 137: raise to 6 GB or lower jobs.
