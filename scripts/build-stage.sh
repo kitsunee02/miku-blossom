@@ -83,10 +83,52 @@ if [[ "${big_swap_mb:-0}" -gt 30000 ]]; then
   echo "[stage] big swap (${big_swap_mb} MiB) will be replaced by 12 GB after the analysis (pid $SHRINK_PID)"
 fi
 
+# soong_ui force-kills everything 3 s after it receives a signal, which is far too short for siso to save its
+# filesystem state (.siso_fs_state). So shortly before the deadline we interrupt siso itself and give it
+# time to save and exit; soong_ui then ends on its own. The timeout below stays as the backstop.
+GRACE_MIN="${SISO_STOP_GRACE_MIN:-12}"
+STOP_FLAG="$ROM_ROOT/graceful_stop"
+rm -f "$STOP_FLAG"
+graceful_stop() {
+  local why="$1" max="${2:-600}" waited=0
+  echo "[stage] graceful stop ($why): interrupting siso only, up to ${max}s to save" | tee -a "$BUILD_LOG"
+  : > "$STOP_FLAG"
+  pkill -INT -u "$(id -u)" -x siso || echo "[stage] no siso process found to interrupt" | tee -a "$BUILD_LOG"
+  while pgrep -u "$(id -u)" -x siso >/dev/null 2>&1 && (( waited < max )); do sleep 5; waited=$((waited + 5)); done
+  if pgrep -u "$(id -u)" -x siso >/dev/null 2>&1; then
+    echo "[stage] siso still running after ${waited}s; the timeout below will end it" | tee -a "$BUILD_LOG"
+  else
+    echo "[stage] siso exited after ${waited}s" | tee -a "$BUILD_LOG"
+  fi
+}
+WATCH_PID=""
+if (( SECS > (GRACE_MIN + 20) * 60 )); then
+  ( sleep $(( SECS - GRACE_MIN * 60 )); graceful_stop "deadline in ${GRACE_MIN} min" $(( (GRACE_MIN - 2) * 60 )) ) &
+  WATCH_PID=$!
+fi
+# Test mode (TEST_COMPILE_MIN > 0): also stop siso that many minutes after the compile starts, so a
+# stop-and-resume test does not need a whole 6-hour stage.
+TEST_WATCH_PID=""
+if (( ${TEST_COMPILE_MIN:-0} > 0 )); then
+  (
+    until grep -q '^Starting ninja' "$BUILD_LOG" 2>/dev/null; do sleep 20; done
+    echo "[test] compile started; will stop siso after ${TEST_COMPILE_MIN} min" | tee -a "$BUILD_LOG"
+    sleep $(( TEST_COMPILE_MIN * 60 ))
+    graceful_stop "test mode" 600
+  ) &
+  TEST_WATCH_PID=$!
+fi
+
 timeout -s INT -k 600 "$SECS" build/soong/soong_ui.bash --make-mode "$TARGET" -j"$JOBS" -k 2>&1 | tee -a "$BUILD_LOG"
 
 rc=${PIPESTATUS[0]}
 [[ -n "${SHRINK_PID:-}" ]] && kill "$SHRINK_PID" 2>/dev/null || true
+for _p in "$WATCH_PID" "$TEST_WATCH_PID"; do [[ -n "$_p" ]] && { pkill -P "$_p" 2>/dev/null; kill "$_p" 2>/dev/null; } || true; done
+# A build that we stopped on purpose ends like one that hit its deadline: the next stage resumes it.
+if [[ -f "$STOP_FLAG" && "$rc" != 0 ]]; then
+  echo "[stage] ended by our graceful stop (soong rc=$rc); treating as a deadline stop"
+  rc=124
+fi
 
 if [[ -n "$_PROGRESS_GH_TOKEN" ]]; then
   export GH_TOKEN="$_PROGRESS_GH_TOKEN"
@@ -107,6 +149,13 @@ if [[ -f "$ROM_ROOT/diagnostics/mem.log" ]]; then
   echo "[mem] lowest MemAvailable (MB):"
   grep -oE 'avail=[0-9]+' "$ROM_ROOT/diagnostics/mem.log" | cut -d= -f2 | sort -n | head -1 || true
 fi
+# --- diagnostics: did siso keep its state, and where did this stage's compile start and end? ---
+echo "[diag] siso state files at the end of this stage:"
+ls -la --time-style=full-iso out/.siso_fs_state out/.siso_fs_state.journal out/.siso_deps 2>&1 | cut -c1-170 || true
+echo "[diag] siso log lines about its state:"
+grep -h -i -E 'entryState|ninvalidate|nnotexist|fs state|journal|Failed to' out/siso.INFO 2>/dev/null | tail -n 20 | cut -c1-230 || true
+awk '/^Starting ninja/{s=1;next} s && /^\[ *[0-9]+% [0-9]+\/[0-9]+\]/{ if(!f){f=$0} l=$0 } END{print "[diag] first compile line: " f; print "[diag] last compile line:  " l}' "$BUILD_LOG" 2>/dev/null || true
+echo "[diag] Soong analysis runs in this stage: $(grep -c 'analyzing Android.bp' "$BUILD_LOG" 2>/dev/null || true)"
 case "$rc" in
   0)   echo done > "$ROM_ROOT/status" ;;
   124) echo timeout > "$ROM_ROOT/status" ;;
