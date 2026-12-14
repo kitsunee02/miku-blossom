@@ -266,8 +266,8 @@ jobs:
             echo "[swap] Fresh Stage 1: requesting 48 GB disk swap for Soong analysis."
             bash blossom-ci/scripts/enable-swap.sh 48
           else
-            echo "[swap] Later or resumed stage: no disk swap (zram only), saves disk for out/."
-            bash blossom-ci/scripts/enable-swap.sh 0
+            echo "[swap] Later or resumed stage: requesting 4 GB disk swap (siso uses ~6 GB RAM; keep disk for out/)."
+            bash blossom-ci/scripts/enable-swap.sh 4
           fi
 
       # Restore out/ only after source sync and pruning so the source checkout and build cache

@@ -78,7 +78,7 @@ unset GH_TOKEN
 SHRINK_PID=""
 big_swap_mb="$(swapon --show=NAME,SIZE --bytes --noheadings 2>/dev/null | awk '$1 ~ /blossom-build.swap/ {print int($2/1048576)}' | head -1)"
 if [[ "${big_swap_mb:-0}" -gt 30000 ]]; then
-  "$REPO_DIR/scripts/shrink-swap.sh" "$PWD" 0 >> "$BUILD_LOG" 2>&1 &
+  "$REPO_DIR/scripts/shrink-swap.sh" "$PWD" 4 >> "$BUILD_LOG" 2>&1 &
   SHRINK_PID=$!
   echo "[stage] big swap (${big_swap_mb} MiB) will be replaced by 12 GB after the analysis (pid $SHRINK_PID)"
 fi
