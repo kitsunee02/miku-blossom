@@ -161,3 +161,6 @@ unless marked Z (UTC). "(approx)" = exact time not kept. Read this file first in
 ### 2026-12-14 15:55 IST
 - Test run 49209366461: stages 2 and 3 resumed correctly (analysis runs 0, sub-second mtimes 19999/20000, state saved each stage, remaining total 227.6k -> 217.4k at stage 4 start). No more tests needed. User said cancel run, start real bliss-17 fresh vanilla (not yet started - waiting for user).
 - bliss-17: disk swap cut to 0 for resumed stages and after the stage-1 analysis (enable-swap.sh 0 = zram only). Reason: disk 78/144 GB at 20 GB out; disk swap file was unused. Stage 1 still 48 GB for the analysis. Risk: compile peaks only have 16 GB zram; if a stage OOMs, bring back 6 GB.
+
+### 2026-12-14 15:49 IST
+- Real bliss-17 build started: run 49263535012 (c79186a), vanilla, debug_terminal, fresh, new keys. Test run was cancelled by user. Watch: stage 1 analysis ~2.5h (48 GB swap then shrink to 0), then compile; later stages should show [diag] analysis runs 0.
