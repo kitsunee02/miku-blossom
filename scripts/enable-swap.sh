@@ -13,6 +13,11 @@ KEEP_FREE_MB="${KEEP_FREE_MB:-5120}" # leave 5 GiB for runner/artifact staging
 
 sudo swapoff "$SWAP_FILE" 2>/dev/null || true
 sudo rm -f "$SWAP_FILE"
+if (( SWAP_GB == 0 )); then
+  echo "[swap] disk swap disabled (0 GB); zram only."
+  free -h; sudo swapon --show || true
+  exit 0
+fi
 FREE_MB="$(df --output=avail -B1M "$(dirname "$SWAP_FILE")" | tail -1 | xargs)"
 BUDGET_MB=$((FREE_MB - KEEP_FREE_MB))
 TARGET_MB=$((SWAP_GB * 1024))
