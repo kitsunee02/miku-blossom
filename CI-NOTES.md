@@ -167,3 +167,7 @@ unless marked Z (UTC). "(approx)" = exact time not kept. Read this file first in
 
 ### 2026-12-14 16:05 IST
 - User pointed out Clover ran Ninja (~0.4 GB) while bliss-17 runs siso (5-7 GB RSS): A17 compile has ~6 GB less headroom than Clover; my Clover memory numbers understated it. Cancelled run 49263535012 (0-GB swap version), changed bliss-17 to 4 GB disk swap for resumed stages and after the stage-1 analysis (da0ea98), restarted the real build (fresh, vanilla, debug_terminal). If a stage still dies 137: raise to 6 GB or lower jobs.
+
+### 2026-12-15 06:30 IST
+- Run 49265457627 (first 4 GB-swap build) died in stage 1 after ~1h22m of analysis: "hosted runner lost communication" (no logs, BlobNotFound). Likely runner starved during the 48 GB-swap analysis; not reproduced. User restarted: run 49285457253 (da0ea98, same settings).
+- 49285457253: stage 1 OK (12:24-17:16Z, analysis once, 28k steps, graceful stop), stage 2 OK (17:16-22:10Z, analysis runs 0, sub-second mtimes 19999/20000, 45,297 of 197,649 steps done, ~160 steps/min, lowest MemAvailable 1551 MB, workspace 57/126 GB at end, out artifact 9.5 GB). Remaining ~152k steps -> ~15 h at this rate = 3-4 more stages. Stage 3 started 22:10Z.
