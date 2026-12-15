@@ -744,7 +744,7 @@ def build_panel(data, panel_width, max_rows, now_mono):
             top,
             title,
             divider,
-            make_box_row(f"{PURPLE}{BOLD}01  /  BUILD TELEMETRY{RESET}", panel_width),
+            make_box_row(f"{PURPLE}{BOLD}01  /  BUILD STATUS{RESET}", panel_width),
             make_box_row(progress_line, panel_width),
             make_box_row(progress_bar(percent, max(8, inner - 2)), panel_width),
             make_box_row(rate_line, panel_width),
@@ -752,7 +752,7 @@ def build_panel(data, panel_width, max_rows, now_mono):
         rows.extend(make_box_row(line, panel_width) for line in resource_lines)
         rows.extend([
             divider,
-            make_box_row(f"{PURPLE}{BOLD}02  /  OUTPUT SNAPSHOT{RESET}", panel_width),
+            make_box_row(f"{PURPLE}{BOLD}02  /  ARTIFACT REGISTRY{RESET}", panel_width),
             make_box_row(snapshot_line, panel_width),
         ])
         rows.extend(make_box_row(line, panel_width) for line in output_lines)
@@ -760,7 +760,7 @@ def build_panel(data, panel_width, max_rows, now_mono):
             rows.append(make_box_row(shard_line, panel_width))
         rows.extend([
             divider,
-            make_box_row(f"{PURPLE}{BOLD}03  /  PROCESS WATCH{RESET}", panel_width),
+            make_box_row(f"{PURPLE}{BOLD}03  /  RUNNING SERVICES{RESET}", panel_width),
         ])
         rows.extend(make_box_row(line, panel_width) for line in process_lines)
         rows.append(bottom)
