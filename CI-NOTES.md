@@ -171,3 +171,7 @@ unless marked Z (UTC). "(approx)" = exact time not kept. Read this file first in
 ### 2026-12-15 06:30 IST
 - Run 49265457627 (first 4 GB-swap build) died in stage 1 after ~1h22m of analysis: "hosted runner lost communication" (no logs, BlobNotFound). Likely runner starved during the 48 GB-swap analysis; not reproduced. User restarted: run 49285457253 (da0ea98, same settings).
 - 49285457253: stage 1 OK (12:24-17:16Z, analysis once, 28k steps, graceful stop), stage 2 OK (17:16-22:10Z, analysis runs 0, sub-second mtimes 19999/20000, 45,297 of 197,649 steps done, ~160 steps/min, lowest MemAvailable 1551 MB, workspace 57/126 GB at end, out artifact 9.5 GB). Remaining ~152k steps -> ~15 h at this rate = 3-4 more stages. Stage 3 started 22:10Z.
+
+### 2026-12-15 15:40 IST
+- Run 49285457253: stages 1-4 OK (each ~4h55m), stage 5 started 08:07Z. Stage 3: 46,058 steps; stage 4: 43,430 steps; analysis runs 0 in both; sub-second mtimes 19999/20000; out artifacts 18.5 GB (s3) / 26.6 GB (s4). Lowest MemAvailable: s3 503 MB, s4 1635 MB (close, no OOM).
+- HUD stage 5 (15:35 IST): 5,628/61,311, left 55,683, 120 steps/min (heavier link steps), ETA 7h44m; RAM 10.5/15.6, swap 14.1/20 GiB (70
