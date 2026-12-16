@@ -20,7 +20,7 @@
     <project path="hardware/mediatek" name="Jayedkhan800/android_hardware_mediatek" remote="gh" revision="17.0" />
 
   <!-- kernel tree -->
-  	<project path="device/xiaomi/blossom-kernel" name="kitsunee02/android_kernel_xiaomi_blossom" remote="gh" revision="nadeko" >
+  	<project path="device/xiaomi/blossom-kernel" name="kitsunee02/android_kernel_xiaomi_blossom" remote="gh" revision="stock" >
 		<linkfile src="headers" dest="kernel/xiaomi/blossom" />
 	</project> 
 

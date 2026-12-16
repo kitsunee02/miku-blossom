@@ -27,6 +27,18 @@ echo "[stage] normalizing source mtimes to the baseline timestamp"
 find . -path ./out -prune -o -path ./.repo -prune -o -print0 \
   | xargs -0 -P"$(nproc)" -n 5000 touch -h -d @946684800 -- 2>/dev/null || true
 
+# Files our fixes changed on top of the pinned source (stock kernel overlay, BPF-less patches, ...)
+# got the baseline mtime too, which can hide the change from a restored siso state. Give just those
+# files a current mtime so their dependents rebuild. The list is written by the fixes this stage.
+TOUCH_LIST="$ROM_ROOT/touch-after-normalize.txt"
+if [[ -s "$TOUCH_LIST" ]]; then
+  n=0
+  while IFS= read -r f; do
+    [[ -n "$f" && -e "$SRC/$f" ]] && { touch -h -- "$SRC/$f" && n=$((n + 1)); }
+  done < <(sort -u "$TOUCH_LIST")
+  echo "[stage] bumped mtime of $n source file(s) changed by CI fixes"
+fi
+
 NOW="$(date +%s)"
 SECS=$((DEADLINE - NOW))
 echo "[stage] build time remaining: $((SECS / 60)) minutes"

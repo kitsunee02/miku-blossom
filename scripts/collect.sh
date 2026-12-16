@@ -26,6 +26,7 @@ fi
 for image in boot.img dtbo.img vbmeta.img vbmeta_system.img vbmeta_vendor.img super_empty.img; do
   [[ -f "$PRODUCT_OUT/$image" ]] && cp -v "$PRODUCT_OUT/$image" "$DEST/"
 done
+bash "$(dirname "$0")/partition-report.sh" "$PRODUCT_OUT" "$DEST/partition-report.txt" || true
 (
   cd "$DEST"
   sha256sum * > SHA256SUMS
