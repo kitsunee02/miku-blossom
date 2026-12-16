@@ -182,3 +182,8 @@ unless marked Z (UTC). "(approx)" = exact time not kept. Read this file first in
 - bliss-17 9391a7b: manifest kernel revision nadeko->stock; fix 05-kernel-stock.sh (overlay stock kernel files, also on resume since pinned manifest still says nadeko); fix 76-bpf-less-kernel.sh applies extras/bpf-less/*.patch (vendored from techyminati/fuck-bpf, Apache-2.0; per-patch all-or-nothing, fuzz 3; tested vs lineage-24.0: applied 16, skipped 7 = frameworks epoll, Connectivity 0003/0006/0007/0010/0011/0013; DnsResolver repo absent) + hand-ported: NetdUpdatable abort->log, BpfHandler 5.4 gate warn-only. Touch list (touch-after-normalize.txt) -> build-stage.sh bumps mtime of CI-changed files after normalization. scripts/partition-report.sh (called from collect.sh) prints image sizes vs BOARD_MAIN_SIZE 4827643904 + free space.
 - NOT ported (Java side, may still crash system_server): Connectivity 0006/0007/0011/0013 (BpfNetMaps/BpfNetMapsUtils/BpfMap.h). Watch logcat.
 - Started resume build 49285457253 stage 6 -> new run (vanilla, debug_terminal). See next entry for id.
+
+### 2026-12-16 16:15 IST
+- Resume runs 49723122839 and 49770338977 (both from out-stage-6, 52.5 GB, run 49285457253) FAILED at 'Download previous out/' (download-artifact@v8: 'failed after 5 retries', ~12-14 min in, no detail). Fix steps (kernel overlay, bpf-less 16 applied/8 skipped) ran fine before that. Artifact listed, not expired (expires 18 Dec 16:14Z). Cause unknown (storage fault or damaged blob?).
+- User chose to resume from out-stage-5 (35.7 GB, expires 18 Dec 13:10Z) instead: started run (see message). Costs a redo of stage 6 compile (~4-5 h) incl. the R8 step that mem-guard killed.
+- Idea not done: second download attempt in stage.yml (continue-on-error + retry).
