@@ -63,6 +63,16 @@ edit("packages/modules/Connectivity/bpf/netd/BpfHandler.cpp",
      '        return Error() << "25Q2+ platform with kernel version < 5.4.0 is unsupported";\n',
      '        ALOGW("25Q2+ platform with kernel version < 5.4.0 (fixups: continuing)");\n',
      "BpfHandler 5.4 gate non-fatal")
+# bpfloader.rs: report kernel 5.10.209 (fuck-bpf system/bpf 0001, hand-ported: the upstream hunk does not fit A17)
+edit("system/bpf/loader/bpfloader.rs",
+     '    Ok(kver(major, minor, sub))\n}\n\nfn set_skip_loading',
+     '    let _ = (major, minor, sub);\n    Ok(kver(5, 10, 209)) // fixups: spoof 5.10 for BPF-less stock kernel\n}\n\nfn set_skip_loading',
+     "bpfloader kernel_version spoof 5.10")
+# the qtaguid fallback parser (Connectivity 0008) uses fopen/sscanf/strcmp: make sure the headers are there
+edit("packages/modules/Connectivity/service-t/jni/com_android_server_net_NetworkStatsService.cpp",
+     '#include <inttypes.h>\n#include <jni.h>\n',
+     '#include <inttypes.h>\n#include <stdio.h>\n#include <string.h>\n#include <jni.h>\n',
+     "NetworkStats JNI stdio/string includes")
 PY
 echo "[bpf-less] summary: applied=$applied already=$already skipped=$skipped projects-missing=$missing_proj"
 exit 0
