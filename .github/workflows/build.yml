@@ -70,6 +70,8 @@ jobs:
       TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
       TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
       BOT_REPO_READ_TOKEN: ${{ secrets.BOT_REPO_READ_TOKEN }}
+      SF_USER: ${{ secrets.SF_USER }}
+      SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
   stage2:
     needs: stage1
     if: needs.stage1.outputs.done != 'true'
@@ -93,6 +95,8 @@ jobs:
       TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
       TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
       BOT_REPO_READ_TOKEN: ${{ secrets.BOT_REPO_READ_TOKEN }}
+      SF_USER: ${{ secrets.SF_USER }}
+      SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
   stage3:
     needs: stage2
     if: needs.stage2.outputs.done != 'true'
@@ -116,6 +120,8 @@ jobs:
       TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
       TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
       BOT_REPO_READ_TOKEN: ${{ secrets.BOT_REPO_READ_TOKEN }}
+      SF_USER: ${{ secrets.SF_USER }}
+      SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
   stage4:
     needs: stage3
     if: needs.stage3.outputs.done != 'true'
@@ -139,6 +145,8 @@ jobs:
       TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
       TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
       BOT_REPO_READ_TOKEN: ${{ secrets.BOT_REPO_READ_TOKEN }}
+      SF_USER: ${{ secrets.SF_USER }}
+      SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
   stage5:
     needs: stage4
     if: needs.stage4.outputs.done != 'true'
@@ -162,6 +170,8 @@ jobs:
       TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
       TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
       BOT_REPO_READ_TOKEN: ${{ secrets.BOT_REPO_READ_TOKEN }}
+      SF_USER: ${{ secrets.SF_USER }}
+      SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
   stage6:
     needs: stage5
     if: needs.stage5.outputs.done != 'true'
@@ -185,6 +195,8 @@ jobs:
       TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
       TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
       BOT_REPO_READ_TOKEN: ${{ secrets.BOT_REPO_READ_TOKEN }}
+      SF_USER: ${{ secrets.SF_USER }}
+      SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
   stage7:
     needs: stage6
     if: needs.stage6.outputs.done != 'true'
@@ -208,6 +220,8 @@ jobs:
       TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
       TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
       BOT_REPO_READ_TOKEN: ${{ secrets.BOT_REPO_READ_TOKEN }}
+      SF_USER: ${{ secrets.SF_USER }}
+      SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
   stage8:
     needs: stage7
     if: needs.stage7.outputs.done != 'true'
@@ -231,6 +245,8 @@ jobs:
       TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
       TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
       BOT_REPO_READ_TOKEN: ${{ secrets.BOT_REPO_READ_TOKEN }}
+      SF_USER: ${{ secrets.SF_USER }}
+      SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
 
   incomplete:
     needs: stage8
