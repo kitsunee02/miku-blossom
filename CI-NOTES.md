@@ -198,3 +198,6 @@ Resume source: out-stage-1 of run 49777935364 (if it exists) or out-stage-5 of 4
 
 ## 2026-12-17 18:40 IST - stock-kernel ROM built, GApps room
 Run 50033731508 (6c5e85b) succeeded. Images: system 1090, system_ext 860, product 820, vendor 552 MiB, total 3324 of 4604 MiB (FITS), but each image has only 2-3 MiB free inside, so user's GApps flash (NikGapps/BitGapps, tried on the older build) fails. Fix: fix script 77-partition-reserve.sh (+600 MiB product, +400 MiB system, ~4324/4604 MiB). BoardConfig change may force a Soong re-analysis, so resumed stage 1 now gets 12 GB swap. Resumed from out-stage-1 of 49806806786 (a finished build leaves no out artifact; that one expires 19 Dec 14:50Z).
+
+## 2026-12-17 20:50 IST - SourceForge upload never ran (secrets not passed)
+Clover run 49858333316: "secrets SF_USER / SF_SSH_KEY are missing" although the repo secrets exist. Cause: build.yml passes secrets to stage.yml one by one and I never added SF_USER/SF_SSH_KEY there (nor in stage.yml workflow_call secrets). Fixed on main, hsin, bliss-14/15/16/16-qpr2/17, lilith-14, lineage-21, clover-16, test ([skip ci]; pixel-14 dropped). Not tested end to end yet. Clover ROM (2.4G, over Telegram limit) is on the GitHub release clover-android16-blossom-gms-20261217-49858333316 and in the run artifact.
