@@ -265,8 +265,12 @@ jobs:
           if [[ "$STAGE" == "1" && -z "$RESUME_RUN_ID" ]]; then
             echo "[swap] Fresh Stage 1: requesting 48 GB disk swap for Soong analysis."
             bash blossom-ci/scripts/enable-swap.sh 48
+          elif [[ "$STAGE" == "1" ]]; then
+            # A resumed stage 1 may have to redo the Soong analysis (changed board config), which needs far more RAM than siso.
+            echo "[swap] Resumed stage 1: requesting 12 GB disk swap in case Soong analysis has to run again."
+            bash blossom-ci/scripts/enable-swap.sh 12
           else
-            echo "[swap] Later or resumed stage: requesting 4 GB disk swap (siso uses ~6 GB RAM; keep disk for out/)."
+            echo "[swap] Later stage: requesting 4 GB disk swap (siso uses ~6 GB RAM; keep disk for out/)."
             bash blossom-ci/scripts/enable-swap.sh 4
           fi
 

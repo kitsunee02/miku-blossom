@@ -80,6 +80,7 @@ Applied from `patches/17.0/fixes/` after sync, without touching your device tree
 
 | `05-kernel-stock` | all | kernel: overlay the Xiaomi stock 4.19.127-perf kernel (branch `stock`) over the Nadeko one, also on resumed runs (manifest now points at `stock` too) |
 | `76-bpf-less-kernel` | all | boot: apply the BPF-less patch set from techyminati/fuck-bpf (`extras/bpf-less/`, best-effort, per-patch all-or-nothing) + netd no longer aborts when BPF init fails |
+| `77-partition-reserve` | all | GApps room: reserve 600 MiB in product and 400 MiB in system (RESERVE_PRODUCT_MIB / RESERVE_SYSTEM_MIB), checked against BOARD_MAIN_SIZE |
 
 `scripts/partition-report.sh` runs in the collect step and prints every partition image's size, the total versus `BOARD_MAIN_SIZE`, and how much is left for GApps (also saved as `partition-report.txt` with the release files and in the job summary).
 
