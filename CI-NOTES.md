@@ -187,3 +187,11 @@ unless marked Z (UTC). "(approx)" = exact time not kept. Read this file first in
 - Resume runs 49723122839 and 49770338977 (both from out-stage-6, 52.5 GB, run 49285457253) FAILED at 'Download previous out/' (download-artifact@v8: 'failed after 5 retries', ~12-14 min in, no detail). Fix steps (kernel overlay, bpf-less 16 applied/8 skipped) ran fine before that. Artifact listed, not expired (expires 18 Dec 16:14Z). Cause unknown (storage fault or damaged blob?).
 - User chose to resume from out-stage-5 (35.7 GB, expires 18 Dec 13:10Z) instead: started run (see message). Costs a redo of stage 6 compile (~4-5 h) incl. the R8 step that mem-guard killed.
 - Idea not done: second download attempt in stage.yml (continue-on-error + retry).
+
+## 2026-12-17 15:30 IST - stock kernel build failed to compile (my patches)
+Runs 49777935364 and 49806806786 (commit 9391a7b) failed at ~95%: three vendored fuck-bpf patches broke compilation.
+- Connectivity 0001: `isOk(ret)` does not exist on A17 (Result<void>), also checked `ret` twice. Now `ret.ok()` / `ret2.ok()`.
+- Connectivity 0012 (Tethering VPN toggle): syntax error in Tethering.java. Dropped.
+- system/bpf 0001: hunk landed in the wrong function of bpfloader.rs (stray `}`). Replaced by a hand-port in 76-bpf-less-kernel.sh (kernel_version() returns 5.10.209).
+Lesson: patch applies != patch compiles. Review the result of every hunk. Fixed in bliss-17 (pushed, [skip ci]), not rebuilt yet. Run 49806806786 is on the broken commit, should be cancelled (user's run).
+Resume source: out-stage-1 of run 49777935364 (if it exists) or out-stage-5 of 49285457253 (expires 18 Dec 13:05Z).
