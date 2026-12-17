@@ -34,6 +34,10 @@ on:
         required: false
       BOT_REPO_READ_TOKEN:
         required: false
+      SF_USER:
+        required: false
+      SF_SSH_KEY:
+        required: false
     outputs:
       done:
         description: "true when the ROM ZIP was built"
