@@ -212,3 +212,6 @@ Clover run 49858333316: "secrets SF_USER / SF_SSH_KEY are missing" although the 
 
 ## 2026-12-18 13:05 IST - status bar: no mobile signal/type, no carrier name (60c758e)
 Cancelled 50243046028 (restart). Patch patches/17.0/frameworks/base/0001: SystemUI config_statusBarIconsToExclude += status_bar_mobile (slot "mobile" = signal bars + 4G/3G type), core config_showOperatorNameDefault 1 -> 0 (OperatorNameViewController reads tunable show_operator_name with that default, also needs carrier config flag). Checked only that the patch applies to pinned frameworks/base 9dff63a; compile unverified. If a user toggled icon_blacklist/show_operator_name by hand it overrides these defaults.
+
+## 2026-12-18 13:30 IST - new branch clover-16-qpr2
+Created from clover-16: ROM_BRANCH 16-qpr2 (Clover manifest, AOSP android-16.0.0_r4, Lineage lineage-23.2), lunch clover_blossom-bp4a-userdebug, release prefix clover-android16-qpr2-blossom, SF dir clover (same as qpr1), device tree branch still clover-16 (as asked). manifests/16.0/pins.xml emptied (qpr1 pins were for lineage-23.0 at 2025-11-18); add pins if a Lineage project newer than Clover frameworks breaks. patches/16.0 reused unchanged, never built on qpr2. Note: Clover qpr1 device.xml has packages/apps/ViaBrowser (HaiKito18/ViaBrowser) - that is the "Via" browser; not touched.
