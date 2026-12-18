@@ -1,23 +1,19 @@
-# Build flags, one KEY=VALUE per line.
-# [all] applies to every build; [vanilla] / [microg] / [gms] are added on top.
-# Workflow inputs override values set here.
+# Build flags, one KEY=VALUE per line, exported before lunch and the build.
+# [all] applies to every build; [vanilla] / [microg] / [gms] are added on top of it for the
+# "variant" you pick when starting the workflow. Later lines win; flavor beats [all].
+# Project Clover 17: `lunch clover_blossom-cp2a-userdebug` + `mka clover` (release cp2a is a guess until the first build).
+# GMS is the WITH_GMS switch (vendor/gms is part of the Clover manifest); there is no microg mode.
 
 [all]
 BUILD_USERNAME=fiyuu
 BUILD_HOSTNAME=fiyuu-blossom-ci
-BUILD_TARGET=blissify
+BUILD_TARGET=clover
 TARGET_RELEASE=cp2a
+LUNCH_TARGET=clover_blossom-cp2a-userdebug
 
 [vanilla]
-BLISS_BUILD_VARIANT=vanilla
-LUNCH_TARGET=bliss_blossom-cp2a-userdebug
 
 [microg]
-BLISS_BUILD_VARIANT=microg
-LUNCH_TARGET=bliss_blossom-cp2a-userdebug
 
 [gms]
-BLISS_BUILD_VARIANT=gapps
 WITH_GMS=true
-GAPPS_ARCH=arm64
-LUNCH_TARGET=bliss_blossom-cp2a-userdebug

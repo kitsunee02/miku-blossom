@@ -1,11 +1,11 @@
-# BlissOS Android 17 (xylobium) — Redmi 9A (blossom) CI
+# Project Clover Android 17 (17) — Redmi 9A (blossom) CI
 
-Staged, resumable GitHub Actions build of BlissOS for the Redmi 9A (`blossom`). This branch is created from the ROM-neutral template on `main`.
+Staged, resumable GitHub Actions build of Project Clover for the Redmi 9A (`blossom`). This branch is created from the ROM-neutral template on `main`.
 
 | Part | Value |
 |---|---|
-| ROM manifest | `https://github.com/BlissRoms/stable_releases` branch `xylobium` |
-| Lunch / target | `bliss_blossom-cp2a-userdebug` / `blissify` (from `buildflags.txt`) |
+| ROM manifest | `https://github.com/The-Clover-Project/manifest` branch `17` (AOSP `android-17.0.0_r1` + Lineage 24.0 and Clover repos) |
+| Lunch / target | `clover_blossom-cp2a-userdebug` / `clover` (`mka clover`) (from `buildflags.txt`) |
 | Device sources | `manifests/17.0/device.xml` (device tree, sepolicy, hardware, kernel, vendor blobs) |
 | Signing | your `android_vendor_lineage-priv_keys` -> `vendor/lineage-priv/keys` + `gen_keys.py`, keys kept as encrypted `signing-keys` artifact |
 
@@ -86,3 +86,6 @@ Applied from `patches/17.0/fixes/` after sync, without touching your device tree
 `scripts/partition-report.sh` runs in the collect step and prints every partition image's size, the total versus `BOARD_MAIN_SIZE`, and how much is left for GApps (also saved as `partition-report.txt` with the release files and in the job summary).
 
 Not covered: BPF programs that themselves need a newer kernel (netd/bpfloader may still fail to load them), the Rust zygote capability guard, and MindTheGapps APEXes that need EROFS. Check boot logs for those.
+
+## clover-17 status
+Scaffold taken from `bliss-17` (siso stop/resume, swap, partition report, SourceForge) with the Bliss-only fixes and patches removed and `12-clover-product-gen.sh` taken from `clover-16`. Device tree branch: `kitsunee02/android_device_xiaomi_blossom` `clover-17` (must exist). Never built yet: the `cp2a` release name and the Clover-specific fixes are untested. Kernel is Nadeko; the stock-kernel / BPF-less scripts stay disabled (`.sh.off`).
