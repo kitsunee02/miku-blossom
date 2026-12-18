@@ -201,3 +201,11 @@ Run 50033731508 (6c5e85b) succeeded. Images: system 1090, system_ext 860, produc
 
 ## 2026-12-17 20:50 IST - SourceForge upload never ran (secrets not passed)
 Clover run 49858333316: "secrets SF_USER / SF_SSH_KEY are missing" although the repo secrets exist. Cause: build.yml passes secrets to stage.yml one by one and I never added SF_USER/SF_SSH_KEY there (nor in stage.yml workflow_call secrets). Fixed on main, hsin, bliss-14/15/16/16-qpr2/17, lilith-14, lineage-21, clover-16, test ([skip ci]; pixel-14 dropped). Not tested end to end yet. Clover ROM (2.4G, over Telegram limit) is on the GitHub release clover-android16-blossom-gms-20261217-49858333316 and in the run artifact.
+
+## 2026-12-18 12:50 IST - release prep for bliss-17 (4b2bc1c), fresh build 50243046028 (vanilla)
+- Kernel back to Nadeko: manifest revision nadeko; 05-kernel-stock.sh and 76-bpf-less-kernel.sh renamed to .sh.off (not deleted, stock work resumes later). 70-75 kept (they were in the build that booted with nadeko).
+- Fresh build, not resume: the old out/ had stock kernel + BPF-less hunks, siso trusts mtimes so reverted sources would not rebuild.
+- 69-cromite.sh (scope nogms): clones kitsunee02/platform_packages_app_Cromite (APK is Git LFS, 323,809,949 bytes), product_specific, PRODUCT_PACKAGES += Cromite; its Android.bp overrides Jelly/Browser/Browser2. No "Via" browser exists in the tree, the stock browser is Jelly. Warning (not failure) if LFS fetch fails. LFS bandwidth on GitHub free ~1 GB/month = ~3 builds.
+- 77-partition-reserve: 400 MiB product + 300 MiB system when Cromite is in (3324 + 309 + 700 = ~4333 of 4604 MiB), else 600+400.
+- Settings patch patches/17.0/packages/apps/Settings/0001: BlissGridPreferenceController read ro.boot.selinux == "1" (we never set it) so it showed Permissive; now SELinux.isSELinuxEnforced(). config_cpu_name = "MTK jealous 444".
+- Earlier resume with 12 GB swap (run 50057777867) died in Restore out/, cause unknown. Debuggable-at-boot request was replaced by this task and not done.
