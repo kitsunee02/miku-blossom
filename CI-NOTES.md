@@ -209,3 +209,6 @@ Clover run 49858333316: "secrets SF_USER / SF_SSH_KEY are missing" although the 
 - 77-partition-reserve: 400 MiB product + 300 MiB system when Cromite is in (3324 + 309 + 700 = ~4333 of 4604 MiB), else 600+400.
 - Settings patch patches/17.0/packages/apps/Settings/0001: BlissGridPreferenceController read ro.boot.selinux == "1" (we never set it) so it showed Permissive; now SELinux.isSELinuxEnforced(). config_cpu_name = "MTK jealous 444".
 - Earlier resume with 12 GB swap (run 50057777867) died in Restore out/, cause unknown. Debuggable-at-boot request was replaced by this task and not done.
+
+## 2026-12-18 13:05 IST - status bar: no mobile signal/type, no carrier name (60c758e)
+Cancelled 50243046028 (restart). Patch patches/17.0/frameworks/base/0001: SystemUI config_statusBarIconsToExclude += status_bar_mobile (slot "mobile" = signal bars + 4G/3G type), core config_showOperatorNameDefault 1 -> 0 (OperatorNameViewController reads tunable show_operator_name with that default, also needs carrier config flag). Checked only that the patch applies to pinned frameworks/base 9dff63a; compile unverified. If a user toggled icon_blacklist/show_operator_name by hand it overrides these defaults.
