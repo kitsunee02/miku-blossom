@@ -78,9 +78,10 @@ Applied from `patches/17.0/fixes/` after sync, without touching your device tree
 | `73-stock-kernel-flags` | all | boot: `OVERRIDE_ENABLE_UFFD_GC := false`, libui legacy gralloc, cpustatsd disabled (each only if the tree has it) |
 | `74-ext4-share-dup-blocks` | baked | storage: `BOARD_EXT4_SHARE_DUP_BLOCKS` for microg/gms (not vanilla) |
 
-| `05-kernel-stock` | all | kernel: overlay the Xiaomi stock 4.19.127-perf kernel (branch `stock`) over the Nadeko one, also on resumed runs (manifest now points at `stock` too) |
-| `76-bpf-less-kernel` | all | boot: apply the BPF-less patch set from techyminati/fuck-bpf (`extras/bpf-less/`, best-effort, per-patch all-or-nothing) + netd no longer aborts when BPF init fails |
-| `77-partition-reserve` | all | GApps room: reserve 600 MiB in product and 400 MiB in system (RESERVE_PRODUCT_MIB / RESERVE_SYSTEM_MIB), checked against BOARD_MAIN_SIZE |
+| `05-kernel-stock.sh.off` | off | (disabled for the release build, rename back to `.sh` to use) kernel: overlay the Xiaomi stock 4.19.127-perf kernel (branch `stock`) over the Nadeko one, also on resumed runs (manifest now points at `stock` too) |
+| `76-bpf-less-kernel.sh.off` | off | (disabled with the stock kernel, rename back to `.sh` to use) boot: apply the BPF-less patch set from techyminati/fuck-bpf (`extras/bpf-less/`, best-effort, per-patch all-or-nothing) + netd no longer aborts when BPF init fails |
+| `69-cromite` | nogms | browser: adds Cromite (prebuilt APK from LFS, ~309 MiB, replaces Jelly) into product; skipped for gms |
+| `77-partition-reserve` | all | GApps room: reserve 600 MiB in product and 400 MiB in system (400 + 300 when Cromite is in the build) (RESERVE_PRODUCT_MIB / RESERVE_SYSTEM_MIB), checked against BOARD_MAIN_SIZE |
 
 `scripts/partition-report.sh` runs in the collect step and prints every partition image's size, the total versus `BOARD_MAIN_SIZE`, and how much is left for GApps (also saved as `partition-report.txt` with the release files and in the job summary).
 
