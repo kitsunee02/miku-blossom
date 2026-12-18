@@ -26,8 +26,6 @@
   <!-- Dolby (from your local_manifests branch 17; device.mk inherits hardware/dolby/dolby.mk) -->
   <project name="HaiKito18/Dolby-blossom" path="hardware/dolby" remote="cg" revision="sony-1.5" />
 
-  <!-- Apps -->
-  <project name="HaiKito18/ViaBrowser" path="packages/apps/ViaBrowser" remote="gh" revision="main" />
 
   <!-- Kernel -->
   <project name="crdroidandroid/android_kernel_xiaomi_blossom" path="device/xiaomi/blossom-kernel" remote="gh" revision="16.0">
