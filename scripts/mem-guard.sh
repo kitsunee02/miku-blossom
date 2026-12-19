@@ -33,7 +33,13 @@ run() {
     echo "$(date +%T) avail=${avail}MB swapfree=${swapfree}MB/${swaptotal}MB psi_full=${psi} top=${top}" >> "$LOG"
 
     if (( psi >= PSI_LIMIT )); then strikes=$((strikes + 1)); else strikes=0; fi
-    if (( strikes >= PSI_STRIKES )) || { (( avail < MIN_AVAIL_MB )) && (( swapfree < 1024 )); }; then
+    # While the big swap (>30 GB) is in place we are in the Soong analysis. Its last phase reads the swapped-out heap
+# back in, so avail drops to a few hundred MB while swapfree is already recovering (run 50437747624 was killed at
+# avail=238MB swapfree=1001MB, i.e. while it was finishing). Be much more patient then; the kernel OOM killer
+# is still there as the final backstop.
+    min_avail=$MIN_AVAIL_MB; min_swap=1024
+    if (( swaptotal > 30000 )); then min_avail=${MEM_GUARD_MIN_AVAIL_BIG_MB:-100}; min_swap=${MEM_GUARD_MIN_SWAPFREE_BIG_MB:-300}; fi
+    if (( strikes >= PSI_STRIKES )) || { (( avail < min_avail )) && (( swapfree < min_swap )); }; then
       # Biggest process that is not the runner agent or basic system plumbing.
       local line pid rss comm
       line=$(ps -eo pid,rss,comm --sort=-rss \
