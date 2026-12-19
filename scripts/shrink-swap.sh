@@ -9,14 +9,22 @@ SWAP_FILE="${SWAP_FILE:-/mnt/blossom-build.swap}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MAX_WAIT_S="${SHRINK_MAX_WAIT_S:-18000}"
 log() { echo "[shrink-swap] $*"; }
-start=$(date +%s)
+start=$(date +%s); gone=0
 log "waiting for Soong analysis to finish (ninja file under $SRC/out/soong)"
 while :; do
   (( $(date +%s) - start > MAX_WAIT_S )) && { log "gave up waiting; leaving swap as is"; exit 0; }
   f="$(ls -t "$SRC"/out/soong/build.*.ninja 2>/dev/null | head -1 || true)"
-  if [[ -n "$f" && "$(stat -c %Y "$f")" -ge "$start" ]] && ! pgrep -x soong_build >/dev/null 2>&1; then
-    break
+  # Never shrink on the ninja file alone: the run of 2026-12-18 ran out of memory at the very end of the analysis with
+  # the swap nearly full. Also wait for the build log to report the analysis step as finished, and for soong_build
+  # to have been gone for 3 minutes in a row.
+  done_line=0
+  [[ -n "${BUILD_LOG:-}" && -f "$BUILD_LOG" ]] && grep -Eq '\[100% [0-9]+/[0-9]+\] analyzing Android\.bp' "$BUILD_LOG" && done_line=1
+  if [[ -n "$f" && "$(stat -c %Y "$f")" -ge "$start" ]] && (( done_line )) && ! pgrep -x soong_build >/dev/null 2>&1; then
+    gone=$((gone + 1))
+  else
+    gone=0
   fi
+  (( gone >= 18 )) && break
   sleep 10
 done
 log "analysis done ($(basename "$f")); replacing the big swapfile with ${SMALL_GB} GB"
