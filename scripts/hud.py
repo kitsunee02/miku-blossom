@@ -606,11 +606,9 @@ def build_panel(data, panel_width, max_rows, now_mono):
     phase_color = CYAN if phase == "COMPILING" else YELLOW
 
     baseline = data["baseline"]
-    if (
-        baseline["phase"] != phase
-        or current < baseline["current"]
-        or total != baseline.get("total", total)
-    ):
+    # siso keeps lowering the total while it prunes up-to-date steps (228,005 -> 227,394 ...), so a changing total
+    # must NOT reset the rate window, or RATE/ETA stay at "--" forever.
+    if baseline["phase"] != phase or current < baseline["current"]:
         baseline.update({"phase": phase, "started": now_mono, "current": current, "total": total})
 
     elapsed = now_mono - baseline["started"]
