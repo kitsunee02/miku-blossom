@@ -26,10 +26,11 @@ run() {
     local avail swapfree psi top
     avail=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)
     swapfree=$(awk '/SwapFree/ {print int($2/1024)}' /proc/meminfo)
+    swaptotal=$(awk '/SwapTotal/ {print int($2/1024)}' /proc/meminfo)
     psi=$(awk '/^full/ {split($2,a,"="); print int(a[2])}' /proc/pressure/memory 2>/dev/null)
     psi=${psi:-0}
     top=$(ps -eo rss,comm --sort=-rss | awk 'NR==2 {printf "%s:%dMB", $2, $1/1024}')
-    echo "$(date +%T) avail=${avail}MB swapfree=${swapfree}MB psi_full=${psi} top=${top}" >> "$LOG"
+    echo "$(date +%T) avail=${avail}MB swapfree=${swapfree}MB/${swaptotal}MB psi_full=${psi} top=${top}" >> "$LOG"
 
     if (( psi >= PSI_LIMIT )); then strikes=$((strikes + 1)); else strikes=0; fi
     if (( strikes >= PSI_STRIKES )) || { (( avail < MIN_AVAIL_MB )) && (( swapfree < 1024 )); }; then
