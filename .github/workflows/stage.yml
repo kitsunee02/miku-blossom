@@ -226,7 +226,45 @@ jobs:
       # out/ comes back only after the source is synced and trimmed: syncing needs ~64G at its
       # peak, so restoring a large out/ first (plus its tarball parts) overruns the 102G disk.
       - name: Download previous out/
+        id: dl_try1
         if: steps.meta.outputs.resume == '1'
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: out-stage-${{ steps.meta.outputs.prev }}
+          path: /home/runner/rom/parts
+          run-id: ${{ (inputs.stage == 1 && inputs.resume_run_id) || github.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Wait and clear partial download (before attempt 2)
+        if: steps.meta.outputs.resume == '1' && steps.dl_try1.outcome == 'failure'
+        run: |
+          echo "::warning::out-stage download failed; retrying in 60 s (attempt 2/3)"
+          rm -rf /home/runner/rom/parts
+          sleep 60
+
+      - name: Download previous out/ (attempt 2)
+        id: dl_try2
+        if: steps.meta.outputs.resume == '1' && steps.dl_try1.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: out-stage-${{ steps.meta.outputs.prev }}
+          path: /home/runner/rom/parts
+          run-id: ${{ (inputs.stage == 1 && inputs.resume_run_id) || github.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Wait and clear partial download (before attempt 3)
+        if: steps.meta.outputs.resume == '1' && steps.dl_try1.outcome == 'failure' && steps.dl_try2.outcome == 'failure'
+        run: |
+          echo "::warning::out-stage download failed; retrying in 60 s (attempt 3/3)"
+          rm -rf /home/runner/rom/parts
+          sleep 60
+
+      - name: Download previous out/ (attempt 3)
+        id: dl_try3
+        if: steps.meta.outputs.resume == '1' && steps.dl_try1.outcome == 'failure' && steps.dl_try2.outcome == 'failure'
+        continue-on-error: false
         uses: actions/download-artifact@v8
         with:
           name: out-stage-${{ steps.meta.outputs.prev }}
