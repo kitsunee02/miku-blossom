@@ -1,0 +1,41 @@
+name: SourceForge login check
+
+# Manual, ~1 minute, no build. Tries the SourceForge login with SF_USER / SF_SSH_KEY and prints the
+# public fingerprint plus an ssh -v trace (never the private key).
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      SF_USER: ${{ secrets.SF_USER }}
+      SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
+    steps:
+      - name: Login test
+        run: |
+          set -u
+          [[ -n "$SF_USER" && -n "$SF_SSH_KEY" ]] || { echo "SF_USER or SF_SSH_KEY secret is empty"; exit 1; }
+          echo "runner IP: $(curl -fsS -m 10 https://api.ipify.org || echo unknown)"
+          mkdir -p ~/.ssh; chmod 700 ~/.ssh
+          printf '%s\n' "$SF_SSH_KEY" > ~/.ssh/sf_key; chmod 600 ~/.ssh/sf_key
+          echo "key lines: $(wc -l < ~/.ssh/sf_key), first line: $(head -n1 ~/.ssh/sf_key | cut -c1-40)"
+          if ssh-keygen -y -f ~/.ssh/sf_key > /tmp/sf_pub 2>/tmp/sf_err; then
+            echo "fingerprint: $(ssh-keygen -lf /tmp/sf_pub)"
+          else
+            echo "NOT a readable private key: $(cat /tmp/sf_err)"
+          fi
+          ssh-keyscan -T 15 frs.sourceforge.net 2>/dev/null | tee ~/.ssh/known_hosts | cut -c1-80
+          for host in frs.sourceforge.net; do
+            for try in 1 2 3; do
+              echo "== attempt $try (ssh -v)"
+              ssh -v -i ~/.ssh/sf_key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 \
+                  -o StrictHostKeyChecking=yes "$SF_USER@$host" exit 2>&1 \
+                | grep -E "^debug1: (Connecting|Remote protocol|Authentications that|Offering|Server accepts|Authentication succeeded|identity file)|Permission denied|closed|refused|timed out|banner|Welcome|Shell" | head -20
+              sleep 10
+            done
+          done
+          echo "== sftp test"
+          printf 'ls /home/frs/project\n' | sftp -i ~/.ssh/sf_key -o IdentitiesOnly=yes -o BatchMode=yes -b - "$SF_USER@frs.sourceforge.net" 2>&1 | head -10 || true
+          rm -f ~/.ssh/sf_key
