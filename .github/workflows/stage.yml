@@ -434,6 +434,12 @@ jobs:
           source blossom-ci/scripts/env.sh
           bash blossom-ci/scripts/sourceforge-upload.sh
 
+      - name: Upload to GoFile
+        if: steps.result.outputs.status == 'done'
+        run: |
+          source blossom-ci/scripts/env.sh
+          bash blossom-ci/scripts/gofile-upload.sh
+
       # The existing kitsunee02_bot token is used directly. No second bot and no
       # always-on Python polling process are started by this workflow.
       - name: Check Telegram configuration
