@@ -38,6 +38,16 @@ exec watch -n 3 -c -t python3 /usr/local/share/blossom-hud.py
 WRAP
 sudo chmod 0755 /usr/local/bin/hud && log "installed: type 'hud' in the SSH terminal." \
   || { log "could not install the hud command."; exit 0; }
+# sys-hud: static system monitor (replaces Glances on port 61208, served by start-dashboard.sh).
+if [[ -f "$HERE/bin/sys-hud" ]] && sudo install -D -m 0755 "$HERE/bin/sys-hud" /usr/local/libexec/sys-hud 2>/dev/null; then
+  cat <<WRAP2 | sudo tee /usr/local/bin/sys-hud >/dev/null
+#!/usr/bin/env bash
+[[ -r "$ENVF" ]] && . "$ENVF"
+export LANG=C.UTF-8
+exec nice -n 19 ionice -c 3 /usr/local/libexec/sys-hud "\$@"
+WRAP2
+  sudo chmod 0755 /usr/local/bin/sys-hud && log "installed sys-hud (type 'sys-hud' over SSH)."
+fi
 [[ -n "$IP" ]] || { log "no Tailscale address; not serving the web view."; exit 0; }
 if ! command -v ttyd >/dev/null 2>&1; then
   sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends -o Acquire::Retries=3 ttyd >/dev/null 2>&1 \
