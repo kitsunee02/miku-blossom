@@ -1,0 +1,53 @@
+name: Patch check (clover-16-qpr2 bpf-less)
+
+# Manual, a few minutes, no build. Fetches the real projects (AOSP android-16.0.0_r4 from googlesource, Clover forks,
+# pinned Lineage) and runs `git apply` over extras/bpf-less/ of the chosen branch, in file-name order.
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Branch holding extras/bpf-less"
+        default: clover-16-qpr2
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+          path: ci
+      - name: Fetch projects and apply patches
+        run: |
+          set -u
+          TAG=android-16.0.0_r4
+          AOSP=https://android.googlesource.com/platform
+          mkdir -p src && cd src
+          get() { # path url ref
+            local p="$1" u="$2" r="$3"
+            rm -rf "$p"; mkdir -p "$p"; git -C "$p" init -q
+            git -C "$p" remote add o "$u"
+            if git -C "$p" fetch -q --depth 1 o "$r" 2>/dev/null; then git -C "$p" checkout -q FETCH_HEAD; echo "fetched $p @ $r"
+            else echo "::warning::could not fetch $p from $u ($r)"; fi
+          }
+          get frameworks/native              https://github.com/The-Clover-Project/frameworks_native 16-qpr2
+          get packages/modules/Connectivity  https://github.com/The-Clover-Project/packages_modules_Connectivity 16-qpr2
+          get system/core                    https://github.com/The-Clover-Project/system_core 16-qpr2
+          get system/bpf                     https://github.com/LineageOS/android_system_bpf 6c5f4f865220e27cda2a9f4210023a7a10f5bafc
+          get packages/modules/DnsResolver   $AOSP/packages/modules/DnsResolver refs/tags/$TAG
+          get system/apex                    $AOSP/system/apex refs/tags/$TAG
+          get system/netd                    $AOSP/system/netd refs/tags/$TAG
+          fail=0
+          for d in ../ci/extras/bpf-less/*/ ../ci/extras/bpf-less/*/*/ ; do
+            ls "$d"*.patch >/dev/null 2>&1 || continue
+            rel="${d#../ci/extras/bpf-less/}"; rel="${rel%/}"
+            [[ -d "$rel/.git" ]] || { echo "SKIP  $rel (project missing)"; continue; }
+            echo "== $rel ($(git -C "$rel" log --oneline -1))"
+            for p in "$d"*.patch; do
+              if git -C "$rel" apply "$p" 2>/tmp/err; then echo "  OK    $(basename "$p")"
+              elif git -C "$rel" apply -C1 "$p" 2>/dev/null; then echo "  FUZZ  $(basename "$p")"
+              else echo "  FAIL  $(basename "$p")"; head -3 /tmp/err | sed 's/^/        /'; fail=1; fi
+            done
+          done
+          exit $fail
