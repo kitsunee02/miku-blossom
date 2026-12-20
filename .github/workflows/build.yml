@@ -2,11 +2,6 @@ name: Build ROM (blossom)
 run-name: Build ROM for blossom (${{ inputs.variant || 'gms' }})${{ inputs.resume_run_id && format(' (resume {0})', inputs.resume_run_id) || '' }}
 
 on:
-  push:
-    branches:
-      - clover-16-qpr2
-    paths:
-      - .github/workflows/build.yml
   workflow_dispatch:
     inputs:
       manifest_branch:
