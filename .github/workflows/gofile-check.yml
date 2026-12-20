@@ -1,0 +1,19 @@
+name: GoFile upload check
+
+# Manual, ~1 minute: uploads two small dummy files with scripts/gofile-upload.sh to see that the API works.
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload dummy files
+        run: |
+          mkdir -p /tmp/rom/release
+          head -c 5000000 /dev/urandom > /tmp/rom/release/test-rom.zip
+          echo "boot" > /tmp/rom/release/boot.img
+          ROM_ROOT=/tmp/rom bash scripts/gofile-upload.sh
+          cat /tmp/rom/gofile-links.txt
