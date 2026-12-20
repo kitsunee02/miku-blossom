@@ -5,7 +5,8 @@ Source: https://github.com/techyminati/fuck-bpf (Apache-2.0, `LICENSE.fuck-bpf`)
 
 Checked on 2026-12-20 with `git apply` in series order against the branch-16-qpr2 tips of The-Clover-Project
 `frameworks_native`, `packages_modules_Connectivity`, `system_core` and the pinned Lineage `android_system_bpf`
-(6c5f4f8). Applied cleanly, in the order of the file names. Not compiled.
+(6c5f4f8), and on a real runner (workflow `patch-check.yml` on main, run 50638739355) against all 22 patches including AOSP
+`DnsResolver`, `apex` and `netd` at android-16.0.0_r4: all 22 apply cleanly, in the order of the file names. Not compiled.
 
 | Project | Patches | State |
 |---|---|---|
@@ -14,7 +15,7 @@ Checked on 2026-12-20 with `git apply` in series order against the branch-16-qpr
 | packages/modules/Connectivity | 0013 | upstream copy fails on Clover's fork (last hunk); this copy is hand-adapted, applies after 0001-0011, 0014 applies after it |
 | system/bpf | 0002-0004 | apply |
 | system/core | 0002 | applies |
-| packages/modules/DnsResolver, system/apex, system/netd | 0001 (+0002 netd) | NOT checked (AOSP projects, android.googlesource.com is unreachable from the sandbox) |
+| packages/modules/DnsResolver, system/apex, system/netd | 0001 (+0002 netd) | apply (AOSP android-16.0.0_r4) |
 
 ## Left out on purpose
 - Connectivity 0012 (Tethering VPN toggle): does not apply, not boot related.
