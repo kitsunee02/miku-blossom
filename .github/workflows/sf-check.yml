@@ -13,6 +13,18 @@ jobs:
       SF_USER: ${{ secrets.SF_USER }}
       SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
     steps:
+      - name: Network probe (no key needed)
+        run: |
+          for h in frs.sourceforge.net web.sourceforge.net shell.sourceforge.net; do
+            echo "== $h: $(getent ahosts $h | awk '{print $1}' | sort -u | tr '\n' ' ')"
+            for i in 1 2 3; do
+              printf '  try %s: ' "$i"; timeout 12 bash -c "exec 3<>/dev/tcp/$h/22; head -c 60 <&3 | head -n1" 2>&1 | head -n1; echo
+              sleep 5
+            done
+          done
+          echo "== -4 and -6 against frs"
+          timeout 15 ssh -4 -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=10 nobody@frs.sourceforge.net exit 2>&1 | tail -2 || true
+          timeout 15 ssh -6 -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=10 nobody@frs.sourceforge.net exit 2>&1 | tail -2 || true
       - name: Login test
         run: |
           set -u
