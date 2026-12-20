@@ -1,10 +1,10 @@
-# Project Clover Android 17 (17) — Redmi 9A (blossom) CI
+# Project Clover Android 17 QPR2 (17-qpr2) — Redmi 9A (blossom) CI
 
 Staged, resumable GitHub Actions build of Project Clover for the Redmi 9A (`blossom`). This branch is created from the ROM-neutral template on `main`.
 
 | Part | Value |
 |---|---|
-| ROM manifest | `https://github.com/The-Clover-Project/manifest` branch `17` (AOSP `android-17.0.0_r1` + Lineage 24.0 and Clover repos) |
+| ROM manifest | `https://github.com/The-Clover-Project/manifest` branch `17-qpr2` (AOSP `android-17.0.0_r2`; on 2026-12-20 this manifest branch was still the bare AOSP manifest without Lineage/Clover snippets) |
 | Lunch / target | `clover_blossom-cp2a-userdebug` / `clover` (`mka clover`) (from `buildflags.txt`) |
 | Device sources | `manifests/17.0/device.xml` (device tree, sepolicy, hardware, kernel, vendor blobs) |
 | Signing | your `android_vendor_lineage-priv_keys` -> `vendor/lineage-priv/keys` + `gen_keys.py`, keys kept as encrypted `signing-keys` artifact |
@@ -87,5 +87,5 @@ Applied from `patches/17.0/fixes/` after sync, without touching your device tree
 
 Not covered: BPF programs that themselves need a newer kernel (netd/bpfloader may still fail to load them), the Rust zygote capability guard, and MindTheGapps APEXes that need EROFS. Check boot logs for those.
 
-## clover-17 status
+## clover-17-qpr2 status
 Scaffold taken from `bliss-17` (siso stop/resume, swap, partition report, SourceForge) with the Bliss-only fixes and patches removed and `12-clover-product-gen.sh` taken from `clover-16`. Device tree branch: `kitsunee02/android_device_xiaomi_blossom` `clover-17` (must exist). Never built yet: the `cp2a` release name and the Clover-specific fixes are untested. Kernel is Nadeko; the stock-kernel / BPF-less scripts stay disabled (`.sh.off`).
