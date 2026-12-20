@@ -231,3 +231,9 @@ Fix 9ee6f24 (bliss-17, clover-17): when SwapTotal>30 GB, kill only at avail<100M
 
 ## 2026-12-19 16:35 IST - shrink-swap never ran (my bug), audit
 Run 50460411084 passed the analysis (guard fix 9ee6f24) and is compiling, but the big swap was never shrunk: cfa0124 made shrink-swap.sh read $BUILD_LOG, which build-stage.sh did not export. Fixed in 9827613 (bliss-17, clover-17), dry-run tested (gate opens 3 min after ninja file + "[100% n/n] analyzing Android.bp" line + no soong_build). Harmless for the running build: the swap file is on /mnt, not on the workspace image. Audit of all scripts/fixes for variables used but never defined/exported: nothing else found (only optional overrides with defaults). clover-16 / clover-16-qpr2 do not have shrink-swap.sh and use the older mem-guard (24 GB swap, Ninja), left unchanged. Lesson: test the new gate with a fake tree before pushing, not after.
+
+## 2026-12-20 IST - HUD, retries, SourceForge, Clover 16.2 bpf
+- rom-hud / sys-hud (static Rust, fox-relay/gh-hud v0.1.0, sha256 checked) are in scripts/bin on all branches; hud-setup.sh installs them; sys-hud replaces Glances on port 61208. hud.py stays as fallback.
+- stage.yml: out-stage download now 3 attempts (run 50460411084 died at stage 3 on a GitHub artifact download). Resumed with resume_from_stage=2 as run 50526973005, finished OK.
+- SourceForge: SF_SSH_KEY was the public key (user fixed it, fingerprint SHA256:9R0AKw...). Even so frs/web/shell.sourceforge.net close the connection before the SSH banner, from runners AND from the user's laptop, so it is on SourceForge's side. User said leave it. Manual check: workflow sf-check.yml on main.
+- clover-16-qpr2: extras/bpf-less (22 fuck-bpf patches, verified on a runner with patch-check.yml run 50638739355; Connectivity 0013 hand-adapted) + fix 76-bpf-less-kernel.sh applies them and adds ro.bpf.kver_override=5.10.209. Not built. Kernel is still the manifest kernel (no stock-kernel overlay).
