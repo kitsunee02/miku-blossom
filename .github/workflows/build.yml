@@ -12,7 +12,7 @@ on:
       variant:
         description: "Build variant: vanilla, microg or gms (vanilla/microg = plain Clover, gms sets WITH_GMS via buildflags.txt)"
         type: choice
-        options: [gms]
+        options: [gms, vanilla]
         default: gms
         required: true
       lunch_target:
