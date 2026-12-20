@@ -50,8 +50,26 @@ SSH_OPTS=(-i "$KEY" -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o
 
 sftp_batch() { sftp "${SSH_OPTS[@]}" -b - "$SF_USER@$SF_HOST" 2>&1; }
 
-# Create the ROM folder and the date folder; "-" makes sftp ignore "already exists".
-out="$(printf -- '-mkdir %s\n-mkdir %s\n' "$BASE" "$DEST" | sftp_batch)" || { warn "could not log in or create folders: $(tail -n 3 <<<"$out" | tr '\n' ' ')"; rm -f "$KEY"; exit 0; }
+# Key sanity (public information only): the fingerprint must match the key added at sourceforge.net/auth/shell_services.
+if ! FP="$(ssh-keygen -y -f "$KEY" 2>/dev/null | ssh-keygen -lf - 2>/dev/null)"; then
+  warn "SF_SSH_KEY is not a readable private key (passphrase, missing line breaks or wrong text?)."; rm -f "$KEY"; exit 0
+fi
+log "using key $FP (user $SF_USER)"
+
+# Create the ROM folder and the date folder; "-" makes sftp ignore "already exists". SourceForge sometimes drops the
+# first connection, so try up to 4 times, 30 s apart. If all fail, print a verbose ssh trace (no secrets) to show why.
+ok_login=0
+for try in 1 2 3 4; do
+  if out="$(printf -- '-mkdir %s\n-mkdir %s\n' "$BASE" "$DEST" | sftp_batch)"; then ok_login=1; break; fi
+  log "login/mkdir attempt $try failed: $(tail -n 2 <<<"$out" | tr '\n' ' ')"
+  (( try < 4 )) && sleep 30
+done
+if (( ! ok_login )); then
+  warn "could not log in or create folders: $(tail -n 3 <<<"$out" | tr '\n' ' ')"
+  echo "[sourceforge] ssh -v trace:"
+  ssh -v "${SSH_OPTS[@]}" -o ConnectTimeout=20 "$SF_USER@$SF_HOST" exit 2>&1 | grep -E "^debug1: (Connecting|Authenticat|Offering|Server accepts|Will attempt|Remote protocol|Reading|identity|Authentications)|Permission denied|closed|refused|banner|kex" | head -25
+  rm -f "$KEY"; exit 0
+fi
 
 # Skip files already there with the same size.
 listing="$(printf 'ls -l %s\n' "$DEST" | sftp_batch || true)"
