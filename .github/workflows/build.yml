@@ -1,7 +1,12 @@
 name: Build ROM (blossom)
-run-name: Build ROM for blossom (${{ inputs.variant }})${{ inputs.resume_run_id && format(' (resume {0})', inputs.resume_run_id) || '' }}
+run-name: Build ROM for blossom (${{ inputs.variant || 'gms' }})${{ inputs.resume_run_id && format(' (resume {0})', inputs.resume_run_id) || '' }}
 
 on:
+  push:
+    branches:
+      - clover-16-qpr2
+    paths:
+      - .github/workflows/build.yml
   workflow_dispatch:
     inputs:
       manifest_branch:
@@ -68,7 +73,7 @@ jobs:
       manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
-      variant: ${{ inputs.variant }}
+      variant: ${{ inputs.variant || 'gms' }}
       keys_release_tag: ${{ inputs.keys_release_tag }}
       keep_git: ${{ inputs.keep_git }}
       debug_terminal: ${{ inputs.debug_terminal }}
@@ -96,7 +101,7 @@ jobs:
       manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
-      variant: ${{ inputs.variant }}
+      variant: ${{ inputs.variant || 'gms' }}
       keys_release_tag: ${{ inputs.keys_release_tag }}
       keep_git: ${{ inputs.keep_git }}
       debug_terminal: ${{ inputs.debug_terminal }}
@@ -124,7 +129,7 @@ jobs:
       manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
-      variant: ${{ inputs.variant }}
+      variant: ${{ inputs.variant || 'gms' }}
       keys_release_tag: ${{ inputs.keys_release_tag }}
       keep_git: ${{ inputs.keep_git }}
       debug_terminal: ${{ inputs.debug_terminal }}
@@ -152,7 +157,7 @@ jobs:
       manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
-      variant: ${{ inputs.variant }}
+      variant: ${{ inputs.variant || 'gms' }}
       keys_release_tag: ${{ inputs.keys_release_tag }}
       keep_git: ${{ inputs.keep_git }}
       debug_terminal: ${{ inputs.debug_terminal }}
@@ -180,7 +185,7 @@ jobs:
       manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
-      variant: ${{ inputs.variant }}
+      variant: ${{ inputs.variant || 'gms' }}
       keys_release_tag: ${{ inputs.keys_release_tag }}
       keep_git: ${{ inputs.keep_git }}
       debug_terminal: ${{ inputs.debug_terminal }}
@@ -208,7 +213,7 @@ jobs:
       manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
-      variant: ${{ inputs.variant }}
+      variant: ${{ inputs.variant || 'gms' }}
       keys_release_tag: ${{ inputs.keys_release_tag }}
       keep_git: ${{ inputs.keep_git }}
       debug_terminal: ${{ inputs.debug_terminal }}
@@ -236,7 +241,7 @@ jobs:
       manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
-      variant: ${{ inputs.variant }}
+      variant: ${{ inputs.variant || 'gms' }}
       keys_release_tag: ${{ inputs.keys_release_tag }}
       keep_git: ${{ inputs.keep_git }}
       debug_terminal: ${{ inputs.debug_terminal }}
@@ -264,7 +269,7 @@ jobs:
       manifest_branch: ${{ inputs.manifest_branch }}
       lunch_target: ${{ inputs.lunch_target }}
       build_target: ${{ inputs.build_target }}
-      variant: ${{ inputs.variant }}
+      variant: ${{ inputs.variant || 'gms' }}
       keys_release_tag: ${{ inputs.keys_release_tag }}
       keep_git: ${{ inputs.keep_git }}
       debug_terminal: ${{ inputs.debug_terminal }}
