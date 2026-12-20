@@ -39,15 +39,15 @@ jobs:
           get system/apex                    $AOSP/system/apex refs/tags/$TAG
           get system/netd                    $AOSP/system/netd refs/tags/$TAG
           fail=0
-          for d in ../ci/extras/bpf-less/*/ ../ci/extras/bpf-less/*/*/ ; do
-            ls "$d"*.patch >/dev/null 2>&1 || continue
-            rel="${d#../ci/extras/bpf-less/}"; rel="${rel%/}"
+          BASE="$GITHUB_WORKSPACE/ci/extras/bpf-less"
+          while IFS= read -r d; do
+            rel="${d#$BASE/}"
             [[ -d "$rel/.git" ]] || { echo "SKIP  $rel (project missing)"; continue; }
             echo "== $rel ($(git -C "$rel" log --oneline -1))"
-            for p in "$d"*.patch; do
+            for p in $(ls "$d"/*.patch | sort); do
               if git -C "$rel" apply "$p" 2>/tmp/err; then echo "  OK    $(basename "$p")"
               elif git -C "$rel" apply -C1 "$p" 2>/dev/null; then echo "  FUZZ  $(basename "$p")"
               else echo "  FAIL  $(basename "$p")"; head -3 /tmp/err | sed 's/^/        /'; fail=1; fi
             done
-          done
+          done < <(find "$BASE" -name '*.patch' -printf '%h\n' | sort -u)
           exit $fail
