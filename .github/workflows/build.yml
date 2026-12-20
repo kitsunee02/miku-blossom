@@ -1,7 +1,12 @@
 name: Build ROM (blossom)
-run-name: Build ROM for blossom (${{ inputs.variant }})${{ inputs.resume_run_id && format(' (resume {0})', inputs.resume_run_id) || '' }}
+run-name: Build ROM for blossom (${{ inputs.variant || 'gms' }})${{ inputs.resume_run_id && format(' (resume {0})', inputs.resume_run_id) || '' }}
 
 on:
+  push:
+    branches:
+      - clover-16-qpr2
+    paths:
+      - .github/workflows/build.yml
   workflow_dispatch:
     inputs:
       manifest_branch:
@@ -65,16 +70,16 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 1
-      manifest_branch: ${{ inputs.manifest_branch }}
-      lunch_target: ${{ inputs.lunch_target }}
-      build_target: ${{ inputs.build_target }}
-      variant: ${{ inputs.variant }}
-      keys_release_tag: ${{ inputs.keys_release_tag }}
-      keep_git: ${{ inputs.keep_git }}
-      debug_terminal: ${{ inputs.debug_terminal }}
-      resume_run_id: ${{ inputs.resume_run_id }}
-      resume_from_stage: ${{ inputs.resume_from_stage }}
-      resume_manifest_run_id: ${{ inputs.resume_manifest_run_id }}
+      manifest_branch: ${{ inputs.manifest_branch || '16-qpr2' }}
+      lunch_target: ${{ inputs.lunch_target || '' }}
+      build_target: ${{ inputs.build_target || '' }}
+      variant: ${{ inputs.variant || 'gms' }}
+      keys_release_tag: ${{ inputs.keys_release_tag || '' }}
+      keep_git: ${{ inputs.keep_git || false }}
+      debug_terminal: ${{ inputs.debug_terminal || false }}
+      resume_run_id: ${{ inputs.resume_run_id || '' }}
+      resume_from_stage: ${{ inputs.resume_from_stage || '1' }}
+      resume_manifest_run_id: ${{ inputs.resume_manifest_run_id || '' }}
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
       KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
@@ -93,16 +98,16 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 2
-      manifest_branch: ${{ inputs.manifest_branch }}
-      lunch_target: ${{ inputs.lunch_target }}
-      build_target: ${{ inputs.build_target }}
-      variant: ${{ inputs.variant }}
-      keys_release_tag: ${{ inputs.keys_release_tag }}
-      keep_git: ${{ inputs.keep_git }}
-      debug_terminal: ${{ inputs.debug_terminal }}
-      resume_run_id: ${{ inputs.resume_run_id }}
-      resume_from_stage: ${{ inputs.resume_from_stage }}
-      resume_manifest_run_id: ${{ inputs.resume_manifest_run_id }}
+      manifest_branch: ${{ inputs.manifest_branch || '16-qpr2' }}
+      lunch_target: ${{ inputs.lunch_target || '' }}
+      build_target: ${{ inputs.build_target || '' }}
+      variant: ${{ inputs.variant || 'gms' }}
+      keys_release_tag: ${{ inputs.keys_release_tag || '' }}
+      keep_git: ${{ inputs.keep_git || false }}
+      debug_terminal: ${{ inputs.debug_terminal || false }}
+      resume_run_id: ${{ inputs.resume_run_id || '' }}
+      resume_from_stage: ${{ inputs.resume_from_stage || '1' }}
+      resume_manifest_run_id: ${{ inputs.resume_manifest_run_id || '' }}
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
       KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
@@ -121,16 +126,16 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 3
-      manifest_branch: ${{ inputs.manifest_branch }}
-      lunch_target: ${{ inputs.lunch_target }}
-      build_target: ${{ inputs.build_target }}
-      variant: ${{ inputs.variant }}
-      keys_release_tag: ${{ inputs.keys_release_tag }}
-      keep_git: ${{ inputs.keep_git }}
-      debug_terminal: ${{ inputs.debug_terminal }}
-      resume_run_id: ${{ inputs.resume_run_id }}
-      resume_from_stage: ${{ inputs.resume_from_stage }}
-      resume_manifest_run_id: ${{ inputs.resume_manifest_run_id }}
+      manifest_branch: ${{ inputs.manifest_branch || '16-qpr2' }}
+      lunch_target: ${{ inputs.lunch_target || '' }}
+      build_target: ${{ inputs.build_target || '' }}
+      variant: ${{ inputs.variant || 'gms' }}
+      keys_release_tag: ${{ inputs.keys_release_tag || '' }}
+      keep_git: ${{ inputs.keep_git || false }}
+      debug_terminal: ${{ inputs.debug_terminal || false }}
+      resume_run_id: ${{ inputs.resume_run_id || '' }}
+      resume_from_stage: ${{ inputs.resume_from_stage || '1' }}
+      resume_manifest_run_id: ${{ inputs.resume_manifest_run_id || '' }}
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
       KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
@@ -149,16 +154,16 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 4
-      manifest_branch: ${{ inputs.manifest_branch }}
-      lunch_target: ${{ inputs.lunch_target }}
-      build_target: ${{ inputs.build_target }}
-      variant: ${{ inputs.variant }}
-      keys_release_tag: ${{ inputs.keys_release_tag }}
-      keep_git: ${{ inputs.keep_git }}
-      debug_terminal: ${{ inputs.debug_terminal }}
-      resume_run_id: ${{ inputs.resume_run_id }}
-      resume_from_stage: ${{ inputs.resume_from_stage }}
-      resume_manifest_run_id: ${{ inputs.resume_manifest_run_id }}
+      manifest_branch: ${{ inputs.manifest_branch || '16-qpr2' }}
+      lunch_target: ${{ inputs.lunch_target || '' }}
+      build_target: ${{ inputs.build_target || '' }}
+      variant: ${{ inputs.variant || 'gms' }}
+      keys_release_tag: ${{ inputs.keys_release_tag || '' }}
+      keep_git: ${{ inputs.keep_git || false }}
+      debug_terminal: ${{ inputs.debug_terminal || false }}
+      resume_run_id: ${{ inputs.resume_run_id || '' }}
+      resume_from_stage: ${{ inputs.resume_from_stage || '1' }}
+      resume_manifest_run_id: ${{ inputs.resume_manifest_run_id || '' }}
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
       KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
@@ -177,16 +182,16 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 5
-      manifest_branch: ${{ inputs.manifest_branch }}
-      lunch_target: ${{ inputs.lunch_target }}
-      build_target: ${{ inputs.build_target }}
-      variant: ${{ inputs.variant }}
-      keys_release_tag: ${{ inputs.keys_release_tag }}
-      keep_git: ${{ inputs.keep_git }}
-      debug_terminal: ${{ inputs.debug_terminal }}
-      resume_run_id: ${{ inputs.resume_run_id }}
-      resume_from_stage: ${{ inputs.resume_from_stage }}
-      resume_manifest_run_id: ${{ inputs.resume_manifest_run_id }}
+      manifest_branch: ${{ inputs.manifest_branch || '16-qpr2' }}
+      lunch_target: ${{ inputs.lunch_target || '' }}
+      build_target: ${{ inputs.build_target || '' }}
+      variant: ${{ inputs.variant || 'gms' }}
+      keys_release_tag: ${{ inputs.keys_release_tag || '' }}
+      keep_git: ${{ inputs.keep_git || false }}
+      debug_terminal: ${{ inputs.debug_terminal || false }}
+      resume_run_id: ${{ inputs.resume_run_id || '' }}
+      resume_from_stage: ${{ inputs.resume_from_stage || '1' }}
+      resume_manifest_run_id: ${{ inputs.resume_manifest_run_id || '' }}
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
       KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
@@ -205,16 +210,16 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 6
-      manifest_branch: ${{ inputs.manifest_branch }}
-      lunch_target: ${{ inputs.lunch_target }}
-      build_target: ${{ inputs.build_target }}
-      variant: ${{ inputs.variant }}
-      keys_release_tag: ${{ inputs.keys_release_tag }}
-      keep_git: ${{ inputs.keep_git }}
-      debug_terminal: ${{ inputs.debug_terminal }}
-      resume_run_id: ${{ inputs.resume_run_id }}
-      resume_from_stage: ${{ inputs.resume_from_stage }}
-      resume_manifest_run_id: ${{ inputs.resume_manifest_run_id }}
+      manifest_branch: ${{ inputs.manifest_branch || '16-qpr2' }}
+      lunch_target: ${{ inputs.lunch_target || '' }}
+      build_target: ${{ inputs.build_target || '' }}
+      variant: ${{ inputs.variant || 'gms' }}
+      keys_release_tag: ${{ inputs.keys_release_tag || '' }}
+      keep_git: ${{ inputs.keep_git || false }}
+      debug_terminal: ${{ inputs.debug_terminal || false }}
+      resume_run_id: ${{ inputs.resume_run_id || '' }}
+      resume_from_stage: ${{ inputs.resume_from_stage || '1' }}
+      resume_manifest_run_id: ${{ inputs.resume_manifest_run_id || '' }}
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
       KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
@@ -233,16 +238,16 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 7
-      manifest_branch: ${{ inputs.manifest_branch }}
-      lunch_target: ${{ inputs.lunch_target }}
-      build_target: ${{ inputs.build_target }}
-      variant: ${{ inputs.variant }}
-      keys_release_tag: ${{ inputs.keys_release_tag }}
-      keep_git: ${{ inputs.keep_git }}
-      debug_terminal: ${{ inputs.debug_terminal }}
-      resume_run_id: ${{ inputs.resume_run_id }}
-      resume_from_stage: ${{ inputs.resume_from_stage }}
-      resume_manifest_run_id: ${{ inputs.resume_manifest_run_id }}
+      manifest_branch: ${{ inputs.manifest_branch || '16-qpr2' }}
+      lunch_target: ${{ inputs.lunch_target || '' }}
+      build_target: ${{ inputs.build_target || '' }}
+      variant: ${{ inputs.variant || 'gms' }}
+      keys_release_tag: ${{ inputs.keys_release_tag || '' }}
+      keep_git: ${{ inputs.keep_git || false }}
+      debug_terminal: ${{ inputs.debug_terminal || false }}
+      resume_run_id: ${{ inputs.resume_run_id || '' }}
+      resume_from_stage: ${{ inputs.resume_from_stage || '1' }}
+      resume_manifest_run_id: ${{ inputs.resume_manifest_run_id || '' }}
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
       KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
@@ -261,16 +266,16 @@ jobs:
     uses: ./.github/workflows/stage.yml
     with:
       stage: 8
-      manifest_branch: ${{ inputs.manifest_branch }}
-      lunch_target: ${{ inputs.lunch_target }}
-      build_target: ${{ inputs.build_target }}
-      variant: ${{ inputs.variant }}
-      keys_release_tag: ${{ inputs.keys_release_tag }}
-      keep_git: ${{ inputs.keep_git }}
-      debug_terminal: ${{ inputs.debug_terminal }}
-      resume_run_id: ${{ inputs.resume_run_id }}
-      resume_from_stage: ${{ inputs.resume_from_stage }}
-      resume_manifest_run_id: ${{ inputs.resume_manifest_run_id }}
+      manifest_branch: ${{ inputs.manifest_branch || '16-qpr2' }}
+      lunch_target: ${{ inputs.lunch_target || '' }}
+      build_target: ${{ inputs.build_target || '' }}
+      variant: ${{ inputs.variant || 'gms' }}
+      keys_release_tag: ${{ inputs.keys_release_tag || '' }}
+      keep_git: ${{ inputs.keep_git || false }}
+      debug_terminal: ${{ inputs.debug_terminal || false }}
+      resume_run_id: ${{ inputs.resume_run_id || '' }}
+      resume_from_stage: ${{ inputs.resume_from_stage || '1' }}
+      resume_manifest_run_id: ${{ inputs.resume_manifest_run_id || '' }}
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
       KEYS_PASSPHRASE: ${{ secrets.KEYS_PASSPHRASE }}
