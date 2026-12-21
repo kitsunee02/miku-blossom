@@ -1,21 +1,12 @@
 # Build flags, one KEY=VALUE per line, exported before lunch and the build.
-# [all] applies to every build; [vanilla] / [microg] / [gms] are added on top of it for the
-# "variant" you pick when starting the workflow. Later lines win; flavor beats [all].
+# [all] applies to every build; [vanilla] is added on top of it for the variant you pick in the workflow.
 # A value you set in the workflow inputs (lunch_target, build_target) always wins over this file.
-# Android 14 / LineageOS 21 (lunch release ap2a). Lineage has no Google apps, so the three variants
-# are the same build.
+# Cherish OS Android 13: plain `lunch cherish_blossom-userdebug` + `mka bacon`. Vanilla only (no GApps variant prepared).
 
 [all]
 BUILD_USERNAME=fiyuu
 BUILD_HOSTNAME=fiyuu-blossom-ci
 BUILD_TARGET=bacon
-TARGET_RELEASE=ap2a
 
 [vanilla]
-LUNCH_TARGET=lineage_blossom-ap2a-userdebug
-
-[microg]
-LUNCH_TARGET=lineage_blossom-ap2a-userdebug
-
-[gms]
-LUNCH_TARGET=lineage_blossom-ap2a-userdebug
+LUNCH_TARGET=cherish_blossom-userdebug
