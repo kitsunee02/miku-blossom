@@ -7,6 +7,7 @@
   2023-09-23. Projects with explicit lineage-19.1 or CAF revisions in the
   upstream snippet are intentionally left unchanged.
   Generated from CherishOS/android_manifest:tiramisu/snippets/lineage.xml.
+  Exception: vibrator is held at 745ada7 (2023-08-02). Later lineage-20.0 commits (aidl soong configs) need libsoc_helper, which this tree does not provide.
 -->
 <manifest>
   <extend-project name="android_prebuilts_build-tools" path="prebuilts/build-tools" revision="a82c39b06eff0dc470221953f455a4e756dfe469" />
@@ -54,6 +55,6 @@
   <extend-project name="android_vendor_qcom_opensource_interfaces" path="vendor/qcom/opensource/interfaces" revision="5fdc2eceacf8266559314112b11f88af60e115a1" />
   <extend-project name="android_vendor_qcom_opensource_thermal-engine" path="vendor/qcom/opensource/thermal-engine" revision="0815f34094ebc952c8e1dd3619e384c7f9d1195b" />
   <extend-project name="android_vendor_qcom_opensource_usb" path="vendor/qcom/opensource/usb" revision="ff06be31f4a5a2487e5975413cfc906eacf9467b" />
-  <extend-project name="android_vendor_qcom_opensource_vibrator" path="vendor/qcom/opensource/vibrator" revision="05d2c05fc3d7337ee740a8cbff603a6ef650f25d" />
+  <extend-project name="android_vendor_qcom_opensource_vibrator" path="vendor/qcom/opensource/vibrator" revision="745ada7b1f79e4937f332eb1679324f91fc8c09e" />
   <extend-project name="android_vendor_qcom_opensource_wfd-commonsys" path="vendor/qcom/opensource/wfd-commonsys" revision="5e13b068ee96c55f67df243185353db65687f1a8" />
 </manifest>
