@@ -12,6 +12,15 @@ sudo apt-get install -y -qq --no-install-recommends \
   patchelf >/dev/null
 sudo apt-get clean
 
+# Old prebuilt tools (RenderScript clang-3289846 on Android 13 and older) are linked against
+# libncurses.so.5 / libtinfo.so.5, which Ubuntu 24.04 no longer ships. The .so.6 files work.
+LIBDIR="${NCURSES_LIBDIR:-/usr/lib/x86_64-linux-gnu}"
+for l in ncurses tinfo; do
+  if [[ ! -e "$LIBDIR/lib$l.so.5" && -e "$LIBDIR/lib$l.so.6" ]]; then
+    sudo ln -s "lib$l.so.6" "$LIBDIR/lib$l.so.5"
+  fi
+done
+
 mkdir -p "$HOME/bin"
 curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o "$HOME/bin/repo"
 chmod +x "$HOME/bin/repo"
