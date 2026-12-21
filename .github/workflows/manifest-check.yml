@@ -1,0 +1,37 @@
+name: Manifest check
+
+# Manual: clones a ROM manifest and runs `git ls-remote` for every project (all repos reachable? branches/tags exist?).
+# Optional local manifest: a repo path + file of this repository, e.g. branch + path.
+on:
+  workflow_dispatch:
+    inputs:
+      manifest_url:
+        description: "Manifest repo URL"
+        required: true
+      manifest_branch:
+        description: "Manifest branch"
+        required: true
+      local_branch:
+        description: "Branch of this repo holding manifests/<ver>/device.xml (optional)"
+        default: ""
+      local_path:
+        description: "Path of the local manifest inside that branch (optional)"
+        default: ""
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check
+        run: |
+          git clone -q --depth 1 -b "${{ inputs.manifest_branch }}" "${{ inputs.manifest_url }}" /tmp/m
+          EXTRA=()
+          if [[ -n "${{ inputs.local_branch }}" && -n "${{ inputs.local_path }}" ]]; then
+            git fetch -q origin "${{ inputs.local_branch }}"
+            git show "FETCH_HEAD:${{ inputs.local_path }}" > /tmp/local.xml
+            sed -i 's#<manifest>#<manifest>#' /tmp/local.xml
+            EXTRA=(/tmp/local.xml)
+          fi
+          python3 tools/manifest-check.py /tmp/m "${EXTRA[@]}"
