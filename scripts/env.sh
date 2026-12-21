@@ -61,3 +61,6 @@ export SKIP_ABI_CHECKS=true
 export PATH="${HOME}/bin:${PATH}"
 
 set +o allexport
+
+# prune.sh must keep this clang: Soong analysis of the 16-qpr2 tree stats it (it failed once when it was pruned).
+export CLANG_KEEP_EXTRA="clang-r547379"

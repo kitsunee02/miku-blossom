@@ -13,6 +13,9 @@ if [[ -d "$CLANG_DIR" ]]; then
     build/make/target "$CLANG_DIR/Android.bp" \
     "$ROM_VENDOR_DIR/build" "$ROM_VENDOR_DIR/config" 2>/dev/null \
     | sort -u | tr '\n' ' ')"
+  # Revisions the tree needs but no file names literally (Clover 16 QPR2: the Trusty dirgroup in
+  # prebuilts/clang/host/linux-x86/Android.bp still stats clang-r547379), set CLANG_KEEP_EXTRA in env.sh.
+  keep="$keep ${CLANG_KEEP_EXTRA:-}"
   echo "[prune] clang revisions to keep: ${keep} clang-stable"
   for dir in "$CLANG_DIR"/clang-r*; do
     [[ -d "$dir" ]] || continue
