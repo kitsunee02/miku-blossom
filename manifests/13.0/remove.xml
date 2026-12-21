@@ -1,3 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
+  <!-- Qualcomm Wi-Fi Display: its Android.mk is not guarded for non-Qualcomm boards
+       (libwfdaac_vendor needs libdisplayconfig.qti). Lineage's own default.xml
+       does not include it either; devices add it themselves. -->
+  <remove-project name="android_vendor_qcom_opensource_wfd-commonsys" />
 </manifest>

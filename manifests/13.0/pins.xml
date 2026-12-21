@@ -56,5 +56,4 @@
   <extend-project name="android_vendor_qcom_opensource_thermal-engine" path="vendor/qcom/opensource/thermal-engine" revision="0815f34094ebc952c8e1dd3619e384c7f9d1195b" />
   <extend-project name="android_vendor_qcom_opensource_usb" path="vendor/qcom/opensource/usb" revision="ff06be31f4a5a2487e5975413cfc906eacf9467b" />
   <extend-project name="android_vendor_qcom_opensource_vibrator" path="vendor/qcom/opensource/vibrator" revision="745ada7b1f79e4937f332eb1679324f91fc8c09e" />
-  <extend-project name="android_vendor_qcom_opensource_wfd-commonsys" path="vendor/qcom/opensource/wfd-commonsys" revision="5e13b068ee96c55f67df243185353db65687f1a8" />
 </manifest>
