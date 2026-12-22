@@ -1,0 +1,3 @@
+# TEMPORARY (delete after the resumed build finishes).
+# Resume of run 50871220558: device tree with the hal_fingerprint_default.te conflict fixed.
+device/xiaomi/blossom 01db02cd8274987baaf743013091017a78c9988d
