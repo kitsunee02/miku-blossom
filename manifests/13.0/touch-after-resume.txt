@@ -1,0 +1,2 @@
+# TEMPORARY (delete with pin-overrides.txt after the resumed build finishes).
+device/xiaomi/blossom/sepolicy/vendor/hal_fingerprint_default.te
