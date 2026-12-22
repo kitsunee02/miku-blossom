@@ -1,0 +1,3 @@
+# TEMPORARY (delete after the resumed build finishes).
+# Resume of run 50723744046: ContactsProvider back before the Aug-19 security commit.
+packages/providers/ContactsProvider 59be632a60c69882bf5f772e31b2a60ca68dc483
