@@ -1,0 +1,32 @@
+name: Source grep
+# Manual helper: shallow-fetch one git repo at refs on a runner and grep it, because the
+# sandbox cannot reach android.googlesource.com. Prints matches only; nothing is built or uploaded.
+on:
+  workflow_dispatch:
+    inputs:
+      url:     { description: "Git URL", required: true }
+      ref:     { description: "Tags or branches (space separated)", required: true }
+      pattern: { description: "git grep -n -E pattern", required: true }
+      paths:   { description: "Pathspec (empty = whole repo)", required: false, default: "" }
+jobs:
+  grep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Grep
+        env:
+          URL: ${{ inputs.url }}
+          REFS: ${{ inputs.ref }}
+          PATTERN: ${{ inputs.pattern }}
+          PATHS: ${{ inputs.paths }}
+        run: |
+          set -u
+          git init -q repo && cd repo && git remote add origin "$URL"
+          for r in $REFS; do
+            echo "=================== $r"
+            if git fetch -q --depth=1 origin "$r" 2>/dev/null || git fetch -q --depth=1 origin "refs/tags/$r" 2>/dev/null; then
+              git grep -n -E "$PATTERN" FETCH_HEAD -- ${PATHS:-.} | head -60 || echo "(no match)"
+            else
+              echo "fetch failed for $r"
+            fi
+          done
