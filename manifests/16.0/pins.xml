@@ -74,7 +74,7 @@
   <extend-project name="LineageOS/android_packages_modules_UprobeStats" path="packages/modules/UprobeStats" revision="5625efa2e060adb42105889c0376824572d1190c" />
   <extend-project name="LineageOS/android_packages_modules_Virtualization" path="packages/modules/Virtualization" revision="b00eb1080e007ac84f695edaca6a02ac8dc92040" />
   <extend-project name="LineageOS/android_packages_modules_Wifi" path="packages/modules/Wifi" revision="8e08d5bf50bb82fa66aab3d1e9e224dd2489955f" />
-  <extend-project name="LineageOS/android_packages_providers_ContactsProvider" path="packages/providers/ContactsProvider" revision="5e148909026a11983a9a1bfd1889798f62308b99" />
+  <extend-project name="LineageOS/android_packages_providers_ContactsProvider" path="packages/providers/ContactsProvider" revision="59be632a60c69882bf5f772e31b2a60ca68dc483" />
   <extend-project name="LineageOS/android_packages_resources_devicesettings" path="packages/resources/devicesettings" revision="e91c79901e06b1cff702d004824af620a8b2bf9c" />
   <extend-project name="LineageOS/android_packages_services_DeviceAsWebcam" path="packages/services/DeviceAsWebcam" revision="d255c45cb59f5b9e1d670ed716afce8bd3b7d909" />
   <extend-project name="LineageOS/android_prebuilts_extract-tools" path="prebuilts/extract-tools" revision="a8aabbbe42bdecba4c6d1a9e6e71fbc47de59f96" />
