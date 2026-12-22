@@ -1,0 +1,212 @@
+diff --git a/packages/SystemUI/src/com/android/systemui/RetickerAnimations.java b/packages/SystemUI/src/com/android/systemui/RetickerAnimations.java
+--- a/packages/SystemUI/src/com/android/systemui/RetickerAnimations.java
++++ b/packages/SystemUI/src/com/android/systemui/RetickerAnimations.java
+@@ -10,7 +10,17 @@
+ 
+ public class RetickerAnimations {
+ 
+-    static boolean mIsAnimatingTicker;
++    static boolean mIsAnimatingTicker;
++    private static Animator sHideAnimator;
++
++    public static void cancelHideAnimation() {
++        Animator animator = sHideAnimator;
++        sHideAnimator = null;
++
++        if (animator != null) {
++            animator.cancel();
++        }
++    }
+ 
+     public static void doBounceAnimationIn(View targetView) {
+         ObjectAnimator animator = ObjectAnimator.ofFloat(targetView, "translationY", -100, 0, 0);
+@@ -60,39 +70,103 @@
+     }
+ 
+ 
+-    public static void revealAnimation(View targetView) {
+-        int cx = targetView.getWidth() / 2;
+-        int cy = targetView.getHeight() / 2;
+-
+-        float finalRadius = (float) Math.hypot(cx, cy);
+-
+-        Animator anim = ViewAnimationUtils.createCircularReveal(targetView, cx, cy, 0f, finalRadius);
+-        anim.setInterpolator(new AccelerateDecelerateInterpolator());
+-        anim.setDuration(500);
+-
+-        anim.start();
+-        targetView.setVisibility(View.VISIBLE);
+-    }
+-
+-    public static void revealAnimationHide(View targetView, View notificationStackScroller) {
+-        int cx = targetView.getWidth() / 2;
+-        int cy = targetView.getHeight() / 2;
+-
+-        float initialRadius = (float) Math.hypot(cx, cy);
+-
+-        Animator anim = ViewAnimationUtils.createCircularReveal(targetView, cx, cy, initialRadius, 0f);
+-        anim.setInterpolator(new AccelerateDecelerateInterpolator());
+-        anim.setDuration(350);
+-        anim.start();
+-        anim.addListener(new AnimatorListenerAdapter() {
+-            @Override
+-            public void onAnimationEnd(Animator animation) {
+-                notificationStackScroller.setVisibility(View.VISIBLE);
+-                targetView.setVisibility(View.GONE);
+-                mIsAnimatingTicker = false;
+-            }
+-        });
+-    }
++    public static void revealAnimation(View targetView) {
++        // Stop any previous hide animation before showing the ticker.
++        cancelHideAnimation();
++
++        int width = targetView.getWidth();
++        int height = targetView.getHeight();
++
++        // Make the view visible before starting its animation.
++        targetView.setVisibility(View.VISIBLE);
++
++        // Avoid creating an animation for an unmeasured view.
++        if (width <= 0 || height <= 0) {
++            return;
++        }
++
++        int cx = width / 2;
++        int cy = height / 2;
++
++        float finalRadius = (float) Math.hypot(cx, cy);
++
++        Animator anim = ViewAnimationUtils.createCircularReveal(
++                targetView, cx, cy, 0f, finalRadius);
++        anim.setInterpolator(new AccelerateDecelerateInterpolator());
++        anim.setDuration(500);
++        anim.start();
++    }
++
++    public static void revealAnimationHide(
++            View targetView,
++            View notificationStackScroller) {
++
++        // Already hidden? There is no reason to create another animator.
++        if (targetView.getVisibility() != View.VISIBLE) {
++            cancelHideAnimation();
++            notificationStackScroller.setVisibility(View.VISIBLE);
++            targetView.setVisibility(View.GONE);
++            mIsAnimatingTicker = false;
++            return;
++        }
++
++        // A hide animation is already running. Do not create another one.
++        if (sHideAnimator != null && sHideAnimator.isRunning()) {
++            return;
++        }
++
++        // Clear any stale animator before creating a new one.
++        cancelHideAnimation();
++
++        int width = targetView.getWidth();
++        int height = targetView.getHeight();
++
++        // No valid dimensions: finish the dismissal immediately.
++        if (width <= 0 || height <= 0) {
++            notificationStackScroller.setVisibility(View.VISIBLE);
++            targetView.setVisibility(View.GONE);
++            mIsAnimatingTicker = false;
++            return;
++        }
++
++        int cx = width / 2;
++        int cy = height / 2;
++
++        float initialRadius = (float) Math.hypot(cx, cy);
++
++        Animator anim = ViewAnimationUtils.createCircularReveal(
++                targetView, cx, cy, initialRadius, 0f);
++        anim.setInterpolator(new AccelerateDecelerateInterpolator());
++        anim.setDuration(350);
++
++        sHideAnimator = anim;
++
++        // Register the listener before starting the animator.
++        anim.addListener(new AnimatorListenerAdapter() {
++            @Override
++            public void onAnimationEnd(Animator animation) {
++                // Ignore callbacks from an animator that has already been cancelled.
++                if (sHideAnimator != animation) {
++                    return;
++                }
++
++                sHideAnimator = null;
++
++                notificationStackScroller.setVisibility(View.VISIBLE);
++                targetView.setVisibility(View.GONE);
++                mIsAnimatingTicker = false;
++            }
++
++            @Override
++            public void onAnimationCancel(Animator animation) {
++                if (sHideAnimator == animation) {
++                    sHideAnimator = null;
++                }
++            }
++        });
++
++        anim.start();
++    }
+ 
+     public static boolean isTickerAnimating() {
+         return mIsAnimatingTicker;
+diff --git a/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java b/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java
+--- a/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java
++++ b/packages/SystemUI/src/com/android/systemui/shade/NotificationPanelViewController.java
+@@ -5573,19 +5573,36 @@
+         }
+     }
+ 
+-    protected void reTickerViewVisibility() {
+-        if (!mReTickerStatus) {
+-            reTickerDismissal();
+-            return;
+-        }
+-        mNotificationStackScroller.setVisibility(getExpandedFraction() == 0 ? View.GONE : View.VISIBLE);
+-        if (getExpandedFraction() > 0) mReTickerComeback.setVisibility(View.GONE);
+-        if (mReTickerComeback.getVisibility() == View.VISIBLE) {
+-            mReTickerComeback.getViewTreeObserver().addOnComputeInternalInsetsListener(mInsetsListener);
+-        } else {
+-            mReTickerComeback.getViewTreeObserver().removeOnComputeInternalInsetsListener(mInsetsListener);
+-        }
+-    }
++    protected void reTickerViewVisibility() {
++        if (!mReTickerStatus) {
++            // Reticker is disabled. Hide it immediately instead of
++            // starting a circular-reveal animation on every QS update.
++            RetickerAnimations.cancelHideAnimation();
++
++            mNotificationStackScroller.setVisibility(View.VISIBLE);
++            mReTickerComeback.setVisibility(View.GONE);
++
++            mReTickerComeback.getViewTreeObserver()
++                    .removeOnComputeInternalInsetsListener(mInsetsListener);
++
++            return;
++        }
++
++        mNotificationStackScroller.setVisibility(
++                getExpandedFraction() == 0 ? View.GONE : View.VISIBLE);
++
++        if (getExpandedFraction() > 0) {
++            mReTickerComeback.setVisibility(View.GONE);
++        }
++
++        if (mReTickerComeback.getVisibility() == View.VISIBLE) {
++            mReTickerComeback.getViewTreeObserver()
++                    .addOnComputeInternalInsetsListener(mInsetsListener);
++        } else {
++            mReTickerComeback.getViewTreeObserver()
++                    .removeOnComputeInternalInsetsListener(mInsetsListener);
++        }
++    }
+ 
+     public void reTickerDismissal() {
+         RetickerAnimations.revealAnimationHide(mReTickerComeback, mNotificationStackScroller);
