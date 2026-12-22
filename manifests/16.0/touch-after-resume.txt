@@ -1,0 +1,4 @@
+# TEMPORARY (delete with pin-overrides.txt after the resumed build finishes).
+packages/providers/ContactsProvider/src/com/android/providers/contacts/util/SelectionBuilder.java
+packages/providers/ContactsProvider/tests/src/com/android/providers/contacts/util/SelectionBuilderTest.java
+vendor/clover/build/tasks/build-manifest_xml.mk

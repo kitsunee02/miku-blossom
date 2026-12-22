@@ -24,6 +24,17 @@ if [[ "$RESUMED" == 1 ]]; then
   echo "[stage] setting source mtimes to the baseline timestamp"
   find . -path ./out -prune -o -path ./.repo -prune -o -print0 \
     | xargs -0 -P"$(nproc)" -n 5000 touch -h -d @946684800 -- 2>/dev/null || true
+  # TEMPORARY: files changed by pin-overrides / new fixes after the original run. Their mtime was
+  # just reset to 2000 too, which hides the change from the restored out/. Bump only these.
+  TL="$REPO_DIR/manifests/$ROM_VERSION/touch-after-resume.txt"
+  if [[ -s "$TL" ]]; then
+    n=0
+    while IFS= read -r f; do
+      f="${f%%#*}"; f="${f%"${f##*[![:space:]]}"}"
+      [[ -n "$f" && -e "$f" ]] && { touch -h -- "$f" && n=$((n + 1)); }
+    done < "$TL"
+    echo "[stage] bumped mtime of $n file(s) from touch-after-resume.txt"
+  fi
 fi
 
 NOW="$(date +%s)"
