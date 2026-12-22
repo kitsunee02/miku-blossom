@@ -1,0 +1,68 @@
+name: Extract vendor libs
+# Manual helper: pull a few files out of a finished ROM artifact's vendor image on a runner and push
+# them to branch claude-notes (dir libshim-extract/), because the sandbox cannot download artifacts.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:   { description: "Run id that holds the ROM artifact", required: true }
+      artifact: { description: "Artifact name", required: true, default: ROM-blossom-vanilla }
+      files:    { description: "Space separated paths inside the vendor image", required: true,
+                  default: "/lib/libshim_base.so /lib64/libshim_base.so /lib/libnvram.so /lib64/libnvram.so /lib/libsysenv.so" }
+permissions:
+  contents: write
+  actions: read
+jobs:
+  extract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Download artifact
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p /tmp/a && cd /tmp/a
+          gh run download "${{ inputs.run_id }}" -R "$GITHUB_REPOSITORY" -n "${{ inputs.artifact }}" -D .
+          find . -type f | head; df -h / | tail -1
+      - name: Build vendor.img
+        run: |
+          cd /tmp/a
+          Z=$(find . -name '*.zip' | head -1); echo "zip: $Z"
+          unzip -l "$Z" | grep -E 'vendor|transfer' || true
+          unzip -o -q "$Z" 'vendor.new.dat*' 'vendor.transfer.list' -d /tmp/v
+          cd /tmp/v; ls -la
+          if [ -f vendor.new.dat.br ]; then
+            node -e "const z=require('zlib'),fs=require('fs');const i=fs.createReadStream('vendor.new.dat.br'),o=fs.createWriteStream('vendor.new.dat');i.pipe(z.createBrotliDecompress()).pipe(o).on('finish',()=>console.log('brotli done'))"
+          fi
+          cat > /tmp/sdat.py <<'PY'
+          BS = 4096
+          lines = open('/tmp/v/vendor.transfer.list').read().split('\n')
+          ver = int(lines[0]); total = int(lines[1])
+          cmds = lines[4:] if ver >= 2 else lines[2:]
+          dat = open('/tmp/v/vendor.new.dat', 'rb')
+          out = open('/tmp/v/vendor.img', 'wb'); out.truncate(total * BS)
+          for c in cmds:
+              c = c.strip()
+              if not c: continue
+              name, _, rng = c.partition(' ')
+              if name != 'new': continue
+              nums = list(map(int, rng.split(',')))[1:]
+              for a, b in zip(nums[0::2], nums[1::2]):
+                  out.seek(a * BS); out.write(dat.read((b - a) * BS))
+          out.close(); print('img ok', total * BS)
+          PY
+          sed -i 's/^          //' /tmp/sdat.py
+          python3 /tmp/sdat.py
+          e2fsck -fn /tmp/v/vendor.img | tail -2 || true
+      - name: Extract files
+        run: |
+          mkdir -p out
+          for f in ${{ inputs.files }}; do
+            mkdir -p "out$(dirname "$f")"
+            debugfs -R "dump $f out$f" /tmp/v/vendor.img 2>&1 | grep -v '^debugfs' || true
+          done
+          find out -type f -exec sh -c 'echo "== $1"; sha256sum "$1"; readelf -d "$1" | grep NEEDED' _ {} \;
+      - name: Push to claude-notes
+        run: |
+          git config --global user.name "ci"; git config --global user.email "ci@users.noreply.github.com"
+          git clone -q --depth 1 --branch claude-notes "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" n
+          rm -rf n/libshim-extract; mkdir -p n/libshim-extract; cp -a out/. n/libshim-extract/
+          cd n && git add -A libshim-extract && git commit -qm "libshim-extract: vendor libs from run ${{ inputs.run_id }} [skip ci]" && git push -q origin HEAD:claude-notes
