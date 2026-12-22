@@ -28,7 +28,7 @@
 
 
   <!-- Kernel -->
-  <project name="android_kernel_xiaomi_blossom" path="device/xiaomi/blossom-kernel" remote="Fiyuu" revision="stock">
+  <project name="android_kernel_xiaomi_blossom" path="device/xiaomi/blossom-kernel" remote="Fiyuu" revision="nadeko">
     <linkfile src="headers" dest="kernel/xiaomi/blossom" />
   </project>
 
