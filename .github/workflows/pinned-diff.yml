@@ -1,0 +1,51 @@
+name: Pinned manifest diff
+
+# Manual: downloads the `pinned-manifest` artifact of two build runs and lists the projects whose revision differs.
+# Result is pushed to the claude-notes branch (pinned-diff/<a>_<b>.txt).
+on:
+  workflow_dispatch:
+    inputs:
+      run_a:
+        description: "Run id A (e.g. the good run)"
+        required: true
+      run_b:
+        description: "Run id B (e.g. the bad run)"
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  diff:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          for x in a b; do
+            id=$([ $x = a ] && echo "${{ inputs.run_a }}" || echo "${{ inputs.run_b }}")
+            mkdir -p /tmp/$x && gh run download "$id" -R "$GITHUB_REPOSITORY" -n pinned-manifest -D /tmp/$x
+          done
+          python3 - <<'PY' | tee /tmp/out.txt
+          import glob, xml.etree.ElementTree as ET
+          def load(d):
+              f = glob.glob(d + "/**/*.xml", recursive=True)[0]
+              r = ET.parse(f).getroot()
+              return {p.get("path") or p.get("name"): (p.get("name"), p.get("revision")) for p in r.iter("project")}
+          a, b = load("/tmp/a"), load("/tmp/b")
+          print("projects: A=%d B=%d" % (len(a), len(b)))
+          for k in sorted(set(a) | set(b)):
+              if a.get(k) != b.get(k):
+                  print("%-55s A=%s  B=%s" % (k, a.get(k), b.get(k)))
+          PY
+      - name: Push result
+        run: |
+          git config user.name kitsunee02-ci; git config user.email noreply@anthropic.com
+          git fetch -q origin claude-notes; git checkout -q -B claude-notes FETCH_HEAD
+          mkdir -p pinned-diff; cp /tmp/out.txt "pinned-diff/${{ inputs.run_a }}_${{ inputs.run_b }}.txt"
+          git add pinned-diff; git commit -qm "pinned-diff ${{ inputs.run_a }} vs ${{ inputs.run_b }} [skip ci]"; git push -q origin claude-notes
