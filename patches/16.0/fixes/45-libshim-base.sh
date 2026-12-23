@@ -7,25 +7,37 @@
 # and the audio HAL then crashes in a loop (boot animation forever).
 # The device tree already ships libshim_base (old-signature wrappers) and its extract-files.sh adds it
 # as NEEDED, but the blob repo is not extracted that way and the module is not installed.
-# This script: (1) installs libshim_base, (2) adds it as NEEDED to the blobs that import the symbol.
+# This script: (1) copies a prebuilt libshim_base, (2) adds it as NEEDED to the blobs that import the symbol.
 set -euo pipefail
 SRC="${SRC:-$PWD}"
 cd "$SRC"
 LIST="${TOUCH_LIST:-${ROM_ROOT:-$SRC/..}/touch-after-normalize.txt}"
 DT=device/xiaomi/blossom
 VB=vendor/xiaomi/blossom
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_DIR="${REPO_DIR:-$(cd "$HERE/../../.." && pwd)}"
 
-if [[ ! -f "$DT/libshims/Android.bp" ]] || ! grep -q 'name: "libshim_base"' "$DT/libshims/Android.bp"; then
-  echo "[libshim_base] the device tree has no libshim_base module, skipping"; exit 0
-fi
-
-# 1. install the shim
-if ! grep -Eq '(^|[[:space:]])libshim_base([[:space:]\\]|$)' "$DT/device.mk"; then
-  printf '\n# libbase compatibility for the stock MediaTek blobs (Basename/Dirname with const std::string&)\nPRODUCT_PACKAGES += libshim_base\n' >> "$DT/device.mk"
+# 1. install the shim. NOT through PRODUCT_PACKAGES: with the Soong module in the product the
+#    Soong analysis never finished (4.6 h per stage, soong_build at the memory cap). The shim is
+#    shipped as two small prebuilt .so files (built from the device tree libshims/libbase) and
+#    copied with PRODUCT_COPY_FILES instead.
+PB="$REPO_DIR/patches/16.0/prebuilt/libshim_base"
+[[ -f "$PB/lib/libshim_base.so" && -f "$PB/lib64/libshim_base.so" ]] || { echo "[libshim_base] prebuilt libs missing in $PB" >&2; exit 1; }
+for d in lib lib64; do
+  mkdir -p "$VB/proprietary/vendor/$d"
+  install -m 0644 "$PB/$d/libshim_base.so" "$VB/proprietary/vendor/$d/libshim_base.so"
+done
+if ! grep -q 'ci: libshim_base' "$DT/device.mk"; then
+  {
+    printf '\n# ci: libshim_base (libbase compatibility for the stock MediaTek blobs, Basename/Dirname with const std::string&)\n'
+    printf 'PRODUCT_COPY_FILES += \\\n'
+    printf '    vendor/xiaomi/blossom/proprietary/vendor/lib/libshim_base.so:$(TARGET_COPY_OUT_VENDOR)/lib/libshim_base.so \\\n'
+    printf '    vendor/xiaomi/blossom/proprietary/vendor/lib64/libshim_base.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libshim_base.so\n'
+  } >> "$DT/device.mk"
   echo "$DT/device.mk" >> "$LIST" 2>/dev/null || true
-  echo "[libshim_base] added to PRODUCT_PACKAGES"
+  echo "[libshim_base] copy rules added to device.mk"
 else
-  echo "[libshim_base] already in PRODUCT_PACKAGES"
+  echo "[libshim_base] copy rules already in device.mk"
 fi
 
 # 2. link the blobs to it
