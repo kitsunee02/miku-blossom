@@ -1,0 +1,5 @@
+projects: A=1138 B=1138
+device/xiaomi/blossom                                   A=('kitsunee02/android_device_xiaomi_blossom', 'e34cb5e7ec6a1eab5493096b19d44a200b8ca00c')  B=('kitsunee02/android_device_xiaomi_blossom', 'a0dbbf2d02f1c3ebb00e35f64bb3d4811da91cf6')
+device/xiaomi/blossom-kernel                            A=('android_kernel_xiaomi_blossom', '1409d3f5cde4ac42738ae326456cc63930a28704')  B=('android_kernel_xiaomi_blossom', '17dddce99568deaf9d4ec824d4519e58b16c2496')
+lineage/scripts                                         A=('LineageOS/scripts', '15cb4c1c3e9347d688505f32b1a2dfe4564cf7df')  B=('LineageOS/scripts', '0be2c54af433f4f4c73c0fff69e8fb449b3bdee0')
+packages/providers/ContactsProvider                     A=('LineageOS/android_packages_providers_ContactsProvider', '5e148909026a11983a9a1bfd1889798f62308b99')  B=('LineageOS/android_packages_providers_ContactsProvider', '59be632a60c69882bf5f772e31b2a60ca68dc483')
