@@ -7,3 +7,6 @@ device/xiaomi/blossom/device.mk
 vendor/xiaomi/blossom/proprietary/vendor/lib/libnvram.so
 vendor/xiaomi/blossom/proprietary/vendor/lib64/libnvram.so
 vendor/xiaomi/blossom/proprietary/vendor/lib/libsysenv.so
+# nadeko kernel image (only file that differs from stock) + device tree mk
+device/xiaomi/blossom-kernel/kernel
+device/xiaomi/blossom/clover_blossom.mk

@@ -1,3 +1,6 @@
 # TEMPORARY (delete after the resumed build finishes).
 # Resume of run 50723744046: ContactsProvider back before the Aug-19 security commit.
 packages/providers/ContactsProvider 59be632a60c69882bf5f772e31b2a60ca68dc483
+# nadeko kernel (stock one does not boot) + the maintainer-name commit of the device tree
+device/xiaomi/blossom-kernel 17dddce99568deaf9d4ec824d4519e58b16c2496
+device/xiaomi/blossom a0dbbf2d02f1c3ebb00e35f64bb3d4811da91cf6
