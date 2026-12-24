@@ -10,21 +10,21 @@ export ROM_VERSION="${ROM_VERSION:-17.0}"
 export DEVICE="${DEVICE:-blossom}"
 
 # ============================ EDIT FOR YOUR ROM ============================
-# BlissOS Android 17 (xylobium): lunch + the `blissify` make target. The vanilla/microg/gms
-# differences (BLISS_BUILD_VARIANT, WITH_GMS, GApps settings, lunch) live in buildflags.txt.
-ROM_NAME="BlissOS"                                   # shown in logs and release titles
-ROM_MANIFEST_URL="https://github.com/BlissRoms/stable_releases"
-ROM_BRANCH="xylobium"                                  # manifest branch or refs/tags/...
-ROM_PRODUCT="bliss_blossom"                        # product name from the device tree
-ROM_LUNCH_TARGET="bliss_blossom-cp2a-userdebug"    # exact lunch combo
-ROM_BUILD_TARGET="blissify"                           # make target (bacon, ...)
-ROM_RELEASE_PREFIX="bliss-android17-blossom"
+# Halcyon Android 17 (halcyonproject/manifest, branch 17.0): lunch + the `carthage` make target. The vanilla/gms
+# difference (WITH_GMS) lives in buildflags.txt.
+ROM_NAME="Halcyon"                                   # shown in logs and release titles
+ROM_MANIFEST_URL="https://github.com/halcyonproject/manifest"
+ROM_BRANCH="17.0"                                  # manifest branch or refs/tags/...
+ROM_PRODUCT="halcyon_blossom"                     # product name from the device tree
+ROM_LUNCH_TARGET="halcyon_blossom-cp2a-userdebug"    # exact lunch combo
+ROM_BUILD_TARGET="carthage"                          # make target (bacon, ...)
+ROM_RELEASE_PREFIX="halcyon-android17-blossom"
 ROM_ANDROID="17"                                      # shown in captions and release titles
 ROM_BUILD_USERNAME="fiyuu"
 ROM_BUILD_HOSTNAME="fiyuu-blossom-ci"
 # Path of the ROM's roomservice script, or "" when the local manifest lists everything.
 ROM_ROOMSERVICE=""
-ROM_VENDOR_DIR="vendor/bliss"                      # holds build/ and config/ (clang pruning)
+ROM_VENDOR_DIR="vendor/halcyon"                    # holds build/ and config/ (clang pruning)
 # Release signing: clone the maintainer's key repo into ROM_KEYS_DIR and run gen_keys.py (venv + pip)
 # after repo sync. All stages share one key set (stage 1 makes it, later stages restore it).
 # Needs the KEYS_PASSPHRASE repository secret. Empty ROM_KEYS_REPO = default test keys.
@@ -60,7 +60,7 @@ export USE_CCACHE=0
 export SKIP_ABI_CHECKS=true
 export PATH="${HOME}/bin:${PATH}"
 
-ROM_SF_DIR="bliss"   # SourceForge folder: /home/frs/project/$SF_PROJECT/$ROM_SF_DIR/<YYYYMMDD>/
+ROM_SF_DIR="halcyon"   # SourceForge folder: /home/frs/project/$SF_PROJECT/$ROM_SF_DIR/<YYYYMMDD>/
 SF_PROJECT="xiaomiblossom"
 export ROM_SF_DIR SF_PROJECT
 

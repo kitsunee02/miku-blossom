@@ -1,11 +1,11 @@
-# BlissOS Android 17 (xylobium) — Redmi 9A (blossom) CI
+# Halcyon Android 17 — Redmi 9A (blossom) CI
 
-Staged, resumable GitHub Actions build of BlissOS for the Redmi 9A (`blossom`). This branch is created from the ROM-neutral template on `main`.
+Staged, resumable GitHub Actions build of Halcyon for the Redmi 9A (`blossom`). This branch is created from the ROM-neutral template on `main`.
 
 | Part | Value |
 |---|---|
-| ROM manifest | `https://github.com/BlissRoms/stable_releases` branch `xylobium` |
-| Lunch / target | `bliss_blossom-cp2a-userdebug` / `blissify` (from `buildflags.txt`) |
+| ROM manifest | `https://github.com/halcyonproject/manifest` branch `17.0` |
+| Lunch / target | `halcyon_blossom-cp2a-userdebug` / `carthage` (from `buildflags.txt`) |
 | Device sources | `manifests/17.0/device.xml` (device tree, sepolicy, hardware, kernel, vendor blobs) |
 | Signing | your `android_vendor_lineage-priv_keys` -> `vendor/lineage-priv/keys` + `gen_keys.py`, keys kept as encrypted `signing-keys` artifact |
 
@@ -15,9 +15,9 @@ Workflows: `build.yml` (staged build + release), `stage.yml` (one stage), `check
 
 ## Source sync and storage
 
-The default `SYNC_GROUPS=default,-kernel-platform` excludes Bliss manifest projects tagged `kernel-platform`. This device tree sets `TARGET_FORCE_PREBUILT_KERNEL := true` and packages a prebuilt kernel, so the separate Android GKI kernel-platform source trees are not used by this device build. Override `SYNC_GROUPS` only if you intentionally switch this device to building one of those kernel trees. The sync uses four concurrent Repo jobs, stores sync logs in the runner temp directory, and stops retrying immediately on `ENOSPC`.
+The default `SYNC_GROUPS=default,-kernel-platform` is kept; the device tree packages a prebuilt kernel (`device/xiaomi/blossom-kernel`, branch `nadeko`).
 
-The `15-bliss-product.sh` fixup adds `bliss_blossom.mk` and registers `bliss_blossom-cp2a-userdebug`. The original device tree only registers `lineage_blossom`, while Bliss `breakfast blossom` requests the Bliss-prefixed product; the fixup keeps the original Lineage product intact.
+The `15-halcyon-product.sh` fixup checks that the device tree has `halcyon_blossom.mk` registered in `AndroidProducts.mk` (branch `halcyon-17` of `kitsunee02/android_device_xiaomi_blossom`, maintained by the owner) and connects the CI signing keys.
 
 The runner creates the ROM workspace before installing the full Android host dependency set, reserves 5 GiB of host disk, and does not allocate a disk swapfile during Repo sync. A small disk swapfile is attempted only after source sync/pruning, and is skipped when it would consume the host reserve. This improves the standard hosted runner's peak source space, but is not a substitute for a larger runner if the selected Bliss manifest still exceeds the available disk. Google's current Android 17 AOSP setup guide lists 400 GB free disk (250 GB checkout + 150 GB build) and 64 GB RAM for a full AOSP workstation; this filtered Bliss device build is smaller, but the stock runner's roughly 145 GB disk / 15 GB RAM is still a hard resource ceiling, not a guaranteed full-build environment.
 
@@ -27,13 +27,13 @@ The runner creates the ROM workspace before installing the full Android host dep
 
 | variant | exports | same as |
 |---|---|---|
-| `vanilla` | `BLISS_BUILD_VARIANT=vanilla` | `blissify blossom` |
-| `microg` | `BLISS_BUILD_VARIANT=microg` | `blissify -m blossom` |
-| `gms` | `BLISS_BUILD_VARIANT=gapps`, `WITH_GMS=true`, `GAPPS_ARCH=arm64` | `blissify -g blossom` |
+| `vanilla` | (nothing, WITH_GMS unset) | `lunch halcyon_blossom-cp2a-userdebug`, `carthage` |
+| `microg` | same as vanilla (Halcyon has no microG option) | same |
+| `gms` | `WITH_GMS=true` (adds vendor/gms) | same, with `WITH_GMS=true` |
 
 `buildflags.txt` is read by `scripts/env.sh` before lunch and the build. `[all]` applies to every build (username, hostname, make target), `[vanilla]`/`[microg]`/`[gms]` are added on top, and a workflow input (`lunch_target`, `build_target`) always wins. Add any flag you want as `KEY=VALUE`. Releases, artifacts and Telegram captions carry the variant name.
 
-Fixes in `patches/17.0/fixes/*.sh` have a `# scope:` line: `all` runs always, `nogms` is skipped for `gms` builds (`WITH_GMS=true` or `BLISS_BUILD_VARIANT=gapps`). A fix whose target code is missing in this Bliss version prints a warning and is skipped. `SKIP_FIXES="30 40"` skips fixes by number.
+Fixes in `patches/17.0/fixes/*.sh` have a `# scope:` line: `all` runs always, `nogms` is skipped for `gms` builds (`WITH_GMS=true` ). A fix whose target code is missing in this Halcyon version prints a warning and is skipped. `SKIP_FIXES="30 40"` skips fixes by number.
 
 ## Signing
 

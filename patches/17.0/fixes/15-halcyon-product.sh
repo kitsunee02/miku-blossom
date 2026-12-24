@@ -1,7 +1,7 @@
 
 #!/usr/bin/env bash
 # scope: all
-# Validate the Bliss-specific blossom tree and connect CI signing keys.
+# Validate the Halcyon-specific blossom tree and connect CI signing keys.
 set -euo pipefail
 
 python3 -I - <<'PY'
@@ -10,13 +10,13 @@ from pathlib import Path
 
 root = Path("device/xiaomi/blossom")
 products = root / "AndroidProducts.mk"
-product = root / "bliss_blossom.mk"
+product = root / "halcyon_blossom.mk"
 device = root / "device.mk"
 
 for path in (products, product, device):
     if not path.is_file():
         raise SystemExit(
-            f"::error::Required Bliss blossom file is missing: {path}"
+            f"::error::Required Halcyon blossom file is missing: {path}"
         )
 
 product_text = product.read_text(encoding="utf-8")
@@ -24,7 +24,7 @@ products_text = products.read_text(encoding="utf-8")
 
 # Verify the actual product rather than assuming it is Lineage-branded.
 required = {
-    "PRODUCT_NAME": "bliss_blossom",
+    "PRODUCT_NAME": "halcyon_blossom",
     "PRODUCT_DEVICE": "blossom",
 }
 
@@ -35,22 +35,15 @@ for key, expected in required.items():
             f"::error::{product} does not define {key} := {expected}"
         )
 
-if "vendor/bliss/config/common_full_phone.mk" not in product_text:
+if "vendor/halcyon/" not in product_text:
+    print("::warning::halcyon_blossom.mk does not inherit anything from vendor/halcyon")
+
+if "halcyon_blossom.mk" not in products_text:
     raise SystemExit(
-        f"::error::{product} does not inherit Bliss common phone configuration"
+        f"::error::{products} does not register halcyon_blossom.mk"
     )
 
-if "$(LOCAL_DIR)/bliss_blossom.mk" not in products_text:
-    raise SystemExit(
-        f"::error::{products} does not register bliss_blossom.mk"
-    )
-
-if "bliss_blossom-userdebug" not in products_text:
-    raise SystemExit(
-        f"::error::{products} does not register a Bliss userdebug lunch choice"
-    )
-
-print("[fixups] verified existing Bliss blossom product")
+print("[fixups] verified existing Halcyon blossom product")
 
 # sign-keys.sh generates this file in ROM_KEYS_DIR.
 # The device tree currently includes vendor/private/keys/keys.mk,

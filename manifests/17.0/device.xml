@@ -1,21 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
-  
+
   <!-- Remotes -->
   	<remote name="gh" fetch="https://github.com" />
   	<remote name="cg" fetch="https://codeberg.org" />
 
-  <!-- Device Trees -->
-	<project name="kitsunee02/android_device_xiaomi_blossom" path="device/xiaomi/blossom" remote="gh" revision="bliss17" />
+  <!-- Device Trees (branch halcyon-17 is maintained by the owner) -->
+	<project name="kitsunee02/android_device_xiaomi_blossom" path="device/xiaomi/blossom" remote="gh" revision="halcyon-17" />
 
-  <!-- SELinux policies -->
+  <!-- SELinux policies (device/lineage/sepolicy already comes from the Halcyon manifest) -->
 	<project name="Jayedkhan800/android_device_mediatek_sepolicy_vndr" path="device/mediatek/sepolicy_vndr" remote="gh" revision="17.0" />
 
-	<project name="LineageOS/android_device_lineage_sepolicy"
-	           path="device/lineage/sepolicy"
-	           remote="gh"
-	           revision="1c531321822c6bf283f8aae6acac6ec23d520996" />
-	             
   <!-- Hardware Supports -->
     <project path="hardware/mediatek" name="Jayedkhan800/android_hardware_mediatek" remote="gh" revision="17.0" />
 
