@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# DISABLED: shipping libshim_base.so (module or copied file) made the Soong analysis hang for hours (tests 2026-12-23/24). Patching the blobs alone is fine. Use the flashable Clover-nvram-fix zip after the ROM instead.
 # scope: all
 # Android 16 changed android::base::Basename() (and Dirname/WriteStringToFd) to take std::string_view.
 # The stock MediaTek blobs (libnvram.so, libsysenv.so) still import the old const std::string&
