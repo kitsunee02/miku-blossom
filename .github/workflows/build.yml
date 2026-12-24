@@ -10,9 +10,9 @@ on:
         default: "17.0"
         required: true
       variant:
-        description: "Build variant: vanilla, microg or gms (gms sets WITH_GMS via buildflags.txt; vanilla/microg = plain Halcyon)"
+        description: "Build variant (Halcyon is vanilla only; flash a gapps zip afterwards, the partition reserve leaves room for it)"
         type: choice
-        options: [vanilla, microg, gms]
+        options: [vanilla]
         default: vanilla
         required: true
       lunch_target:

@@ -1,7 +1,6 @@
 # Build flags, one KEY=VALUE per line.
-# [all] applies to every build; [vanilla] / [microg] / [gms] are added on top.
-# Workflow inputs override values set here.
-# Halcyon only knows vanilla and gms (WITH_GMS=true adds vendor/gms and the Google apps); microg = vanilla.
+# [all] applies to every build; [vanilla] is added on top. Workflow inputs override values set here.
+# Halcyon is built vanilla only (the Google set does not fit the blossom super partition).
 
 [all]
 BUILD_USERNAME=fiyuu
@@ -11,8 +10,3 @@ TARGET_RELEASE=cp2a
 LUNCH_TARGET=halcyon_blossom-cp2a-userdebug
 
 [vanilla]
-
-[microg]
-
-[gms]
-WITH_GMS=true

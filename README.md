@@ -21,15 +21,13 @@ The `15-halcyon-product.sh` fixup checks that the device tree has `halcyon_bloss
 
 The runner creates the ROM workspace before installing the full Android host dependency set, reserves 5 GiB of host disk, and does not allocate a disk swapfile during Repo sync. A small disk swapfile is attempted only after source sync/pruning, and is skipped when it would consume the host reserve. This improves the standard hosted runner's peak source space, but is not a substitute for a larger runner if the selected Bliss manifest still exceeds the available disk. Google's current Android 17 AOSP setup guide lists 400 GB free disk (250 GB checkout + 150 GB build) and 64 GB RAM for a full AOSP workstation; this filtered Bliss device build is smaller, but the stock runner's roughly 145 GB disk / 15 GB RAM is still a hard resource ceiling, not a guaranteed full-build environment.
 
-## Variants (vanilla / microg / gms)
+## Variants (vanilla only)
 
 **Build ROM** has a `variant` choice. `buildflags.txt` maps it to what the device tree would otherwise need:
 
 | variant | exports | same as |
 |---|---|---|
 | `vanilla` | (nothing, WITH_GMS unset) | `lunch halcyon_blossom-cp2a-userdebug`, `carthage` |
-| `microg` | same as vanilla (Halcyon has no microG option) | same |
-| `gms` | `WITH_GMS=true` (adds vendor/gms) | same, with `WITH_GMS=true` |
 
 `buildflags.txt` is read by `scripts/env.sh` before lunch and the build. `[all]` applies to every build (username, hostname, make target), `[vanilla]`/`[microg]`/`[gms]` are added on top, and a workflow input (`lunch_target`, `build_target`) always wins. Add any flag you want as `KEY=VALUE`. Releases, artifacts and Telegram captions carry the variant name.
 
