@@ -12,6 +12,7 @@ TARGET_RELEASE=cp2a
 LUNCH_TARGET=clover_blossom-cp2a-userdebug
 
 [vanilla]
+WITH_GMS=false
 
 [microg]
 
