@@ -13,6 +13,7 @@ BUILD_TARGET=clover
 LUNCH_TARGET=clover_blossom-bp4a-userdebug
 
 [vanilla]
+WITH_GMS=false
 
 [microg]
 
