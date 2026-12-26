@@ -1,5 +1,16 @@
 # Project Clover Android 17 QPR2 (17-qpr2) — Redmi 9A (blossom) CI
 
+> **Status:** parked
+>
+> | | |
+> |---|---|
+> | Releases | none |
+> | Actions history | no build runs (counted 2026-12-26; wall-clock, failed and cancelled runs included) |
+>
+> Android 17 QPR2 base.
+>
+> Back to the [overview](../../tree/main).
+
 Staged, resumable GitHub Actions build of Project Clover for the Redmi 9A (`blossom`). This branch is created from the ROM-neutral template on `main`.
 
 | Part | Value |
