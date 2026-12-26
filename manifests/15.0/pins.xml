@@ -101,7 +101,6 @@
   <extend-project name="LineageOS/android_tools_extract-utils" path="tools/extract-utils" revision="c136949d11d22f905c5fe7926e9afb8aba841884" />
   <extend-project name="LineageOS/android_vendor_codeaurora_telephony" path="vendor/codeaurora/telephony" revision="a27a138671ea56c98fb364de8454fbd7764db3ca" />
   <extend-project name="LineageOS/android_vendor_qcom_opensource_audio-hal_st-hal" path="vendor/qcom/opensource/audio-hal/st-hal" revision="9077c0b8c6c6197d0c57ffafbb438adbd532685b" />
-  <extend-project name="LineageOS/android_vendor_qcom_opensource_audio-hal_st-hal-ar" path="vendor/qcom/opensource/audio-hal/st-hal-ar" revision="7eb6ed7699a13a93754f2ae8e4d9ee5fb22b9285" />
   <extend-project name="LineageOS/android_vendor_qcom_opensource_bluetooth-commonsys-intf" path="vendor/qcom/opensource/commonsys-intf/bluetooth" revision="eeba1c752225d9cc7a35eaee333f6fbf7be22890" />
   <extend-project name="LineageOS/android_vendor_qcom_opensource_display-commonsys-intf" path="vendor/qcom/opensource/commonsys-intf/display" revision="6f18a90694c402c1c60ac656735811f9b7a1b475" />
   <extend-project name="LineageOS/android_vendor_qcom_opensource_display-commonsys" path="vendor/qcom/opensource/commonsys/display" revision="d2bfc3b38d6342106894f50da728b52ba35f4b25" />
