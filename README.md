@@ -1,57 +1,62 @@
-# Redmi 9A (blossom) ROM CI — template
+# miku-blossom
 
-Staged, resumable GitHub Actions build for the Redmi 9A (`blossom`). **`main` is a ROM-neutral template.** Each ROM lives on its own branch created from it.
+*One phone, a lot of CI minutes, and the last word on it.*
 
-## Branches
+This repository is where a Redmi 9A (`blossom`, MT6765, 2 GB of RAM and a very small super partition) got ROMs it was never meant to run: BlissOS, Project Clover, PixelOS, Cherish, HsinOS and more, built on free GitHub runners in resumable stages.
 
-| Branch | Purpose |
+It is wrapping up now. This page is the summary: what was built, how long it took, and where everything lives.
+
+## By the numbers
+
+Snapshot taken 2026-12-26, counted from the Actions history of this repository (wall-clock time of the workflow runs, so failed and cancelled runs count too).
+
+| | |
 |---|---|
-| `main` | this template (no ROM-specific settings) |
-| `hsin` | HsinOS build config (separate branch; older layout) |
-| `bliss-15` | BlissOS (Voyager) build config |
+| First workflow run | 2026-11-25 |
+| ROM builds started | 157 finished runs (29 succeeded, 91 failed, 37 cancelled) |
+| ROM build time | about 544 hours of runner wall-clock (about 219 hours of it in the runs that succeeded) |
+| Configuration checks | 320 runs, about 108 hours |
+| Releases published | 30 |
+| ROMs and versions with a branch | 15 (see below) |
 
-## Starting a new ROM branch
+Builds that were still running or not yet started are not in these numbers: BlissOS 17 vanilla was in stage 5, and BlissOS 15 and Project Clover 15 were waiting for their configuration checks.
 
-1. `git checkout -b <rom> main`
-2. Edit the block marked **EDIT FOR YOUR ROM** in `scripts/env.sh`: ROM name, manifest URL and branch, product, lunch combo, make target, release prefix, vendor dir, optional roomservice and extra exports.
-3. Put the device sources in `manifests/15.0/device.xml` (device tree, vendor blobs, kernel, sepolicy, HALs). Use `remove.xml` / `trim.list` only if you need them.
-4. Add source fixups to `patches/15.0/fixups.sh` (or `*.patch` files per project, or files under `overrides/15.0/` copied over the tree). Record each fix in the ROM's ledger and never use `ALLOW_MISSING_DEPENDENCIES`.
-5. Run **Check ROM configuration** (`m nothing`), fix what it reports, then run **Build ROM**.
+## The ROMs
 
-Workflow inputs for manifest branch, lunch combo and make target are optional overrides; blank uses `scripts/env.sh`.
+Each ROM lives on its own branch. Its README says how it is set up, what was built and what to know before flashing.
 
-## Workflows
+| Branch | ROM | Android | Releases | State |
+|---|---|---|---|---|
+| [`bliss-14`](../../tree/bliss-14) | BlissOS (universe) | 14 | 5 (4 vanilla, 1 gms) | built |
+| [`bliss-15`](../../tree/bliss-15) | BlissOS (voyager) | 15 | 1 | built once, refreshed for a vanilla rebuild |
+| [`bliss-16`](../../tree/bliss-16) | BlissOS (waterlily) | 16 | 0 | configured, not built |
+| [`bliss-16-qpr2`](../../tree/bliss-16-qpr2) | BlissOS (waterlily-qpr2) | 16 QPR2 | 0 | configured, not built |
+| [`bliss-17`](../../tree/bliss-17) | BlissOS (xylobium) | 17 | 4 (vanilla) | built, vanilla only |
+| [`clover-15-qpr2`](../../tree/clover-15-qpr2) | Project Clover | 15 QPR2 | 0 | configured, GMS only, not built yet |
+| [`clover-16`](../../tree/clover-16) | Project Clover | 16 QPR1 | 1 (gms) | built |
+| [`clover-16-qpr2`](../../tree/clover-16-qpr2) | Project Clover | 16 QPR2 | 6 (4 gms, 2 vanilla) | built, the most worked-on branch |
+| [`clover-17`](../../tree/clover-17), [`clover-17-qpr2`](../../tree/clover-17-qpr2) | Project Clover | 17 | 0 | parked |
+| [`halcyon-17`](../../tree/halcyon-17) | Halcyon | 17 | 0 | configured, vanilla only, not built |
+| [`pixel-14`](../../tree/pixel-14) | PixelOS | 14 | 8 (7 gms, 1 vanilla) | built |
+| [`cherish-13`](../../tree/cherish-13) | Cherish OS | 13 | 2 (gms) | built |
+| [`hsin`](../../tree/hsin) | HsinOS | 15 | 2 | built (older layout) |
+| [`lineage-21`](../../tree/lineage-21), [`lilith-14`](../../tree/lilith-14) | LineageOS / Lilith | 14 | 0 | configured, not built |
 
-- `build.yml`: full staged build, artifact and GitHub Release (title and tag come from `ROM_NAME` / `ROM_RELEASE_PREFIX`).
-- `stage.yml`: reusable stage; restores `out/`, syncs the pinned revisions, builds until its time budget ends, hands `out/` to the next stage.
-- `check.yml`: sync, patches, lunch, `m nothing` only.
-- `diag.yml`: report source and `.repo` disk usage.
+`claude-notes` holds the running log (`CI-NOTES.md`) of every problem hit along the way and how it was fixed. It is the place to look first when something breaks.
 
-Fixes to the CI itself (resume logic, keep-going builds, packing `out/` on failure) belong on `main`; merge `main` into the ROM branches afterwards.
+## What this phone taught
 
-## Why the stages work
+- **Space is the limit, not CPU.** The super partition is 4604 MiB. Android 16 and 17 with a full Google package do not fit, which is why the newer ROMs are vanilla builds and a gapps zip is flashed afterwards.
+- **Clover defaults to GMS.** On Clover 16 the `vanilla` variant must pass `WITH_GMS=false`. Two early releases named "vanilla" were really GMS builds.
+- **Old vendor blobs meet new libc++.** Android 16 broke `libnvram` and `libsysenv`; shipping the shim library through the build made Soong analysis hang, so it is flashed from recovery instead.
+- **A 15 GB runner is tight.** Soong analysis and R8 jobs hit the memory cap, so stages are resumable and `out/` is carried between runners.
 
-Each GitHub-hosted runner is temporary. A later stage re-syncs the exact commits recorded in `pinned.xml`, restores the previous `out/`, sets source mtimes to a fixed old timestamp and continues the same make target. `out/` is compressed with zstd and split into 1.9 GB chunks for artifact upload (3-day retention). A failed or timed-out stage also uploads `out/`, so a resume run can continue from it (`resume_run_id`, `resume_from_stage`, `resume_manifest_run_id`).
+## Reusing it
 
-## Telegram delivery (existing kitsunee02_bot)
+`main` stays a ROM-neutral template: staged, resumable builds, a pinned manifest per run, a release with checksums and the signing keys, and Telegram delivery. [`docs/TEMPLATE.md`](docs/TEMPLATE.md) explains how to start a ROM branch from it.
 
-When a build stage finishes the ROM, that same stage runner publishes the GitHub Release and then sends the ROM to Telegram. No permanent server, Tailscale connection, or second bot is used. The Python `bot.py` polling process is not started; the workflow uses the existing `kitsunee02_bot` token directly.
+## Thanks
 
-Add these repository Actions secrets:
+To the ROM teams (BlissOS, Project Clover, PixelOS, Cherish, HsinOS, LineageOS, Halcyon), to the people whose blossom trees, blobs, kernels and HALs made this possible (Jayedkhan800, HaiKito18, AsTechpro20, the crDroid and Lineage maintainers), and to everyone who flashed these and reported what broke.
 
-| Secret | Value |
-|---|---|
-| `TELEGRAM_BOT_TOKEN` | The existing token from `kitsunee02_bot` / BotFather |
-| `TELEGRAM_CHAT_ID` | Numeric ID of the target Telegram group |
-| `TELEGRAM_API_ID` | Your Telegram API ID from `my.telegram.org` |
-| `TELEGRAM_API_HASH` | Your Telegram API hash from `my.telegram.org` |
-| `BOT_REPO_READ_TOKEN` | Fine-grained GitHub token with **Contents: Read-only** access to `kitsunee02_bot` (the repository is private and contains the existing `telegram-bot-api` executable) |
-
-The upload step starts the existing Local Bot API executable temporarily on the build runner, sends the ROM with the build history, workflow URL, start/finish timestamps, and elapsed workflow runtime in the ROM message caption, then sends `boot.img`. (If a release has both a ROM zip and a byte-identical `*-ota.zip`, only the ROM zip is sent.) Encrypted `*-keys.7z` files are never sent. If a stage fails, available compiler/Soong/diagnostic logs are packaged as `error-stage-N.zip` and sent instead; if no log files exist, no error file is sent.
-
-The uploader uses the existing manual uploader's conservative `1,950,000,000` byte per-part size. Larger files are split into numbered parts. The temporary Local Bot API logs the same bot out before the runner exits so a later workflow run can use the token from its own temporary runner.
-
-**One-time Bot API migration:** Telegram requires a bot to be logged out from the hosted Bot API before its first use on a Local Bot API server. If this bot has not already been migrated, run `python3 scripts/logout-hosted.py` from the `kitsuneee02_bot` checkout using its existing `config.env`. If it was previously authenticated on a different Local Bot API server, call `logOut` on that old local endpoint before switching. Do not run the hosted logout on every build.
-
-The workflow uses the existing private `kitsuneee02_bot` repository's `telegram-bot-api` binary, so `BOT_REPO_READ_TOKEN` is needed only to fetch that executable. Telegram upload failures do not fail the ROM compilation/release job; they are reported in the Actions log.
-
+Built and maintained by fiyuu (`kitsunee02`), with a lot of help from Claude.
