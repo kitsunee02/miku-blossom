@@ -17,7 +17,7 @@ Snapshot taken 2026-12-26, counted from the Actions history of this repository (
 | ROM build time | about 544 hours of runner wall-clock (about 219 hours of it in the runs that succeeded) |
 | Configuration checks | 320 runs, about 108 hours |
 | Releases published | 30 |
-| ROMs and versions with a branch | 15 (see below) |
+| ROM branches | 16 (see below) |
 
 Builds that were still running or not yet started are not in these numbers: BlissOS 17 vanilla was in stage 5, and BlissOS 15 and Project Clover 15 were waiting for their configuration checks.
 
@@ -46,7 +46,7 @@ Each ROM lives on its own branch. Its README says how it is set up, what was bui
 
 ## What this phone taught
 
-- **Space is the limit, not CPU.** The super partition is 4604 MiB. Android 16 and 17 with a full Google package do not fit, which is why the newer ROMs are vanilla builds and a gapps zip is flashed afterwards.
+- **Space is the limit, not CPU.** The super partition is 4604 MiB. A full Google package on Android 16 and 17 was too tight to trust (the GMS fit test on BlissOS 17 never got past a memory kill), so the newer ROMs are built vanilla and a gapps zip is flashed afterwards.
 - **Clover defaults to GMS.** On Clover 16 the `vanilla` variant must pass `WITH_GMS=false`. Two early releases named "vanilla" were really GMS builds.
 - **Old vendor blobs meet new libc++.** Android 16 broke `libnvram` and `libsysenv`; shipping the shim library through the build made Soong analysis hang, so it is flashed from recovery instead.
 - **A 15 GB runner is tight.** Soong analysis and R8 jobs hit the memory cap, so stages are resumable and `out/` is carried between runners.
