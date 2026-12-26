@@ -1,5 +1,16 @@
 # BlissOS Android 14 (universe) — Redmi 9A (blossom) CI
 
+> **Status:** built
+>
+> | | |
+> |---|---|
+> | Releases | 5 releases (4 vanilla, 1 gms) |
+> | Actions history | 21 build runs, 5 succeeded, about 74 h (counted 2026-12-26; wall-clock, failed and cancelled runs included) |
+>
+> The first Bliss branch that produced a working set of builds. Variants vanilla, microg and gms exist here.
+>
+> Back to the [overview](../../tree/main).
+
 Staged, resumable GitHub Actions build of BlissOS for the Redmi 9A (`blossom`).
 
 | Part | Value |
