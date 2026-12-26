@@ -5,6 +5,10 @@
   <remote name="Fiyuu" fetch="https://github.com/kitsunee02" />
   <remote name="gh" fetch="https://github.com" />
 
+  <!-- Clover ships its own device/mediatek/sepolicy_vndr; remove it before our lineage-22 one below takes the path
+       (repo reads files in order and rejects a duplicate path as soon as the second project is parsed). -->
+  <remove-project name="device_mediatek_sepolicy_vndr" />
+
   <!-- Device tree: kitsunee02/device_xiaomi_blossom, branch clover-15 (Lineage-style, CI derives clover_blossom.mk from lineage_blossom.mk, fix 12) -->
   <project name="device_xiaomi_blossom" path="device/xiaomi/blossom" remote="Fiyuu" revision="clover-15" />
 
