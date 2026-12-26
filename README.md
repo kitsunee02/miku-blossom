@@ -1,5 +1,16 @@
 # Halcyon Android 17 — Redmi 9A (blossom) CI
 
+> **Status:** configured, not built
+>
+> | | |
+> |---|---|
+> | Releases | none |
+> | Actions history | no build runs (counted 2026-12-26; wall-clock, failed and cancelled runs included) |
+>
+> Vanilla only, built on the Bliss 17 setup. Needs the device tree branch `halcyon-17`.
+>
+> Back to the [overview](../../tree/main).
+
 Staged, resumable GitHub Actions build of Halcyon for the Redmi 9A (`blossom`). This branch is created from the ROM-neutral template on `main`.
 
 | Part | Value |
