@@ -1,5 +1,16 @@
 # Project Clover Android 16 QPR2 (16-qpr2) — Redmi 9A (blossom) CI
 
+> **Status:** built, the most worked-on branch
+>
+> | | |
+> |---|---|
+> | Releases | 6 releases (4 gms, 2 labelled vanilla) |
+> | Actions history | 14 build runs, 4 succeeded, about 78 h (counted 2026-12-26; wall-clock, failed and cancelled runs included) |
+>
+> Uses the nadeko kernel (the stock one does not boot). `WITH_GMS=false` makes the vanilla variant; the first release labelled vanilla was really a GMS build because Clover defaults `WITH_GMS` to true. libnvram needs a shim on Android 16: shipping it through the build hangs Soong, so fix 45 is disabled and a flashable zip is used from recovery.
+>
+> Back to the [overview](../../tree/main).
+
 Staged, resumable GitHub Actions build of Project Clover for the Redmi 9A (`blossom`). This branch is created from the ROM-neutral template on `main`.
 
 | Part | Value |
