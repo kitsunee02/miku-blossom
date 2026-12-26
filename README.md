@@ -1,5 +1,16 @@
 # BlissOS Android 17 (xylobium) — Redmi 9A (blossom) CI
 
+> **Status:** built, vanilla only
+>
+> | | |
+> |---|---|
+> | Releases | 4 releases (vanilla) |
+> | Actions history | 39 build runs, 4 succeeded, about 154 h (counted 2026-12-26; wall-clock, failed and cancelled runs included) |
+>
+> The most iterated branch. Uses the nadeko kernel, a partition-reserve fix so a gapps zip fits afterwards, and no status-bar/QS hiding patches. A GMS fit test was stopped by a memory kill in stage 4, so gms is not offered going forward.
+>
+> Back to the [overview](../../tree/main).
+
 Staged, resumable GitHub Actions build of BlissOS for the Redmi 9A (`blossom`). This branch is created from the ROM-neutral template on `main`.
 
 | Part | Value |
