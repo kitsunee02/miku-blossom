@@ -6,6 +6,10 @@ This repository is where a Redmi 9A (`blossom`, MT6765, 2 GB of RAM and a very s
 
 It is wrapping up now. This page is the summary: what was built, how long it took, and where everything lives.
 
+## Where to download
+
+> **Do not flash a ROM just because it has a GitHub release here.** The 30 releases are raw CI output, and many of them are test builds that were never booted or were later replaced. Flash only the ROMs that were released on Telegram ([t.me/realmashes](https://t.me/realmashes)) or on [relay-point.vercel.app](https://relay-point.vercel.app/).
+
 ## By the numbers
 
 Snapshot taken 2026-12-26, counted from the Actions history of this repository (wall-clock time of the workflow runs, so failed and cancelled runs count too).
@@ -16,7 +20,7 @@ Snapshot taken 2026-12-26, counted from the Actions history of this repository (
 | ROM builds started | 157 finished runs (29 succeeded, 91 failed, 37 cancelled) |
 | ROM build time | about 544 hours of runner wall-clock (about 219 hours of it in the runs that succeeded) |
 | Configuration checks | 320 runs, about 108 hours |
-| Releases published | 30 |
+| GitHub releases published | 30 (CI builds, see the note below) |
 | ROM branches | 16 (see below) |
 
 Builds that were still running or not yet started are not in these numbers: BlissOS 17 vanilla was in stage 5, and Project Clover 15, the last ROM, was waiting for its configuration check.
