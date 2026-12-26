@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Optional CI-only <remove-project> entries. Keep empty unless needed:
-     Soong parses every Android.bp, so removing a project can break module lookups. -->
+<!-- CI-only <remove-project> entries. Soong parses every Android.bp, so removing a project can break module
+     lookups; only remove what our device.xml replaces. -->
 <manifest>
+  <!-- Clover ships its own device/mediatek/sepolicy_vndr; the blossom tree needs the lineage-22 one from device.xml. -->
+  <remove-project name="device_mediatek_sepolicy_vndr" />
 </manifest>
-
