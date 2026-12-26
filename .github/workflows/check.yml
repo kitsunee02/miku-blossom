@@ -18,8 +18,8 @@ on:
       variant:
         description: "Build variant to check"
         type: choice
-        options: [vanilla, microg, gms]
-        default: vanilla
+        options: [gms]
+        default: gms
         required: false
       lunch_target:
         description: "Full lunch combo override (blank = default from scripts/env.sh)"
@@ -49,7 +49,7 @@ jobs:
       MANIFEST_BRANCH: ${{ inputs.manifest_branch }}
       LUNCH_TARGET: ${{ inputs.lunch_target }}
       BUILD_TARGET: nothing
-      BUILD_FLAVOR: ${{ inputs.variant || 'vanilla' }}
+      BUILD_FLAVOR: ${{ inputs.variant || 'gms' }}
       KEEP_GIT: "0"
     steps:
       - uses: actions/checkout@v7
