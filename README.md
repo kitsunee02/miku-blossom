@@ -1,5 +1,16 @@
 # Project Clover Android 15 QPR2 (15-qpr2) — Redmi 9A (blossom) CI
 
+> **Status:** configured, not built yet
+>
+> | | |
+> |---|---|
+> | Releases | none |
+> | Actions history | not built (counted 2026-12-26; wall-clock, failed and cancelled runs included) |
+>
+> Clover 15 always includes `vendor/gms` (no `WITH_GMS` switch), so GMS is the only variant. The device tree is `device_xiaomi_blossom` branch `clover-15` and the kernel is the stock one.
+>
+> Back to the [overview](../../tree/main).
+
 Staged, resumable GitHub Actions build of Project Clover for the Redmi 9A (`blossom`). This branch is created from the ROM-neutral template on `main`.
 
 | Part | Value |
