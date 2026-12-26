@@ -1,4 +1,15 @@
-# BlissOS Android 14 (universe) — Redmi 9A (blossom) CI
+# PixelOS Android 14 (fourteen) — Redmi 9A (blossom) CI
+
+> **Status:** built
+>
+> | | |
+> |---|---|
+> | Releases | 8 releases (7 gms, 1 vanilla) |
+> | Actions history | 15 build runs, 8 succeeded, about 87 h (counted 2026-12-26; wall-clock, failed and cancelled runs included) |
+>
+> PixelOS Android 14 (`fourteen`). The best success rate of the branches.
+>
+> Back to the [overview](../../tree/main).
 
 Staged, resumable GitHub Actions build of BlissOS for the Redmi 9A (`blossom`).
 
