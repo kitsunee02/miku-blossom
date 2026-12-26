@@ -25,4 +25,4 @@
     <linkfile src="headers" dest="kernel/xiaomi/blossom" />
   </project>
 
-</manifest>
+<!-- config check -->
