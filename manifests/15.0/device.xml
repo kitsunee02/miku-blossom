@@ -9,6 +9,10 @@
        (repo reads files in order and rejects a duplicate path as soon as the second project is parsed). -->
   <remove-project name="device_mediatek_sepolicy_vndr" />
 
+  <!-- Qualcomm lanai audio HAL: Lineage tags it groups="qcom,lanai-audio" but the default group still syncs it, and its
+       Android.mk needs libar-pal from an unsynced Qualcomm tree, which breaks legacy Make parsing on MTK. -->
+  <remove-project name="LineageOS/android_vendor_qcom_opensource_audio-hal_st-hal-ar" />
+
   <!-- Device tree: kitsunee02/device_xiaomi_blossom, branch clover-15 (Lineage-style, CI derives clover_blossom.mk from lineage_blossom.mk, fix 12) -->
   <project name="device_xiaomi_blossom" path="device/xiaomi/blossom" remote="Fiyuu" revision="clover-15" />
 
