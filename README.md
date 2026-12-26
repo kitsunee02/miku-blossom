@@ -1,6 +1,6 @@
 # BlissOS Android 15 (voyager) — Redmi 9A (blossom) CI
 
-> **Status:** built once; refreshed for a vanilla rebuild
+> **Status:** built once, then dropped (no rebuild planned)
 >
 > | | |
 > |---|---|
