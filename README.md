@@ -1,5 +1,16 @@
 # BlissOS Android 15 (voyager) — Redmi 9A (blossom) CI
 
+> **Status:** built once; refreshed for a vanilla rebuild
+>
+> | | |
+> |---|---|
+> | Releases | 1 release (2026-11-30) |
+> | Actions history | 18 build runs, 1 succeeded, about 31 h (counted 2026-12-26; wall-clock, failed and cancelled runs included) |
+>
+> The branch now uses the current CI scripts. The `voyager` manifest has no GApps, FOSS or microG packages, so only vanilla is offered.
+>
+> Back to the [overview](../../tree/main).
+
 Staged, resumable GitHub Actions build of BlissOS for the Redmi 9A (`blossom`). This branch is created from the ROM-neutral template on `main`.
 
 | Part | Value |
