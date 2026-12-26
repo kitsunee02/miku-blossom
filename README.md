@@ -1,5 +1,16 @@
 # Project Clover Android 16 QPR1 (16-qpr1) — Redmi 9A (blossom) CI
 
+> **Status:** built
+>
+> | | |
+> |---|---|
+> | Releases | 1 release (gms) |
+> | Actions history | 5 build runs, 1 succeeded, about 37 h (counted 2026-12-26; wall-clock, failed and cancelled runs included) |
+>
+> Android 16 QPR1. GMS only, no vanilla variant.
+>
+> Back to the [overview](../../tree/main).
+
 Staged, resumable GitHub Actions build of Project Clover for the Redmi 9A (`blossom`). This branch is created from the ROM-neutral template on `main`.
 
 | Part | Value |
