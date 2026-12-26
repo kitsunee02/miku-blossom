@@ -10,9 +10,9 @@ on:
         default: "voyager"
         required: true
       variant:
-        description: "Build variant: vanilla, microg or gms (sets BLISS_BUILD_VARIANT / WITH_GMS / GApps via buildflags.txt)"
+        description: "Build variant (voyager has no GApps, FOSS or microG packages, so vanilla only)"
         type: choice
-        options: [vanilla, microg, gms]
+        options: [vanilla]
         default: vanilla
         required: true
       lunch_target:

@@ -13,19 +13,11 @@ ROM identity (name, manifest, release prefix, keys) is in the **EDIT FOR YOUR RO
 
 Workflows: `build.yml` (staged build + release), `stage.yml` (one stage), `check.yml` (`m nothing`), `diag.yml` (disk usage). Run **Check ROM configuration** first, then **Build ROM**. CI-level fixes go on `main` and are merged into this branch.
 
-## Variants (vanilla / microg / gms)
+## Variants
 
-**Build ROM** has a `variant` choice. `buildflags.txt` maps it to what the device tree would otherwise need:
+Vanilla only. The `voyager` manifest has no `vendor/gapps`, `vendor/foss` or microG project, so `BLISS_BUILD_VARIANT=gapps|foss|microg` would only rename the zip. Flash a gapps package afterwards if you want Google apps.
 
-| variant | exports | same as |
-|---|---|---|
-| `vanilla` | `BLISS_BUILD_VARIANT=vanilla` | `blissify blossom` |
-| `microg` | `BLISS_BUILD_VARIANT=microg` | `blissify -m blossom` |
-| `gms` | `BLISS_BUILD_VARIANT=gapps`, `WITH_GMS=true`, GApps vars (see `buildflags.txt`) | `blissify -g blossom` |
-
-`buildflags.txt` is read by `scripts/env.sh` before lunch and the build. `[all]` applies to every build (username, hostname, make target), `[vanilla]`/`[microg]`/`[gms]` are added on top, and a workflow input (`lunch_target`, `build_target`) always wins. Add any flag you want as `KEY=VALUE`. Releases, artifacts and Telegram captions carry the variant name.
-
-Fixes in `patches/15.0/fixes/*.sh` have a `# scope:` line: `all` runs always, `nogms` is skipped for `gms` builds (`WITH_GMS=true` or `BLISS_BUILD_VARIANT=gapps`). A fix whose target code is missing in this Bliss version prints a warning and is skipped. `SKIP_FIXES="30 40"` skips fixes by number.
+`buildflags.txt` is read by `scripts/env.sh` before lunch and the build (`[all]` for every build, `[vanilla]` on top; a workflow input `lunch_target` / `build_target` always wins). Fixes in `patches/15.0/fixes/*.sh` have a `# scope:` line; `SKIP_FIXES="30 40"` skips fixes by number.
 
 ## Signing
 
