@@ -1,5 +1,16 @@
 # HsinOS Android 15 — Redmi 9A (blossom) CI
 
+> **Status:** built (older layout)
+>
+> | | |
+> |---|---|
+> | Releases | 2 releases |
+> | Actions history | built under the HsinOS workflow (counted 2026-12-26; wall-clock, failed and cancelled runs included) |
+>
+> The first ROM here, so its layout differs from the later branches.
+>
+> Back to the [overview](../../tree/main).
+
 A device-specific, staged GitHub Actions build setup adapted from `kilib1k/crdroid-ice` for the HsinOS Android 15 manifest and the blossom local manifest.
 
 ## Source configuration
