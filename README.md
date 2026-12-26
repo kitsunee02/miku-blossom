@@ -19,7 +19,7 @@ Snapshot taken 2026-12-26, counted from the Actions history of this repository (
 | Releases published | 30 |
 | ROM branches | 16 (see below) |
 
-Builds that were still running or not yet started are not in these numbers: BlissOS 17 vanilla was in stage 5, and BlissOS 15 and Project Clover 15 were waiting for their configuration checks.
+Builds that were still running or not yet started are not in these numbers: BlissOS 17 vanilla was in stage 5, and Project Clover 15, the last ROM, was waiting for its configuration check.
 
 ## The ROMs
 
@@ -28,7 +28,7 @@ Each ROM lives on its own branch. Its README says how it is set up, what was bui
 | Branch | ROM | Android | Releases | State |
 |---|---|---|---|---|
 | [`bliss-14`](../../tree/bliss-14) | BlissOS (universe) | 14 | 5 (4 vanilla, 1 gms) | built |
-| [`bliss-15`](../../tree/bliss-15) | BlissOS (voyager) | 15 | 1 | built once, refreshed for a vanilla rebuild |
+| [`bliss-15`](../../tree/bliss-15) | BlissOS (voyager) | 15 | 1 | built once, then dropped (no rebuild planned) |
 | [`bliss-16`](../../tree/bliss-16) | BlissOS (waterlily) | 16 | 0 | configured, not built |
 | [`bliss-16-qpr2`](../../tree/bliss-16-qpr2) | BlissOS (waterlily-qpr2) | 16 QPR2 | 0 | configured, not built |
 | [`bliss-17`](../../tree/bliss-17) | BlissOS (xylobium) | 17 | 4 (vanilla) | built, vanilla only |
