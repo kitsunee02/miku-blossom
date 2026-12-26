@@ -7,12 +7,12 @@ on:
       manifest_branch:
         description: "Clover manifest branch or tag"
         type: string
-        default: "16-qpr2"
+        default: "15-qpr2"
         required: true
       variant:
-        description: "Build variant: vanilla, microg or gms (vanilla/microg = plain Clover, gms sets WITH_GMS via buildflags.txt)"
+        description: "Build variant (Clover 15 always includes vendor/gms, so it is GMS only)"
         type: choice
-        options: [gms, vanilla]
+        options: [gms]
         default: gms
         required: true
       lunch_target:

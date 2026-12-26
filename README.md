@@ -1,22 +1,22 @@
-# Project Clover Android 16 QPR2 (16-qpr2) — Redmi 9A (blossom) CI
+# Project Clover Android 15 QPR2 (15-qpr2) — Redmi 9A (blossom) CI
 
 Staged, resumable GitHub Actions build of Project Clover for the Redmi 9A (`blossom`). This branch is created from the ROM-neutral template on `main`.
 
 | Part | Value |
 |---|---|
-| ROM manifest | `https://github.com/The-Clover-Project/manifest` branch `16-qpr2` (AOSP `android-16.0.0_r4` + Lineage 23.2 and Clover repos) |
-| Lunch / target | `clover_blossom-bp4a-userdebug` / `clover` (`mka clover`), from `buildflags.txt` |
-| Device sources | `manifests/16.0/device.xml`: device tree `kitsunee02/android_device_xiaomi_blossom` branch `clover-16`, sepolicy, MiuiCamera, hardware, kernel headers, vendor blobs (same set as `kitsunee02/local_manifests` branch `a16-cvr`) |
-| Product | `clover_blossom` ships in the device tree; fix 12 only generates it from `lineage_blossom` if a tree lacks it |
+| ROM manifest | `https://github.com/The-Clover-Project/manifest` branch `15-qpr2` (AOSP `android-15.0.0_r36` + Lineage 22.2 and Clover repos) |
+| Lunch / target | `clover_blossom-ap4a-userdebug` / `clover` (`mka clover`), from `buildflags.txt` |
+| Device sources | `manifests/15.0/device.xml`: device tree `kitsunee02/device_xiaomi_blossom` branch `clover-15`, sepolicy (lineage-22), MiuiCamera, hardware/mediatek (lineage-22.2), stock kernel headers, vendor blobs (lineage-22.2) |
+| Product | The device tree is Lineage-style; fix 12 generates `clover_blossom` from `lineage_blossom` |
 | Signing | your `android_vendor_lineage-priv_keys` -> `vendor/lineage-priv/keys` + `gen_keys.py` (your dt includes `vendor/lineage-priv/keys/keys.mk` itself); keys kept as encrypted `signing-keys` artifact |
 
 ROM identity (name, manifest, release prefix, keys) is in the **EDIT FOR YOUR ROM** block of `scripts/env.sh`.
 
 Workflows: `build.yml` (staged build + release), `stage.yml` (one stage), `check.yml` (`m nothing`), `diag.yml` (disk usage). Run **Check ROM configuration** first, then **Build ROM**. CI-level fixes go on `main` and are merged into this branch.
 
-## Variants (vanilla / gms)
+## Variants
 
-`buildflags.txt` maps the workflow `variant` input: `vanilla` = plain Clover, `gms` = `WITH_GMS=true` (`vendor/gms` is in the Clover manifest). Clover has no microg mode, so `microg` builds like `vanilla`.
+Clover 15 includes `vendor/gms` unconditionally (no `WITH_GMS` switch), so there is one variant: `gms`. `manifests/15.0/pins.xml` pins the LineageOS-sourced projects (lineage-22.2) to 2025-06-16, the last Clover frameworks/base commit.
 
 ## Signing
 
