@@ -1,5 +1,16 @@
 # BlissOS Android 16 (refs/tags/v19.1-stable-waterlily) — Redmi 9A (blossom) CI
 
+> **Status:** configured, never built
+>
+> | | |
+> |---|---|
+> | Releases | none |
+> | Actions history | no build runs (counted 2026-12-26; wall-clock, failed and cancelled runs included) |
+>
+> Pinned to the `v19.1-stable-waterlily` tag.
+>
+> Back to the [overview](../../tree/main).
+
 Staged, resumable GitHub Actions build of BlissOS for the Redmi 9A (`blossom`). This branch is created from the ROM-neutral template on `main`.
 
 | Part | Value |
