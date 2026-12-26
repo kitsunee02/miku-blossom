@@ -1,4 +1,15 @@
-# Redmi 9A (blossom) ROM CI — template
+# Lilith Android 14 (lilith) — Redmi 9A (blossom) CI
+
+> **Status:** configured, never built
+>
+> | | |
+> |---|---|
+> | Releases | none |
+> | Actions history | no build runs (counted 2026-12-26; wall-clock, failed and cancelled runs included) |
+>
+> Lilith (Cherish-based) Android 14.
+>
+> Back to the [overview](../../tree/main).
 
 Staged, resumable GitHub Actions build for the Redmi 9A (`blossom`). **`main` is a ROM-neutral template.** Each ROM lives on its own branch created from it.
 
