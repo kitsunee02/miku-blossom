@@ -1,5 +1,16 @@
 # LineageOS 21 (lineage-21) - blossom CI
 
+> **Status:** configured, never built
+>
+> | | |
+> |---|---|
+> | Releases | none |
+> | Actions history | no build runs (counted 2026-12-26; wall-clock, failed and cancelled runs included) |
+>
+> LineageOS 21 (Android 14).
+>
+> Back to the [overview](../../tree/main).
+
 Plain LineageOS 21 (`LineageOS/android` `lineage-21.0`, product `lineage_blossom`, target `bacon`).
 Nothing is pinned and the device tree repo is not edited for CI: tree changes are made at build time by
 `patches/14.0/fixes/*.sh` (05 device tree edits, 10 soong go env, 20 sepolicy iso9660, 50 build-manifest,
