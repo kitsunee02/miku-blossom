@@ -1,0 +1,2 @@
+# TEMPORARY (delete after the resumed build finishes): files changed since the original run.
+packages/apps/Settings/res/values/clover_strings.xml
