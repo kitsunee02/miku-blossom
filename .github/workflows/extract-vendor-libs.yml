@@ -59,10 +59,12 @@ jobs:
             mkdir -p "out$(dirname "$f")"
             debugfs -R "dump $f out$f" /tmp/v/vendor.img 2>&1 | grep -v '^debugfs' || true
           done
+          debugfs -R "ls -l /lib64" /tmp/v/vendor.img > out/ls-vendor-lib64.txt 2>&1 || true
+          debugfs -R "ls -l /lib" /tmp/v/vendor.img > out/ls-vendor-lib.txt 2>&1 || true
           find out -type f -exec sh -c 'echo "== $1"; sha256sum "$1"; readelf -d "$1" | grep NEEDED' _ {} \;
       - name: Push to claude-notes
         run: |
           git config --global user.name "ci"; git config --global user.email "ci@users.noreply.github.com"
           git clone -q --depth 1 --branch claude-notes "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" n
-          rm -rf n/libshim-extract; mkdir -p n/libshim-extract; cp -a out/. n/libshim-extract/
+          D="libshim-extract/run-${{ inputs.run_id }}"; rm -rf "n/$D"; mkdir -p "n/$D"; cp -a out/. "n/$D/"
           cd n && git add -A libshim-extract && git commit -qm "libshim-extract: vendor libs from run ${{ inputs.run_id }} [skip ci]" && git push -q origin HEAD:claude-notes
