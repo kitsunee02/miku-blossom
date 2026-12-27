@@ -1,4 +1,4 @@
-# Project Clover Android 15 QPR2 (15-qpr2) — Redmi 9A (blossom) CI
+# Project Clover Android 15 QPR1 (15-qpr1) — Redmi 9A (blossom) CI
 
 > **Status:** configured, not built yet
 >
@@ -15,7 +15,7 @@ Staged, resumable GitHub Actions build of Project Clover for the Redmi 9A (`blos
 
 | Part | Value |
 |---|---|
-| ROM manifest | `https://github.com/The-Clover-Project/manifest` branch `15-qpr2` (AOSP `android-15.0.0_r36` + Lineage 22.2 and Clover repos) |
+| ROM manifest | `https://github.com/The-Clover-Project/manifest` branch `15-qpr1` (AOSP `android-15.0.0_r17` + Lineage 22.1 and Clover repos) |
 | Lunch / target | `clover_blossom-ap4a-userdebug` / `clover` (`mka clover`), from `buildflags.txt` |
 | Device sources | `manifests/15.0/device.xml`: device tree `kitsunee02/device_xiaomi_blossom` branch `clover-15`, sepolicy (lineage-22), MiuiCamera, hardware/mediatek (lineage-22.2), stock kernel headers, vendor blobs (lineage-22.2) |
 | Product | The device tree is Lineage-style; fix 12 generates `clover_blossom` from `lineage_blossom` |
@@ -27,7 +27,7 @@ Workflows: `build.yml` (staged build + release), `stage.yml` (one stage), `check
 
 ## Variants
 
-Clover 15 includes `vendor/gms` unconditionally (no `WITH_GMS` switch), so there is one variant: `gms`. `manifests/15.0/pins.xml` pins the LineageOS-sourced projects (lineage-22.2) to 2025-06-16, the last Clover frameworks/base commit.
+Clover 15 includes `vendor/gms` unconditionally (no `WITH_GMS` switch), so there is one variant: `gms`. `manifests/15.0/pins.xml` pins the LineageOS-sourced projects (lineage-22.1) to 2025-02-27, the last Clover frameworks/base commit.
 
 ## Signing
 

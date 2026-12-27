@@ -7,7 +7,7 @@ on:
       manifest_branch:
         description: "Clover manifest branch or tag"
         type: string
-        default: "15-qpr2"
+        default: "15-qpr1"
         required: true
       variant:
         description: "Build variant (Clover 15 always includes vendor/gms, so it is GMS only)"
