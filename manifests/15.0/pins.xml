@@ -68,7 +68,7 @@
   <extend-project name="LineageOS/android_hardware_samsung_nfc" path="hardware/samsung/nfc" revision="61bc89fa5fb6b6c3fa47f99f9aaf6cf7967fc061" />
   <extend-project name="LineageOS/android_hardware_st_nfc" path="hardware/st/nfc" revision="dff6898a52b3e69d7a9192fc171795b02c9eb843" />
   <extend-project name="LineageOS/android_kernel_configs" path="kernel/configs" revision="a39f43330d4c03ff0cb009051617e46438fcf967" />
-  <extend-project name="LineageOS/android_packages_apps_Aperture" path="packages/apps/Aperture" revision="cca046fc7756bd55dc2d3f71d09a86988d1dc6ad" />
+  <extend-project name="LineageOS/android_packages_apps_Aperture" path="packages/apps/Aperture" revision="82e69efc711f364378ecade0e8cc9ad045e8075f" />
   <extend-project name="LineageOS/android_packages_apps_EmergencyInfo" path="packages/apps/EmergencyInfo" revision="1abe444c49a5185300c36ab9720b039cb3e48dd3" />
   <extend-project name="LineageOS/android_packages_apps_FMRadio" path="packages/apps/FMRadio" revision="168f373fc91867f70d5b0657b47bddc298a44501" />
   <extend-project name="LineageOS/android_packages_modules_Bluetooth" path="packages/modules/Bluetooth" revision="c2414be0f423b5c018644ab0e7169deba265ccd9" />
