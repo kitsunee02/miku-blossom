@@ -13,6 +13,11 @@
        Android.mk needs libar-pal from an unsynced Qualcomm tree, which breaks legacy Make parsing on MTK. -->
   <remove-project name="LineageOS/android_vendor_qcom_opensource_audio-hal_st-hal-ar" />
 
+  <!-- Clover's 15-qpr1 manifest tracks vendor_gms on a branch that does not exist (vendor_gms only has 16*);
+       the QPR1 GMS package lives in vendor_gms_15-qpr1. -->
+  <remove-project name="vendor_gms" />
+  <project name="vendor_gms_15-qpr1" path="vendor/gms" remote="clover-gitlab" revision="15-qpr1" clone-depth="1" />
+
   <!-- Device tree: kitsunee02/device_xiaomi_blossom, branch clover-15 (Lineage-style, CI derives clover_blossom.mk from lineage_blossom.mk, fix 12) -->
   <project name="device_xiaomi_blossom" path="device/xiaomi/blossom" remote="Fiyuu" revision="clover-15" />
 
