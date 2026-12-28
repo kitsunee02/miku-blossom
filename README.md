@@ -7,7 +7,7 @@
 > | Releases | none |
 > | Actions history | not built |
 >
-> RisingOS uses a forked `vendor/lineage`, so the device tree builds as plain `lineage_blossom` (no generated product). `vanilla` = no Google apps, `microg` = `WITH_MICROG=true`, `gms` = `WITH_GMS=true` (vendor/gms comes from Codeberg, branch `vic`). The device tree is `device_xiaomi_blossom` branch `rising-15` and the kernel is the stock one.
+> RisingOS uses a forked `vendor/lineage`, so the device tree builds as plain `lineage_blossom` (no generated product). `vanilla` = no Google apps, `microg` = `WITH_MICROG=true`, `gms` = `WITH_GMS=true` (vendor/gms comes from Codeberg, branch `vic`). The device tree is `device_xiaomi_blossom` branch `rising-15` (until it exists the manifest uses `lineage-22.2`) and the kernel is the stock one.
 >
 > Back to the [overview](../../tree/main).
 
