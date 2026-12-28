@@ -28,7 +28,7 @@ Workflows: `build.yml` (staged build + release), `stage.yml` (one stage), `check
 
 The default `SYNC_GROUPS=default,-kernel-platform` is kept; the device tree packages a prebuilt kernel (`device/xiaomi/blossom-kernel`, branch `nadeko`).
 
-The `15-halcyon-product.sh` fixup checks that the device tree has `halcyon_blossom.mk` registered in `AndroidProducts.mk` (branch `halcyon-17` of `kitsunee02/android_device_xiaomi_blossom`, maintained by the owner) and connects the CI signing keys.
+The `15-avium-product.sh` fixup checks that the device tree registers `lineage_blossom.mk` in `AndroidProducts.mk` (branch `avium-17.2` of `kitsunee02/android_device_xiaomi_blossom`, maintained by the owner) and connects the CI signing keys.
 
 The runner creates the ROM workspace before installing the full Android host dependency set, reserves 5 GiB of host disk, and does not allocate a disk swapfile during Repo sync. A small disk swapfile is attempted only after source sync/pruning, and is skipped when it would consume the host reserve. This improves the standard hosted runner's peak source space, but is not a substitute for a larger runner if the selected Bliss manifest still exceeds the available disk. Google's current Android 17 AOSP setup guide lists 400 GB free disk (250 GB checkout + 150 GB build) and 64 GB RAM for a full AOSP workstation; this filtered Bliss device build is smaller, but the stock runner's roughly 145 GB disk / 15 GB RAM is still a hard resource ceiling, not a guaranteed full-build environment.
 
@@ -38,11 +38,11 @@ The runner creates the ROM workspace before installing the full Android host dep
 
 | variant | exports | same as |
 |---|---|---|
-| `vanilla` | (nothing, WITH_GMS unset) | `lunch halcyon_blossom-cp2a-userdebug`, `carthage` |
+| `vanilla` | `WITH_GMS=false` | `lunch lineage_blossom-cp4a-userdebug`, `bacon` |
 
 `buildflags.txt` is read by `scripts/env.sh` before lunch and the build. `[all]` applies to every build (username, hostname, make target), `[vanilla]`/`[microg]`/`[gms]` are added on top, and a workflow input (`lunch_target`, `build_target`) always wins. Add any flag you want as `KEY=VALUE`. Releases, artifacts and Telegram captions carry the variant name.
 
-Fixes in `patches/17.0/fixes/*.sh` have a `# scope:` line: `all` runs always, `nogms` is skipped for `gms` builds (`WITH_GMS=true` ). A fix whose target code is missing in this Halcyon version prints a warning and is skipped. `SKIP_FIXES="30 40"` skips fixes by number.
+Fixes in `patches/17.0/fixes/*.sh` have a `# scope:` line: `all` runs always, `nogms` is skipped for `gms` builds (`WITH_GMS=true` ). A fix whose target code is missing in this Avium version prints a warning and is skipped. `SKIP_FIXES="30 40"` skips fixes by number.
 
 ## Signing
 
