@@ -5,21 +5,13 @@
   <remote name="Fiyuu" fetch="https://github.com/kitsunee02" />
   <remote name="gh" fetch="https://github.com" />
 
-  <!-- Clover ships its own device/mediatek/sepolicy_vndr; remove it before our lineage-22 one below takes the path
-       (repo reads files in order and rejects a duplicate path as soon as the second project is parsed). -->
-  <remove-project name="device_mediatek_sepolicy_vndr" />
-
-  <!-- Qualcomm lanai audio HAL: Lineage tags it groups="qcom,lanai-audio" but the default group still syncs it, and its
-       Android.mk needs libar-pal from an unsynced Qualcomm tree, which breaks legacy Make parsing on MTK. -->
+  <!-- Projects of the VoltageOS manifest that clash with ours: the Qualcomm lanai audio HAL (st-hal-ar) breaks legacy Make
+       parsing on MTK.
+       Removes must come before the project that takes the path (repo reads files in order). -->
   <remove-project name="LineageOS/android_vendor_qcom_opensource_audio-hal_st-hal-ar" />
 
-  <!-- Clover's 15-qpr1 manifest tracks vendor_gms on a branch that does not exist (vendor_gms only has 16*);
-       the QPR1 GMS package lives in vendor_gms_15-qpr1. -->
-  <remove-project name="vendor_gms" />
-  <project name="vendor_gms_15-qpr1" path="vendor/gms" remote="clover-gitlab" revision="15-qpr1" clone-depth="1" />
-
-  <!-- Device tree: kitsunee02/device_xiaomi_blossom, branch clover-15 (Lineage-style, CI derives clover_blossom.mk from lineage_blossom.mk, fix 12) -->
-  <project name="device_xiaomi_blossom" path="device/xiaomi/blossom" remote="Fiyuu" revision="clover-15" />
+  <!-- Device tree: kitsunee02/device_xiaomi_blossom, branch voltage-15 -->
+  <project name="device_xiaomi_blossom" path="device/xiaomi/blossom" remote="Fiyuu" revision="voltage-15" />
 
   <!-- SELinux policies -->
   <project name="android_device_mediatek_sepolicy_vndr" path="device/mediatek/sepolicy_vndr" remote="Fiyuu" revision="lineage-22" />

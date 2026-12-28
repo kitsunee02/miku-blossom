@@ -1,15 +1,14 @@
 # Build flags, one KEY=VALUE per line, exported before lunch and the build.
-# [all] applies to every build; [gms] is added on top. A value you set in the workflow inputs
-# (lunch_target, build_target) always wins over this file.
-# Project Clover 15-qpr1: `lunch clover_blossom-ap4a-userdebug` + `mka clover`.
-# Clover 15 inherits vendor/gms unconditionally (vendor/clover/config/common.mk), there is no
-# WITH_GMS switch, so every build is a GMS build and gms is the only variant.
+# [all] applies to every build; [vanilla] is added on top of it for the
+# "variant" you pick when starting the workflow. Later lines win; flavor beats [all].
+# A value you set in the workflow inputs (lunch_target, build_target) always wins over this file.
+# VoltageOS (15-qpr2): `lunch voltage_blossom-bp1a-userdebug` + `mka bacon`.
+# VoltageOS has no GApps or microG in its manifest, so vanilla is the only variant.
 
 [all]
 BUILD_USERNAME=fiyuu
 BUILD_HOSTNAME=fiyuu-blossom-ci
-BUILD_TARGET=clover
-LUNCH_TARGET=clover_blossom-ap4a-userdebug
+BUILD_TARGET=bacon
+LUNCH_TARGET=voltage_blossom-bp1a-userdebug
 
-[gms]
-WITH_GMS=true
+[vanilla]
