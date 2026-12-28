@@ -18,7 +18,8 @@ old = "python3 .repo/repo/repo manifest -o - -r"
 new = "cat .repo/build-manifest-pinned.xml"
 files = [p for p in src.glob("vendor/*/build/tasks/build-manifest_xml.mk")]
 if not files:
-    raise SystemExit("::error::build-manifest_xml.mk not found under vendor/*/build/tasks")
+    print("[fixups] no build-manifest_xml.mk in this ROM (Avium has none), nothing to patch")
+    raise SystemExit(0)
 for f in files:
     t = f.read_text(encoding="utf-8")
     if new in t:
