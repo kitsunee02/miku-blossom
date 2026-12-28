@@ -29,13 +29,14 @@ ROM_VENDOR_DIR="vendor/voltage"                      # holds build/ and config/ 
 # Release signing: clone the maintainer's key repo into ROM_KEYS_DIR and run gen_keys.py (venv + pip)
 # after repo sync. All stages share one key set (stage 1 makes it, later stages restore it).
 # Needs the KEYS_PASSPHRASE repository secret. Empty ROM_KEYS_REPO = default test keys.
-ROM_KEYS_REPO="https://github.com/kitsunee02/android_vendor_lineage-priv_keys"
-ROM_KEYS_DIR="vendor/lineage-priv/keys"
+ROM_KEYS_REPO="https://github.com/VoltageOS/vendor_voltage-priv_keys"
+ROM_KEYS_DIR="vendor/voltage-priv/keys"
+ROM_KEYS_GEN="keys.sh"                  # Voltage key template: ./keys.sh (default for other ROMs: gen_keys.py)
 # Extra exports as "KEY=value KEY2=value" (a caller's value wins), e.g. a build variant.
 ROM_EXPORTS=""
 # ===========================================================================
 
-export ROM_SF_DIR SF_PROJECT ROM_NAME ROM_ANDROID ROM_RELEASE_PREFIX ROM_ROOMSERVICE ROM_VENDOR_DIR ROM_KEYS_REPO ROM_KEYS_DIR
+export ROM_KEYS_GEN ROM_SF_DIR SF_PROJECT ROM_NAME ROM_ANDROID ROM_RELEASE_PREFIX ROM_ROOMSERVICE ROM_VENDOR_DIR ROM_KEYS_REPO ROM_KEYS_DIR
 # Build flavor: vanilla | microg | gms (workflow input). buildflags.txt maps it to the
 # ROM's variables and may set LUNCH_TARGET / BUILD_TARGET (workflow inputs win).
 export BUILD_FLAVOR="${BUILD_FLAVOR:-vanilla}"

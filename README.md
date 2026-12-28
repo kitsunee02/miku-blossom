@@ -19,7 +19,7 @@ Staged, resumable GitHub Actions build of VoltageOS for the Redmi 9A (`blossom`)
 | Lunch / target | `voltage_blossom-bp1a-userdebug` / `bacon` (`mka bacon`), from `buildflags.txt` |
 | Device sources | `manifests/15.0/device.xml`: device tree `kitsunee02/device_xiaomi_blossom` branch `voltage-15`, sepolicy (lineage-22), MiuiCamera, hardware/mediatek (lineage-22.2), stock kernel headers, vendor blobs (lineage-22.2) |
 | Product | The device tree is Lineage-style; fix 12 generates `voltage_blossom` from `lineage_blossom` |
-| Signing | your `android_vendor_lineage-priv_keys` -> `vendor/lineage-priv/keys` + `gen_keys.py` (your dt includes `vendor/lineage-priv/keys/keys.mk` itself); keys kept as encrypted `signing-keys` artifact |
+| Signing | VoltageOS key template (`vendor_voltage-priv_keys` -> `vendor/voltage-priv/keys`, `./keys.sh`): Voltage lists certificate overrides in its `keys.mk`, so the keys must exist at build time; stage 1 makes them and later stages restore the same set (encrypted `signing-keys` artifact) |
 
 ROM identity (name, manifest, release prefix, keys) is in the **EDIT FOR YOUR ROM** block of `scripts/env.sh`.
 

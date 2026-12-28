@@ -20,16 +20,23 @@ case "$cmd" in
     mkdir -p "$(dirname "$ROM_KEYS_DIR")"
     git clone --depth=1 "$ROM_KEYS_REPO" "$ROM_KEYS_DIR"
     cd "$ROM_KEYS_DIR"
-    python3 -m venv venv
-    # shellcheck disable=SC1091
-    source venv/bin/activate
-    pip install -q pyOpenSSL cryptography
-    ./gen_keys.py
-    deactivate
-    cd - >/dev/null
-    rm -rf "$ROM_KEYS_DIR/venv"   # ~50 MB of pip packages, not needed after key generation
+    if [[ "${ROM_KEYS_GEN:-gen_keys.py}" == keys.sh ]]; then
+      # VoltageOS template (vendor_voltage-priv_keys): ./keys.sh writes Android.bp + all keys into this dir (openssl only)
+      mkdir -p "$HOME/.android-certs"
+      ./keys.sh
+      cd - >/dev/null
+    else
+      python3 -m venv venv
+      # shellcheck disable=SC1091
+      source venv/bin/activate
+      pip install -q pyOpenSSL cryptography
+      ./gen_keys.py
+      deactivate
+      cd - >/dev/null
+      rm -rf "$ROM_KEYS_DIR/venv"   # ~50 MB of pip packages, not needed after key generation
+    fi
     [[ -f "$ROM_KEYS_DIR/keys.mk" ]] || { echo "::error::gen_keys.py did not create $ROM_KEYS_DIR/keys.mk"; exit 1; }
-    echo "[sign] generated keys: $(ls "$HOME/.android-certs" | wc -l) files in ~/.android-certs"
+    echo "[sign] generated keys: $(ls "$HOME/.android-certs" 2>/dev/null | wc -l) files in ~/.android-certs"
     ;;
   pack)
     out="${2:?pack needs an output file}"; pass
