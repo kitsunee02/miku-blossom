@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Pins the LineageOS-sourced projects of the VoltageOS 15-qpr2 manifest (LineageOS (remote `LineageOS`, lineage-22.2)) to their last
      first-parent commit at or before 2025-07-05 20:34Z (the last commit of the VoltageOS manifest 15-qpr2). The ROM is frozen at that date and the moving
-     lineage-22.2 tips may use APIs it does not have. Projects with their own revision in the manifest are left as is. -->
+     lineage-22.2 tips may use APIs it does not have. Exception: qcom sm7250 display/gps are pinned before Lineage's 2025-07-03 "Switch to soong" because the manifest's os_pickup.bp link needs display/display_defaults.go. Projects with their own revision in the manifest are left as is. -->
 <manifest>
   <extend-project name="LineageOS/android_hardware_qcom_audio" path="hardware/qcom/audio" revision="e5ddeb997aec21ab73448128ee9daf4ed2ada3b9" />
   <extend-project name="LineageOS/android_hardware_qcom_bt" path="hardware/qcom/bt" revision="9776886e252b2c2ccbbfe6470eea7ad19ccf901b" />
@@ -12,7 +12,7 @@
   <extend-project name="LineageOS/android_hardware_qcom_media" path="hardware/qcom/media" revision="5abb1e65fbf93344d7d060978485e2e71843c6e2" />
   <extend-project name="LineageOS/android_hardware_qcom_sdm845_display" path="hardware/qcom/sdm845/display" revision="7a467ab819727e93511caf005771885eccf3e8c5" />
   <extend-project name="LineageOS/android_hardware_qcom_sdm845_gps" path="hardware/qcom/sdm845/gps" revision="e2b4788fa27d2842035a46db8facb4fd52095d69" />
-  <extend-project name="LineageOS/android_hardware_qcom_sm7250_display" path="hardware/qcom/sm7250/display" revision="7e1d3c9d3a7390edd943472488282ec2b0eaf162" />
+  <extend-project name="LineageOS/android_hardware_qcom_sm7250_display" path="hardware/qcom/sm7250/display" revision="d6b531ede7a6ba6f1711ef43b29b32dea1601b9b" />
   <extend-project name="LineageOS/android_hardware_qcom_sm7250_gps" path="hardware/qcom/sm7250/gps" revision="17b95f98d37559a758dcc2e3534ad7144ec8eb6e" />
   <extend-project name="LineageOS/android_hardware_qcom_sm8150_display" path="hardware/qcom/sm8150/display" revision="1eac7ca630daad2370daebb82e8c56ad53ff83fc" />
   <extend-project name="LineageOS/android_hardware_qcom_sm8150_gps" path="hardware/qcom/sm8150/gps" revision="537a8b12d703f03e5f503a12bbf06cd5d8ba13db" />
