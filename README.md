@@ -1,24 +1,24 @@
-# Project Clover Android 15 QPR1 (15-qpr1) — Redmi 9A (blossom) CI
+# LMODroid Android 15 (fifteen-qpr2) — Redmi 9A (blossom) CI
 
 > **Status:** configured, not built yet
 >
 > | | |
 > |---|---|
 > | Releases | none |
-> | Actions history | not built (counted 2026-12-26; wall-clock, failed and cancelled runs included) |
+> | Actions history | not built |
 >
-> Clover 15 always includes `vendor/gms` (no `WITH_GMS` switch), so GMS is the only variant. The device tree is `device_xiaomi_blossom` branch `clover-15` and the kernel is the stock one.
+> LMODroid has no GApps or microG in its manifest (`WITH_GMS` needs the licensed `vendor/partner_gms`), so vanilla is the only variant. The device tree is `device_xiaomi_blossom` branch `lmodroid-15` and the kernel is the stock one.
 >
 > Back to the [overview](../../tree/main).
 
-Staged, resumable GitHub Actions build of Project Clover for the Redmi 9A (`blossom`). This branch is created from the ROM-neutral template on `main`.
+Staged, resumable GitHub Actions build of LMODroid for the Redmi 9A (`blossom`). This branch is created from the ROM-neutral template on `main`.
 
 | Part | Value |
 |---|---|
-| ROM manifest | `https://github.com/The-Clover-Project/manifest` branch `15-qpr1` (AOSP `android-15.0.0_r17` + Lineage 22.1 and Clover repos) |
-| Lunch / target | `clover_blossom-ap4a-userdebug` / `clover` (`mka clover`), from `buildflags.txt` |
-| Device sources | `manifests/15.0/device.xml`: device tree `kitsunee02/device_xiaomi_blossom` branch `clover-15`, sepolicy (lineage-22), MiuiCamera, hardware/mediatek (lineage-22.2), stock kernel headers, vendor blobs (lineage-22.2) |
-| Product | The device tree is Lineage-style; fix 12 generates `clover_blossom` from `lineage_blossom` |
+| ROM manifest | `https://github.com/LMODroid/manifest` branch `fifteen-qpr2` |
+| Lunch / target | `lmodroid_blossom-bp1a-userdebug` / `bacon` (`mka bacon`), from `buildflags.txt` |
+| Device sources | `manifests/15.0/device.xml`: device tree `kitsunee02/device_xiaomi_blossom` branch `lmodroid-15`, sepolicy (lineage-22), MiuiCamera, hardware/mediatek (lineage-22.2), stock kernel headers, vendor blobs (lineage-22.2) |
+| Product | The device tree is Lineage-style; fix 12 generates `lmodroid_blossom` from `lineage_blossom` |
 | Signing | your `android_vendor_lineage-priv_keys` -> `vendor/lineage-priv/keys` + `gen_keys.py` (your dt includes `vendor/lineage-priv/keys/keys.mk` itself); keys kept as encrypted `signing-keys` artifact |
 
 ROM identity (name, manifest, release prefix, keys) is in the **EDIT FOR YOUR ROM** block of `scripts/env.sh`.
@@ -27,7 +27,7 @@ Workflows: `build.yml` (staged build + release), `stage.yml` (one stage), `check
 
 ## Variants
 
-Clover 15 includes `vendor/gms` unconditionally (no `WITH_GMS` switch), so there is one variant: `gms`. `manifests/15.0/pins.xml` pins the LineageOS-sourced projects (lineage-22.1) to 2025-02-27, the last Clover frameworks/base commit.
+LMODroid has no GApps or microG in its manifest (`WITH_GMS` needs the licensed `vendor/partner_gms`), so vanilla is the only variant. Variants here: `vanilla`. `manifests/15.0/pins.xml` pins 67 LineageOS-sourced projects (lineage-22.2) to 2025-12-08, the last commit of the LMODroid manifest fifteen-qpr2.
 
 ## Signing
 
