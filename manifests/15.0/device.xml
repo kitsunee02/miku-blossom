@@ -10,6 +10,12 @@
        Removes must come before the project that takes the path (repo reads files in order). -->
   <remove-project name="android_vendor_qcom_opensource_audio-hal_st-hal-ar" />
   <remove-project name="device_mediatek_sepolicy_vndr" />
+  <!-- YAAP syncs OpenEUICC with git submodules (sync-s), but its .gitmodules points at github.com/estkme/lpac, which does not
+       exist (the project is estkme-group/lpac), so repo sync fails asking for credentials. Re-add the app without submodule
+       sync and fetch the pinned lpac commit as its own project. -->
+  <remove-project name="packages_apps_OpenEUICC" />
+  <project name="packages_apps_OpenEUICC" path="packages/apps/OpenEUICC" remote="yaap" />
+  <project name="estkme-group/lpac" path="packages/apps/OpenEUICC/libs/lpac-jni/src/main/jni/lpac" remote="gh" revision="90f7104847d4bb392b275746da20a55177a67573" />
 
   <!-- Device tree: kitsunee02/device_xiaomi_blossom. TEMPORARY: branch lineage-22.2 until your yaap-15 branch exists, then switch the revision to yaap-15. -->
   <project name="device_xiaomi_blossom" path="device/xiaomi/blossom" remote="Fiyuu" revision="lineage-22.2" />
