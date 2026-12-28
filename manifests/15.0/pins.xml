@@ -13,7 +13,7 @@
   <extend-project name="LineageOS/android_hardware_qcom_sdm845_display" path="hardware/qcom/sdm845/display" revision="7a467ab819727e93511caf005771885eccf3e8c5" />
   <extend-project name="LineageOS/android_hardware_qcom_sdm845_gps" path="hardware/qcom/sdm845/gps" revision="e2b4788fa27d2842035a46db8facb4fd52095d69" />
   <extend-project name="LineageOS/android_hardware_qcom_sm7250_display" path="hardware/qcom/sm7250/display" revision="7e1d3c9d3a7390edd943472488282ec2b0eaf162" />
-  <extend-project name="LineageOS/android_hardware_qcom_sm7250_gps" path="hardware/qcom/sm7250/gps" revision="c0e0375f06c0335062f19e3d87cb84d3c27cbc57" />
+  <extend-project name="LineageOS/android_hardware_qcom_sm7250_gps" path="hardware/qcom/sm7250/gps" revision="17b95f98d37559a758dcc2e3534ad7144ec8eb6e" />
   <extend-project name="LineageOS/android_hardware_qcom_sm8150_display" path="hardware/qcom/sm8150/display" revision="1eac7ca630daad2370daebb82e8c56ad53ff83fc" />
   <extend-project name="LineageOS/android_hardware_qcom_sm8150_gps" path="hardware/qcom/sm8150/gps" revision="537a8b12d703f03e5f503a12bbf06cd5d8ba13db" />
   <extend-project name="LineageOS/android_prebuilts_tools-lineage" path="prebuilts/tools-lineage" revision="5003f4a85a2b044721fb62732bf6113e85059323" />
