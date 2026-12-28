@@ -1,15 +1,22 @@
 # Build flags, one KEY=VALUE per line, exported before lunch and the build.
-# [all] applies to every build; [gms] is added on top. A value you set in the workflow inputs
-# (lunch_target, build_target) always wins over this file.
-# Project Clover 15-qpr1: `lunch clover_blossom-ap4a-userdebug` + `mka clover`.
-# Clover 15 inherits vendor/gms unconditionally (vendor/clover/config/common.mk), there is no
-# WITH_GMS switch, so every build is a GMS build and gms is the only variant.
+# [all] applies to every build; [vanilla] / [microg] / [gms] is added on top of it for the
+# "variant" you pick when starting the workflow. Later lines win; flavor beats [all].
+# A value you set in the workflow inputs (lunch_target, build_target) always wins over this file.
+# RisingOS Revived (qpr2): `lunch lineage_blossom-bp1a-userdebug` + `mka bacon`.
+# RisingOS uses a forked vendor/lineage, so the device tree builds as plain lineage_blossom (no generated product). vanilla = no Google apps, microg = WITH_MICROG=true, gms = WITH_GMS=true (vendor/gms comes from Codeberg, branch vic).
 
 [all]
 BUILD_USERNAME=fiyuu
 BUILD_HOSTNAME=fiyuu-blossom-ci
-BUILD_TARGET=clover
-LUNCH_TARGET=clover_blossom-ap4a-userdebug
+BUILD_TARGET=bacon
+LUNCH_TARGET=lineage_blossom-bp1a-userdebug
+
+[vanilla]
+WITH_GMS=false
+
+[microg]
+WITH_MICROG=true
 
 [gms]
 WITH_GMS=true
+TARGET_USES_PICO_GAPPS=false
