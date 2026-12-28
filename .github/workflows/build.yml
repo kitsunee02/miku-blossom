@@ -5,12 +5,12 @@ on:
   workflow_dispatch:
     inputs:
       manifest_branch:
-        description: "Halcyon manifest branch or tag"
+        description: "AviumUI manifest branch or tag"
         type: string
-        default: "17.0"
+        default: "avium-17.2"
         required: true
       variant:
-        description: "Build variant (Halcyon is vanilla only; flash a gapps zip afterwards, the partition reserve leaves room for it)"
+        description: "Build variant (AviumUI is vanilla only; flash a gapps zip afterwards, the partition reserve leaves room for it)"
         type: choice
         options: [vanilla]
         default: vanilla
@@ -21,7 +21,7 @@ on:
         default: ""
         required: false
       build_target:
-        description: "Make target override (blank = from buildflags.txt, carthage)"
+        description: "Make target override (blank = from buildflags.txt, bacon)"
         type: string
         default: ""
         required: false

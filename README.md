@@ -1,22 +1,22 @@
-# Halcyon Android 17 — Redmi 9A (blossom) CI
+# AviumUI Android 17.2 — Redmi 9A (blossom) CI
 
-> **Status:** configured, not built
+> **Status:** configured, not built yet
 >
 > | | |
 > |---|---|
 > | Releases | none |
-> | Actions history | no build runs (counted 2026-12-26; wall-clock, failed and cancelled runs included) |
+> | Actions history | not built |
 >
-> Vanilla only, built on the Bliss 17 setup. Needs the device tree branch `halcyon-17`.
+> Vanilla only: the Avium manifest has no vendor/gms (`WITH_GMS` would need a GMS tree of your own). Builds as plain `lineage_blossom` from the device tree branch `avium-17.2` of `android_device_xiaomi_blossom`.
 >
 > Back to the [overview](../../tree/main).
 
-Staged, resumable GitHub Actions build of Halcyon for the Redmi 9A (`blossom`). This branch is created from the ROM-neutral template on `main`.
+Staged, resumable GitHub Actions build of AviumUI for the Redmi 9A (`blossom`). This branch is created from the ROM-neutral template on `main`.
 
 | Part | Value |
 |---|---|
-| ROM manifest | `https://github.com/halcyonproject/manifest` branch `17.0` |
-| Lunch / target | `halcyon_blossom-cp2a-userdebug` / `carthage` (from `buildflags.txt`) |
+| ROM manifest | `https://github.com/AviumUI/android_manifests` branch `avium-17.2` (AOSP android17-qpr2-release + LineageOS 24.0) |
+| Lunch / target | `lineage_blossom-cp4a-userdebug` / `bacon` (from `buildflags.txt`) |
 | Device sources | `manifests/17.0/device.xml` (device tree, sepolicy, hardware, kernel, vendor blobs) |
 | Signing | your `android_vendor_lineage-priv_keys` -> `vendor/lineage-priv/keys` + `gen_keys.py`, keys kept as encrypted `signing-keys` artifact |
 

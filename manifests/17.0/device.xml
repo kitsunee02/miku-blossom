@@ -5,10 +5,10 @@
   	<remote name="gh" fetch="https://github.com" />
   	<remote name="cg" fetch="https://codeberg.org" />
 
-  <!-- Device Trees (branch halcyon-17 is maintained by the owner) -->
-	<project name="kitsunee02/android_device_xiaomi_blossom" path="device/xiaomi/blossom" remote="gh" revision="halcyon-17" />
+  <!-- Device Trees (branch avium-17.2 is maintained by the owner) -->
+	<project name="kitsunee02/android_device_xiaomi_blossom" path="device/xiaomi/blossom" remote="gh" revision="avium-17.2" />
 
-  <!-- SELinux policies (device/lineage/sepolicy already comes from the Halcyon manifest) -->
+  <!-- SELinux policies (device/lineage/sepolicy already comes from the Avium manifest) -->
 	<project name="Jayedkhan800/android_device_mediatek_sepolicy_vndr" path="device/mediatek/sepolicy_vndr" remote="gh" revision="17.0" />
 
   <!-- Hardware Supports -->
