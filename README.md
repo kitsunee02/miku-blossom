@@ -7,7 +7,7 @@
 > | Releases | none |
 > | Actions history | not built |
 >
-> LMODroid has no GApps or microG in its manifest (`WITH_GMS` needs the licensed `vendor/partner_gms`), so vanilla is the only variant. The device tree is `device_xiaomi_blossom` branch `lmodroid-15` and the kernel is the stock one.
+> LMODroid has no GApps or microG in its manifest (`WITH_GMS` needs the licensed `vendor/partner_gms`), so vanilla is the only variant. The device tree is `device_xiaomi_blossom` branch `lmodroid-15` (until it exists the manifest uses `lineage-22.2`) and the kernel is the stock one.
 >
 > Back to the [overview](../../tree/main).
 
