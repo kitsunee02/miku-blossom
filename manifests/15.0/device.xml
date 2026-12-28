@@ -11,8 +11,8 @@
   <remove-project name="android_vendor_qcom_opensource_audio-hal_st-hal-ar" />
   <remove-project name="device_mediatek_sepolicy_vndr" />
 
-  <!-- Device tree: kitsunee02/device_xiaomi_blossom, branch yaap-15 -->
-  <project name="device_xiaomi_blossom" path="device/xiaomi/blossom" remote="Fiyuu" revision="yaap-15" />
+  <!-- Device tree: kitsunee02/device_xiaomi_blossom. TEMPORARY: branch lineage-22.2 until your yaap-15 branch exists, then switch the revision to yaap-15. -->
+  <project name="device_xiaomi_blossom" path="device/xiaomi/blossom" remote="Fiyuu" revision="lineage-22.2" />
 
   <!-- SELinux policies -->
   <project name="android_device_mediatek_sepolicy_vndr" path="device/mediatek/sepolicy_vndr" remote="Fiyuu" revision="lineage-22" />

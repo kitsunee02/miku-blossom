@@ -7,7 +7,7 @@
 > | Releases | none |
 > | Actions history | not built |
 >
-> YAAP has no vanilla mode: `vendor/yaap/config/common.mk` inherits microG unless `TARGET_BUILD_GAPPS=true` (then `vendor/google/gms` from GitLab `yaosp`). So the variants are `microg` and `gms`. The device tree is `device_xiaomi_blossom` branch `yaap-15` and the kernel is the stock one.
+> YAAP has no vanilla mode: `vendor/yaap/config/common.mk` inherits microG unless `TARGET_BUILD_GAPPS=true` (then `vendor/google/gms` from GitLab `yaosp`). So the variants are `microg` and `gms`. The device tree is `device_xiaomi_blossom` branch `yaap-15` (until it exists the manifest uses `lineage-22.2`) and the kernel is the stock one.
 >
 > Back to the [overview](../../tree/main).
 
