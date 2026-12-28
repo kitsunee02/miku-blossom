@@ -9,6 +9,10 @@
        parsing on MTK.
        Removes must come before the project that takes the path (repo reads files in order). -->
   <remove-project name="LineageOS/android_vendor_qcom_opensource_audio-hal_st-hal-ar" />
+  <!-- Rising's manifest lists frameworks/base as android_frameworks_base-new, a repo with no qpr2 branch (it does not exist any more);
+       the real frameworks/base is android_frameworks_base, branch qpr2. -->
+  <remove-project name="android_frameworks_base-new" />
+  <project name="android_frameworks_base" path="frameworks/base" groups="pdk-cw-fs,pdk-fs,sysui-studio" remote="rising" />
 
   <!-- Device tree: kitsunee02/device_xiaomi_blossom. TEMPORARY: branch lineage-22.2 until your rising-15 branch exists, then switch the revision to rising-15. -->
   <project name="device_xiaomi_blossom" path="device/xiaomi/blossom" remote="Fiyuu" revision="lineage-22.2" />
