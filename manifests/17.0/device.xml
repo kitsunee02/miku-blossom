@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
 
+  <!-- Avium's latest manifest commit ("Track Avium QCOM audio/vibrator forks") points at AviumUI repos that are not public, so repo sync
+       stops asking for GitHub credentials. These are Qualcomm audio/vibrator trees that a MediaTek device never uses: drop them. -->
+  <remove-project name="android_hardware_qcom_audio" />
+  <remove-project name="android_hardware_qcom_audio-ar" />
+  <remove-project name="android_vendor_qcom_opensource_agm" />
+  <remove-project name="android_vendor_qcom_opensource_arpal-lx" />
+  <remove-project name="android_vendor_qcom_opensource_audio-hal_st-hal" />
+  <remove-project name="android_vendor_qcom_opensource_vibrator" />
+
   <!-- Remotes -->
   	<remote name="gh" fetch="https://github.com" />
   	<remote name="cg" fetch="https://codeberg.org" />
