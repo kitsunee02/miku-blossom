@@ -7,7 +7,7 @@
 > | Releases | none |
 > | Actions history | not built |
 >
-> VoltageOS has no GApps or microG in its manifest, so vanilla is the only variant. The device tree is `device_xiaomi_blossom` branch `voltage-15` and the kernel is the stock one.
+> VoltageOS has no GApps or microG in its manifest, so vanilla is the only variant. The device tree is `device_xiaomi_blossom` branch `voltage-15` (until it exists the manifest uses `lineage-22.2`) and the kernel is the stock one.
 >
 > Back to the [overview](../../tree/main).
 

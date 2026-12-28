@@ -10,8 +10,8 @@
        Removes must come before the project that takes the path (repo reads files in order). -->
   <remove-project name="LineageOS/android_vendor_qcom_opensource_audio-hal_st-hal-ar" />
 
-  <!-- Device tree: kitsunee02/device_xiaomi_blossom, branch voltage-15 -->
-  <project name="device_xiaomi_blossom" path="device/xiaomi/blossom" remote="Fiyuu" revision="voltage-15" />
+  <!-- Device tree: kitsunee02/device_xiaomi_blossom. TEMPORARY: branch lineage-22.2 until your voltage-15 branch exists, then switch the revision to voltage-15. -->
+  <project name="device_xiaomi_blossom" path="device/xiaomi/blossom" remote="Fiyuu" revision="lineage-22.2" />
 
   <!-- SELinux policies -->
   <project name="android_device_mediatek_sepolicy_vndr" path="device/mediatek/sepolicy_vndr" remote="Fiyuu" revision="lineage-22" />
