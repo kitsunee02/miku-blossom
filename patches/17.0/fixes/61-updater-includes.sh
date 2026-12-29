@@ -18,3 +18,5 @@ if n == 0:
 p.write_text(new, encoding="utf-8")
 print("[fixups] updater: added edify and applypatch include dirs")
 PY
+# Resumed stages reset source mtimes to 2000; list what differs from the restored out/ so it gets rebuilt.
+printf '%s\n' "$f" build/soong/android/proto.go >> "${ROM_ROOT:?}/touch-after-normalize.txt"

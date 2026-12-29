@@ -65,6 +65,8 @@ sync_with_retry() {
 }
 
 if [[ -n "$PINNED" ]]; then
+  # TEMPORARY: apply manifests/$ROM_VERSION/pin-overrides.txt to the pinned manifest first.
+  "$REPO_DIR/scripts/pin-overrides.sh" "$PINNED"
   # Pinned manifests already contain local projects and resolved commit SHAs.
   rm -rf .repo/local_manifests
   mkdir -p .repo/manifests

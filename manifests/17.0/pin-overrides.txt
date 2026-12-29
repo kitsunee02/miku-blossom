@@ -1,0 +1,2 @@
+# TEMPORARY (resume of run 52430870226): Avium's nanopb fix pushed after that run's manifest was pinned.
+build/soong 14434111d577c6f748c9abac07a6a32bbb308fd9
