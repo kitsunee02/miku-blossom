@@ -7,7 +7,7 @@ set -euo pipefail
 # Avium has no vendor/lineage (its common config is vendor/avium/config), but the Lineage-style device tree still
 # inherits vendor/lineage/config/common_full_phone.mk ("does not exist" -> lunch falls back to aosp_arm64).
 if [[ ! -d vendor/lineage && -d vendor/avium/config ]]; then
-  grep -l 'vendor/lineage/config/' device/xiaomi/blossom/*.mk 2>/dev/null | while read -r f; do
+  { grep -l 'vendor/lineage/config/' device/xiaomi/blossom/*.mk 2>/dev/null || true; } | while read -r f; do
     sed -i 's#vendor/lineage/config/#vendor/avium/config/#g' "$f"
     echo "[fixups] $f: vendor/lineage/config -> vendor/avium/config"
   done
