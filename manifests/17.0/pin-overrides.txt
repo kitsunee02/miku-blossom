@@ -1,2 +1,4 @@
 # TEMPORARY (resume of run 52430870226): Avium's nanopb fix pushed after that run's manifest was pinned.
 build/soong 14434111d577c6f748c9abac07a6a32bbb308fd9
+# Codeberg answered 504 to the runners, so take Dolby from the GitHub import.
+hardware/dolby ebc35b09423543d954bd13eb20fc9f2dab569138 kitsunee02/Dolby-blossom https://github.com
