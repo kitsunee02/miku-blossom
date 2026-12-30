@@ -9,6 +9,9 @@ BUILD_TARGET=bacon
 # Avium enables "partial analysis" by default, which left modules the Make build needs out of the graph
 # (protoc-gen-nanopb, libupdater_device.a, updater headers). Ask for the full Soong analysis.
 SOONG_FULL_ANALYSIS=true
+# Full analysis also reads stray modules this ROM never builds (SimpleSettingsConfig wants the Lineage SDK, which
+# Avium does not have). Only fail if such a module is actually needed.
+ALLOW_MISSING_DEPENDENCIES=true
 TARGET_RELEASE=cp4a
 LUNCH_TARGET=lineage_blossom-cp4a-userdebug
 
