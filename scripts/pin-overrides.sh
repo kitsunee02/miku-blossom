@@ -36,7 +36,8 @@ for p in list(tree.getroot().iter("project")):
         if mirror:
             name, fetch = mirror
             remote = "mirror-" + path.replace("/", "-")
-            tree.getroot().insert(0, ET.Element("remote", name=remote, fetch=fetch))
+            if not any(r.get("name") == remote for r in tree.getroot().iter("remote")):
+                tree.getroot().insert(0, ET.Element("remote", name=remote, fetch=fetch))
             p.set("name", name)
             p.set("path", path)
             p.set("remote", remote)
