@@ -6,12 +6,10 @@
 BUILD_USERNAME=fiyuu
 BUILD_HOSTNAME=fiyuu-blossom-ci
 BUILD_TARGET=bacon
-# Avium enables "partial analysis" by default, which left modules the Make build needs out of the graph
-# (protoc-gen-nanopb, libupdater_device.a, updater headers). Ask for the full Soong analysis.
-SOONG_FULL_ANALYSIS=true
-# Full analysis also reads stray modules this ROM never builds (SimpleSettingsConfig wants the Lineage SDK, which
-# Avium does not have). Only fail if such a module is actually needed.
-ALLOW_MISSING_DEPENDENCIES=true
+# Avium uses "partial analysis" and only scans the device tree and vendor/*/build/tasks for Make dependencies, so the
+# libraries of the Make-built recovery updater (bootable/deprecated-ota) are left out ("libupdater_device.a missing").
+# Name them as extra targets. Do not force full analysis: it trips over modules this ROM never builds.
+SOONG_PARTIAL_ANALYSIS_EXTRA_TARGETS=libext2_com_err,libext2_blkid,libext2_quota,libext2_uuid,libext2_e2p,libext2fs,libapplypatch,libbootloader_message,libbspatch,libedify,libotautil,libext4_utils,libdm,libfec,libfec_rs,libavb,libverity_tree,liblog,liblp,libselinux,libsparse,libsquashfs_utils,libbrotli,libbz,libziparchive,libz_stable,libbase,libcrypto_static,libcrypto_utils,libcutils,libutils,libupdater_device,libupdater_core,libfs_mgr,libtune2fs,libgtest_prod_headers
 TARGET_RELEASE=cp4a
 LUNCH_TARGET=lineage_blossom-cp4a-userdebug
 
