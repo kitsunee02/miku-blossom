@@ -76,3 +76,10 @@ if keys_include not in product_text:
 else:
     print("[fixups] CI signing keys already connected")
 PY
+
+# Skip the debug boot image and test-harness ramdisk that userdebug builds add by default. Under Avium's partial
+# analysis nothing produces test_harness_ramdisk/adb_debug.prop, and the flashable ROM does not use these images.
+if ! grep -q '^PRODUCT_BUILD_DEBUG_BOOT_IMAGE' device/xiaomi/blossom/lineage_blossom.mk; then
+  printf '\nPRODUCT_BUILD_DEBUG_BOOT_IMAGE := false\n' >> device/xiaomi/blossom/lineage_blossom.mk
+  echo "[fixups] disabled the debug boot image"
+fi
