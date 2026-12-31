@@ -36,6 +36,9 @@ jobs:
           sha256sum "$ROMZIP" > "$ROMZIP.sha256sum"
           new=$(cut -d' ' -f1 "$ROMZIP.sha256sum")
           sed -i -E "s/^[0-9a-f]{64}(  ${ROMZIP//./\\.})$/$new\1/" SHA256SUMS
+          # SHA256SUMS also lists the .sha256sum file, which just changed.
+          side=$(sha256sum "$ROMZIP.sha256sum" | cut -d' ' -f1)
+          sed -i -E "s/^[0-9a-f]{64}(  ${ROMZIP//./\\.}\\.sha256sum)$/$side\1/" SHA256SUMS
           sha256sum -c --ignore-missing SHA256SUMS
           # Stop here unless the archive itself (not just the extracted copy) is fixed.
           bad=$(unzip -p "$ROMZIP" "$S" | grep -cE '^(package_extract_dir|set_metadata_recursive|delete_recursive)\(' || true)
