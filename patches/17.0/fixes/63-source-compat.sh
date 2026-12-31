@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # scope: all
-# Two source errors that stop the Avium build near the end.
+# The Dolby app does not compile against this tree. (The SubscriptionManager @hide fix is in post-hooks.sh.)
 set -euo pipefail
 
 python3 -I - <<'PY'
@@ -20,20 +20,6 @@ def rewrite(path, edit):
         p.write_bytes(new.encode("utf-8"))
         touched.append(path)
         print(f"[source-compat] patched {path}")
-
-# metalava rejects the old javadoc @hide tag: use the @Hide annotation instead.
-def unhide(text):
-    def one(m):
-        indent, comment, gap, following = m.groups()
-        if not re.search(r"@hide\b", comment):
-            return m.group(0)
-        comment = re.sub(r"\{@hide\}|@hide\b", "", comment)
-        head = following.split("{")[0].split(";")[0]
-        extra = "" if re.search(r"@(android\.annotation\.)?Hide\b", head) else f"{indent}@android.annotation.Hide\n"
-        return f"{indent}{comment}{gap}{extra}"
-    return re.sub(r"(?m)^([ \t]*)(/\*\*(?:(?!\*/)[\s\S])*?\*/)([ \t]*\r?\n)(?=((?:.*\n){0,8}))", one, text)
-
-rewrite("frameworks/base/telephony/java/android/telephony/SubscriptionManager.java", unhide)
 
 # The Dolby app predates the Compose Material3 version in this tree.
 dolby = "hardware/dolby/LunarisDolby/src/org/lunaris/dolby/ui/"

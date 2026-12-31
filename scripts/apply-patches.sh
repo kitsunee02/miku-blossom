@@ -49,3 +49,10 @@ if [[ -f build/envsetup.sh ]]; then
   fi
   echo "[device] build/envsetup.sh sourced; vendorsetup hooks have run"
 fi
+
+# Fixes for sources that the device hooks above have just modified.
+POST="$PDIR/post-hooks.sh"
+if [[ -f "$POST" ]]; then
+  echo "[post-hooks] running $POST"
+  bash "$POST"
+fi
