@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TAG: avium-android17-blossom-vanilla-20261231-52923600815
-      ZIP: AviumUI-17.2.0-blossom-20261231_050541-Unofficial-Vanilla.zip
+      ROMZIP: AviumUI-17.2.0-blossom-20261231_050541-Unofficial-Vanilla.zip
       ROM_ROOT: /home/runner/work/rom
       ROM_SF_DIR: avium
       SF_DATE: "20261231"
@@ -21,32 +21,37 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$ROM_ROOT/release" && cd "$ROM_ROOT/release"
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p "$ZIP" -p boot.img -p SHA256SUMS
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p "$ROMZIP" -p boot.img -p SHA256SUMS
           sha256sum -c --ignore-missing SHA256SUMS
           S=META-INF/com/google/android/updater-script
           mkdir ../edit && cd ../edit
-          unzip -q "../release/$ZIP" "$S"
+          unzip -q "../release/$ROMZIP" "$S"
           before=$(wc -l < "$S")
           sed -i -E '/^(package_extract_dir|set_metadata_recursive|delete_recursive)\(/d' "$S"
           removed=$((before - $(wc -l < "$S")))
           echo "removed $removed lines"; [[ $removed == 13 ]]
-          zip -q "../release/$ZIP" "$S"
+          zip -q "../release/$ROMZIP" "$S"
           cd ../release
-          unzip -tq "$ZIP"
-          sha256sum "$ZIP" > "$ZIP.sha256sum"
-          new=$(cut -d' ' -f1 "$ZIP.sha256sum")
-          sed -i -E "s/^[0-9a-f]{64}(  ${ZIP//./\\.})$/$new\1/" SHA256SUMS
+          unzip -tq "$ROMZIP"
+          sha256sum "$ROMZIP" > "$ROMZIP.sha256sum"
+          new=$(cut -d' ' -f1 "$ROMZIP.sha256sum")
+          sed -i -E "s/^[0-9a-f]{64}(  ${ROMZIP//./\\.})$/$new\1/" SHA256SUMS
           sha256sum -c --ignore-missing SHA256SUMS
+          # Stop here unless the archive itself (not just the extracted copy) is fixed.
+          bad=$(unzip -p "$ROMZIP" "$S" | grep -cE '^(package_extract_dir|set_metadata_recursive|delete_recursive)\(' || true)
+          echo "unsupported commands left in the zip: $bad"; [[ $bad == 0 ]]
       - name: Replace on the GitHub release
         run: |
           cd "$ROM_ROOT/release"
-          gh release upload "$TAG" "$ZIP" "$ZIP.sha256sum" SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload "$TAG" "$ROMZIP" "$ROMZIP.sha256sum" SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
       - name: Replace on SourceForge
         env:
           SF_USER: ${{ secrets.SF_USER }}
           SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
         run: |
-          rm "$ROM_ROOT/release/$ZIP.sha256sum"
+          rm "$ROM_ROOT/release/$ROMZIP.sha256sum"
+          # SHA256SUMS keeps its size, so do not let the script skip same-size files.
+          sed -i '/already on SourceForge with the same size/d' scripts/sourceforge-upload.sh
           bash scripts/sourceforge-upload.sh
           test -s "$ROM_ROOT/sf_url"
       - name: Upload to GoFile (new link)
