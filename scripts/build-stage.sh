@@ -13,6 +13,18 @@ DEADLINE="$1"
 TARGET="${3:-$BUILD_TARGET}"
 cd "$SRC"
 
+# Compile already finished and only the final OTA zip is left (see package-only.sh).
+if [[ -f "$REPO_DIR/patches/$ROM_VERSION/package-only" ]]; then
+  mkdir -p "$ROM_ROOT/diagnostics"
+  if bash "$REPO_DIR/scripts/package-only.sh" 2>&1 | tee "$ROM_ROOT/diagnostics/build.log"; then
+    echo done > "$ROM_ROOT/status"
+  else
+    echo failed > "$ROM_ROOT/status"
+  fi
+  echo "[stage] package-only status=$(cat "$ROM_ROOT/status")"
+  exit 0
+fi
+
 set +u
 if ! source "$REPO_DIR/scripts/lunch.sh"; then
   echo failed > "$ROM_ROOT/status"

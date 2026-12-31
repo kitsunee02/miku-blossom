@@ -42,3 +42,13 @@ if [[ "${TRIM:-1}" == 1 ]]; then
     --apply --report "$ROM_ROOT/diagnostics/trim-report.txt"
   df -h "$ROM_ROOT"
 fi
+
+# Zip-only run (see package-only.sh): nothing is compiled, so drop the big source trees packaging never reads
+# BEFORE the large out/ is downloaded and restored. Kept: build, system, device, vendor, prebuilts/jdk and
+# prebuilts/build-tools.
+if [[ -f "$REPO_DIR/patches/$ROM_VERSION/package-only" ]]; then
+  echo "[prune] zip-only run: removing source that packaging does not read"
+  rm -rf external frameworks packages cts test toolchain developers development kernel \
+    prebuilts/{clang,rust,sdk,module_sdk,go,gcc,android-emulator}
+  df -h "$ROM_ROOT"
+fi
