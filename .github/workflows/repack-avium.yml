@@ -1,0 +1,55 @@
+name: Repack Avium zip (one-off)
+# Removes the edify commands the zip's update-binary does not know, then replaces the broken downloads.
+on:
+  push:
+    branches: [repack-avium]
+permissions:
+  contents: write
+jobs:
+  repack:
+    runs-on: ubuntu-latest
+    env:
+      TAG: avium-android17-blossom-vanilla-20261231-52923600815
+      ZIP: AviumUI-17.2.0-blossom-20261231_050541-Unofficial-Vanilla.zip
+      ROM_ROOT: /home/runner/work/rom
+      ROM_SF_DIR: avium
+      SF_DATE: "20261231"
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Download and repack
+        run: |
+          set -euo pipefail
+          mkdir -p "$ROM_ROOT/release" && cd "$ROM_ROOT/release"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p "$ZIP" -p boot.img -p SHA256SUMS
+          sha256sum -c --ignore-missing SHA256SUMS
+          S=META-INF/com/google/android/updater-script
+          mkdir ../edit && cd ../edit
+          unzip -q "../release/$ZIP" "$S"
+          before=$(wc -l < "$S")
+          sed -i -E '/^(package_extract_dir|set_metadata_recursive|delete_recursive)\(/d' "$S"
+          removed=$((before - $(wc -l < "$S")))
+          echo "removed $removed lines"; [[ $removed == 13 ]]
+          zip -q "../release/$ZIP" "$S"
+          cd ../release
+          unzip -tq "$ZIP"
+          sha256sum "$ZIP" > "$ZIP.sha256sum"
+          new=$(cut -d' ' -f1 "$ZIP.sha256sum")
+          sed -i -E "s/^[0-9a-f]{64}(  ${ZIP//./\\.})$/$new\1/" SHA256SUMS
+          sha256sum -c --ignore-missing SHA256SUMS
+      - name: Replace on the GitHub release
+        run: |
+          cd "$ROM_ROOT/release"
+          gh release upload "$TAG" "$ZIP" "$ZIP.sha256sum" SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
+      - name: Replace on SourceForge
+        env:
+          SF_USER: ${{ secrets.SF_USER }}
+          SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
+        run: |
+          rm "$ROM_ROOT/release/$ZIP.sha256sum"
+          bash scripts/sourceforge-upload.sh
+          test -s "$ROM_ROOT/sf_url"
+      - name: Upload to GoFile (new link)
+        run: |
+          bash scripts/gofile-upload.sh
+          test -s "$ROM_ROOT/gofile-links.txt" && cat "$ROM_ROOT/gofile-links.txt"
