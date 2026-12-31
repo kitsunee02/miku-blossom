@@ -274,8 +274,9 @@ jobs:
             echo "[swap] Resumed stage 1: requesting 12 GB disk swap in case Soong analysis has to run again."
             bash blossom-ci/scripts/enable-swap.sh 12
           else
-            echo "[swap] Later stage: requesting 4 GB disk swap (siso uses ~6 GB RAM; keep disk for out/)."
-            bash blossom-ci/scripts/enable-swap.sh 4
+            # 4 GB ran out in the gms build (mem-guard killed R8 on Launcher3).
+            echo "[swap] Later stage: requesting 8 GB disk swap (R8 can need several GB on top of siso)."
+            bash blossom-ci/scripts/enable-swap.sh 8
           fi
 
       # Restore out/ only after source sync and pruning so the source checkout and build cache

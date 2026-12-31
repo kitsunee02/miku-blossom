@@ -20,4 +20,7 @@ LUNCH_TARGET=bliss_blossom-cp2a-userdebug
 BLISS_BUILD_VARIANT=gapps
 WITH_GMS=true
 GAPPS_ARCH=arm64
+# GApps are built in, so reserve no spare room for a flashable GApps zip (it would not fit in the super group).
+RESERVE_PRODUCT_MIB=0
+RESERVE_SYSTEM_MIB=0
 LUNCH_TARGET=bliss_blossom-cp2a-userdebug
