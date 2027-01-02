@@ -74,3 +74,15 @@ if keys_include not in product_text:
 else:
     print("[fixups] CI signing keys already connected")
 PY
+
+# The device tree hardcodes BLISS_BUILD_VARIANT := vanilla, which overrides the CI's gms choice and
+# silently produces a zip without Google apps. Write the requested variant into the product file.
+want="${BLISS_BUILD_VARIANT:-vanilla}"
+f=device/xiaomi/blossom/bliss_blossom.mk
+grep -qE '^BLISS_BUILD_VARIANT[[:space:]]*:?=' "$f" || { echo "::error::$f: BLISS_BUILD_VARIANT line not found"; exit 1; }
+sed -i -E "s/^BLISS_BUILD_VARIANT[[:space:]]*:?=.*/BLISS_BUILD_VARIANT := ${want}/" "$f"
+echo "[fixups] Bliss variant: $want"
+if [[ "$want" == gapps && ! -f vendor/gapps/arm64/arm64-vendor.mk ]]; then
+  echo "::error::gapps requested but vendor/gapps/arm64/arm64-vendor.mk is missing"
+  exit 1
+fi
