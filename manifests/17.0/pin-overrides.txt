@@ -1,4 +1,2 @@
 # Codeberg answered 504 to the runners, so take Dolby from the GitHub import.
 hardware/dolby ebc35b09423543d954bd13eb20fc9f2dab569138 kitsunee02/Dolby-blossom https://github.com
-# TEMPORARY (resume of run 53074712082): its out/ was built with this build/soong.
-build/soong 14434111d577c6f748c9abac07a6a32bbb308fd9
