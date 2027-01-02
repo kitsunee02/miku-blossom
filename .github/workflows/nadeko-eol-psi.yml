@@ -34,11 +34,8 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          repository: dre698/Nadeko-kernel
-          ref: EOL
-          persist-credentials: false
+        run: |
+          git clone -q --branch EOL https://github.com/dre698/Nadeko-kernel "$GITHUB_WORKSPACE"
 
       - name: Resolve build config
         run: |
