@@ -148,9 +148,9 @@ SPLIT=0
 GOALS=("$TARGET")
 if [[ "${ROM_SPLIT_PACKAGE:-0}" == 1 && "$TARGET" == bacon ]]; then
   SPLIT=1
-  # droid = everything bacon builds besides the zip; otatools = host tools the zip step runs;
-  # *.zip.list = the finished target_files directory (without also zipping it).
-  GOALS=(droid otatools "out/target/product/$DEVICE/obj/PACKAGING/target_files_intermediates/$ROM_PRODUCT-target_files.zip.list")
+  # droid = everything bacon builds besides the zip; otatools = host tools the zip step runs; the last one is
+  # the finished target_files directory (fixes/81). All three must be goals Soong maps to `droid`.
+  GOALS=(droid otatools blossomtargetfilesimage)
   echo "[stage] split packaging: building target_files first" | tee -a "$BUILD_LOG"
 fi
 
