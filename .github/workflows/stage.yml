@@ -84,9 +84,6 @@ jobs:
         run: blossom-ci/scripts/free-space.sh
 
       - name: Create compressed ROM workspace
-        env:
-          # GApps analysis used up 16 GB zram + 48 GB disk swap on a fresh stage 1 (2027-01-02): more zram there.
-          ZRAM_GB: ${{ (inputs.stage == 1 && inputs.resume_run_id == '') && '24' || '16' }}
         run: blossom-ci/scripts/disk-setup.sh /home/runner/rom
 
       - name: Install Android build dependencies
