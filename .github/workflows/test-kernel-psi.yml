@@ -1,9 +1,9 @@
-# One-off test: Nadeko (vanilla, no root) reporting 5.15 to the BPF loaders, for Avium 17 QPR2.
-name: Test kernel (Nadeko BPF 5.15)
+# One-off test: Nadeko (vanilla, no root) with PSI, which lmkd needs on Android 17. No other change.
+name: Test kernel (Nadeko PSI)
 on:
   push:
-    branches: [kernel-bpf515]
-    paths: [.github/workflows/test-kernel-bpf515.yml]
+    branches: [kernel-psi]
+    paths: [.github/workflows/test-kernel-psi.yml]
 permissions:
   contents: read
 env:
@@ -24,37 +24,26 @@ jobs:
           git -C k checkout -q "$NADEKO_REF"
           mkdir clang
           curl -fsSL https://github.com/erabye/shattered-clang/releases/download/shattered-Clang-15.0.7/shattered-Clang-15.0.7.tar.gz | tar -xz -C clang
-      - name: Report 5.15 to netbpfload and bpfloader only
-        run: |
-          cd k
-          python3 - <<'P'
-          p = "kernel/sys.c"
-          s = open(p).read()
-          old = 'strcpy(tmp.release, "5.10.240");'
-          new = ('strcpy(tmp.release,\n\t\t       (!strncmp(current->comm, "bpfloader", 9) ||\n'
-                 '\t\t\t!strncmp(current->comm, "netbpfload", 10)) ? "5.15.180" : "5.10.240");')
-          assert s.count(old) == 1
-          open(p, "w").write(s.replace(old, new))
-          P
-          git diff
       - name: Build
         run: |
           cd k
           export PATH="$GITHUB_WORKSPACE/clang/bin:$PATH" KBUILD_BUILD_USER=fiyuu KBUILD_BUILD_HOST=miku
           M="O=out ARCH=arm64 SUBARCH=arm64 CC=clang LD=ld.lld NM=llvm-nm AR=llvm-ar STRIP=llvm-strip OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump READELF=llvm-readelf LLVM_IAS=1 HOSTCC=clang HOSTCXX=clang++ HOSTLD=ld.lld HOSTAR=llvm-ar CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- CROSS_COMPILE_COMPAT=arm-linux-gnueabi-"
           make $M blossom_noksu_defconfig
+          scripts/config --file out/.config -e PSI -d PSI_DEFAULT_DISABLED
           make $M olddefconfig
+          grep -x 'CONFIG_PSI=y' out/.config
           make -j"$(nproc)" $M
       - name: Package
         run: |
-          zcat k/out/arch/arm64/boot/Image.gz | grep -aq '5\.15\.180'
+          zcat k/out/arch/arm64/boot/Image.gz | grep -aq 'pressure/memory'
           git clone -q -b nadeko --depth=1 https://github.com/dre698/AnyKernel3 ak
           rm -rf ak/.git ak/README.md ak/zImage ak/*.dtb
           find ak -name '*placeholder' -delete
           cp k/out/arch/arm64/boot/Image.gz ak/
           cat > ak/anykernel.sh <<'A'
           properties() { '
-          kernel.string=Nadeko vanilla, BPF 5.15 test for Avium 17
+          kernel.string=Nadeko vanilla with PSI, for Avium 17
           do.devicecheck=1
           device.name1=blossom
           device.name2=dandelion
@@ -78,6 +67,6 @@ jobs:
           A
       - uses: actions/upload-artifact@v4
         with:
-          name: Nadeko-bpf515-test
+          name: Nadeko-psi
           path: ak/
           retention-days: 14
