@@ -29,6 +29,30 @@ NAME="$VERSION-Unofficial-$FLAVOR.zip"
 
 out/host/linux-x86/bin/ota_from_target_files --verbose --path out/host/linux-x86 \
   -k vendor/lineage-priv/keys/releasekey --output_metadata_path "$OUT/ota_metadata" "$TF" "$OUT/$NAME"
+
+# OrangeFox rejects three newer updater-script commands and aborts the install; drop those lines, then
+# sign the zip again (editing it breaks the whole-file signature).
+W="$(mktemp -d)"
+S=META-INF/com/google/android/updater-script
+unzip -q "$OUT/$NAME" "$S" -d "$W"
+sed -i -E '/^(package_extract_dir|set_metadata_recursive|delete_recursive)\(.*;[[:space:]]*$/d' "$W/$S"
+(cd "$W" && zip -q "$SRC/$OUT/$NAME" "$S")
+if java -Xmx4096m -Djava.library.path=out/host/linux-x86/lib64 -jar out/host/linux-x86/framework/signapk.jar \
+     -w vendor/lineage-priv/keys/releasekey.x509.pem vendor/lineage-priv/keys/releasekey.pk8 \
+     "$OUT/$NAME" "$W/signed.zip"; then
+  mv "$W/signed.zip" "$OUT/$NAME"
+else
+  echo "::warning::re-signing failed; the zip installs in OrangeFox but its signature does not verify"
+fi
+rm -rf "$W"
+echo "[package] updater-script lines left: $(unzip -p "$OUT/$NAME" "$S" | wc -l)"
+
+# Report whether the device fixes are really in what was packaged.
+grep -a -q '_ZN11unwindstack3Elf8GetRelPcEyPNS_7MapInfoE' "$OUT/vendor/lib/libunwindstack.so" \
+  || echo "::warning::vendor libunwindstack.so lacks the camera symbol"
+BT="$(openssl x509 -in vendor/lineage-priv/keys/blossom-bluetooth.x509.pem -outform der | od -An -v -tx1 | tr -d ' \n')"
+grep -q "$BT" "$OUT/system/etc/selinux/plat_mac_permissions.xml" \
+  || echo "::warning::plat_mac_permissions.xml lacks the Bluetooth certificate"
 (cd "$OUT" && sha256sum "$NAME" > "$NAME.sha256sum")
 df -h "$ROM_ROOT"
 ls -lh "$OUT/$NAME"
