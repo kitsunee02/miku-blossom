@@ -9,6 +9,7 @@
   <remove-project name="android_vendor_qcom_opensource_arpal-lx" />
   <remove-project name="android_vendor_qcom_opensource_audio-hal_st-hal" />
   <remove-project name="android_vendor_qcom_opensource_vibrator" />
+  <remove-project name="android_vendor_qcom_opensource_audio_mcs" />
 
   <!-- Remotes -->
   	<remote name="gh" fetch="https://github.com" />
@@ -25,14 +26,14 @@
   <!-- kernel tree -->
   	<project path="device/xiaomi/blossom-kernel" name="kitsunee02/android_kernel_xiaomi_blossom" remote="gh" revision="nadeko" >
 		<linkfile src="headers" dest="kernel/xiaomi/blossom" />
-	</project> 
+	</project>
 
   <!-- Vendor Trees -->
-	<project name="Jayedkhan800/proprietary_vendor_xiaomi_blossom" path="vendor/xiaomi/blossom" remote="gh" revision="17.0" /> 
-  
+	<project name="Jayedkhan800/proprietary_vendor_xiaomi_blossom" path="vendor/xiaomi/blossom" remote="gh" revision="17.0" />
+
   <!-- Dolby (owner's GitHub import of codeberg.org/HaiKito18/Dolby-blossom) -->
     <project name="kitsunee02/Dolby-blossom" path="hardware/dolby" remote="gh" revision="sony-1.5" />
-  
+
   <!-- MiuiCamera -->
     <project name="jayedkhan800/vendor_xiaomi_miuicamera" path="vendor/xiaomi/miuicamera" remote="gh" revision="main" />
 
