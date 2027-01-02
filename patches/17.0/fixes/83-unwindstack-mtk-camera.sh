@@ -12,7 +12,7 @@ h, c = Path(sys.argv[1]), Path(sys.argv[2])
 t = h.read_text(encoding="utf-8")
 if "blossom: non-const overload" in t:
     print("[fixups] unwindstack already patched"); raise SystemExit(0)
-m = re.search(r"^([ \t]*)uint64_t\s+GetRelPc\(uint64_t\s+\w+,\s*MapInfo\s*\*\s*\w*\)\s*const\s*;[^\n]*\n", t, re.M)
+m = re.search(r"^([ \t]*)(?:\[\[nodiscard\]\]\s+)?uint64_t\s+GetRelPc\(uint64_t\s+\w+,\s*MapInfo\s*\*\s*\w*\)\s*const\s*;[^\n]*\n", t, re.M)
 if not m:
     print("\n".join(l for l in t.splitlines() if "RelPc" in l))
     raise SystemExit("::error::const Elf::GetRelPc(uint64_t, MapInfo*) not found in Elf.h")
