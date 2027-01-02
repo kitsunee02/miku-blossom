@@ -272,11 +272,11 @@ jobs:
           elif [[ "$STAGE" == "1" ]]; then
             # The swap file and the workspace image share one host disk (btrfs discard leaves the image sparse), so a
             # large swap file makes the runner run out of disk while a big out/ is restored. zram covers the rest.
-            echo "[swap] Resumed stage 1: requesting 4 GB disk swap (keep host disk for the restored out/)."
-            bash blossom-ci/scripts/enable-swap.sh 4
+            echo "[swap] Resumed stage 1: requesting 2 GB disk swap (keep host disk for the restored out/)."
+            bash blossom-ci/scripts/enable-swap.sh 2
           else
-            echo "[swap] Later stage: requesting 4 GB disk swap (siso uses ~6 GB RAM; keep disk for out/)."
-            bash blossom-ci/scripts/enable-swap.sh 4
+            echo "[swap] Later stage: requesting 2 GB disk swap (siso uses ~6 GB RAM; keep disk for out/)."
+            bash blossom-ci/scripts/enable-swap.sh 2
           fi
 
       # Restore out/ only after source sync and pruning so the source checkout and build cache

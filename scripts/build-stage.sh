@@ -143,7 +143,18 @@ if (( ${TEST_COMPILE_MIN:-0} > 0 )); then
   TEST_WATCH_PID=$!
 fi
 
-timeout -s INT -k 600 "$SECS" build/soong/soong_ui.bash --make-mode "$TARGET" -j"$JOBS" -k 2>&1 | tee -a "$BUILD_LOG"
+# Split packaging (see env.sh): stop at target_files here; the zip is made below after freeing disk.
+SPLIT=0
+GOALS=("$TARGET")
+if [[ "${ROM_SPLIT_PACKAGE:-0}" == 1 && "$TARGET" == bacon ]]; then
+  SPLIT=1
+  # droid = everything bacon builds besides the zip; otatools = host tools the zip step runs;
+  # *.zip.list = the finished target_files directory (without also zipping it).
+  GOALS=(droid otatools "out/target/product/$DEVICE/obj/PACKAGING/target_files_intermediates/$ROM_PRODUCT-target_files.zip.list")
+  echo "[stage] split packaging: building target_files first" | tee -a "$BUILD_LOG"
+fi
+
+timeout -s INT -k 600 "$SECS" build/soong/soong_ui.bash --make-mode "${GOALS[@]}" -j"$JOBS" -k 2>&1 | tee -a "$BUILD_LOG"
 
 rc=${PIPESTATUS[0]}
 [[ -n "${SHRINK_PID:-}" ]] && kill "$SHRINK_PID" 2>/dev/null || true
@@ -152,6 +163,29 @@ for _p in "$WATCH_PID" "$TEST_WATCH_PID"; do [[ -n "$_p" ]] && { pkill -P "$_p" 
 if [[ -f "$STOP_FLAG" && "$rc" != 0 ]]; then
   echo "[stage] ended by our graceful stop (soong rc=$rc); treating as a deadline stop"
   rc=124
+fi
+
+# Second half of split packaging.
+PACKAGE_MIN_SECS="${PACKAGE_MIN_SECS:-3600}"
+if (( SPLIT == 1 && rc == 0 )); then
+  left=$((DEADLINE - $(date +%s)))
+  if (( left < PACKAGE_MIN_SECS )); then
+    echo "[stage] target_files is done but only $((left / 60)) min left; saving out/ so the next stage makes the zip" | tee -a "$BUILD_LOG"
+    rc=124
+  else
+    echo "[stage] target_files is done; freeing disk, then making the zip" | tee -a "$BUILD_LOG"
+    # The disk swap file shares the host disk with the workspace image; zram is enough for zipping.
+    SWAP_FILE="${SWAP_FILE:-/mnt/blossom-build.swap}"
+    if [[ -f "$SWAP_FILE" ]] && sudo swapoff "$SWAP_FILE"; then
+      sudo rm -f "$SWAP_FILE"
+      echo "[stage] removed the disk swap file" | tee -a "$BUILD_LOG"
+    fi
+    {
+      bash "$REPO_DIR/scripts/drop-sources.sh" \
+        && timeout -s INT -k 60 "$left" bash "$REPO_DIR/scripts/package-only.sh"
+    } 2>&1 | tee -a "$BUILD_LOG"
+    rc=${PIPESTATUS[0]}
+  fi
 fi
 
 if [[ -n "$_PROGRESS_GH_TOKEN" ]]; then

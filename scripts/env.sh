@@ -32,9 +32,12 @@ ROM_KEYS_REPO="https://github.com/kitsunee02/android_vendor_lineage-priv_keys"
 ROM_KEYS_DIR="vendor/lineage-priv/keys"
 # Extra exports as "KEY=value KEY2=value" (a caller's value wins), e.g. a build variant.
 ROM_EXPORTS=""
+# 1 = the disk is too small to zip with the full source present: build target_files first, delete the
+# unneeded source, then make the OTA zip (package-only.sh), all in the same stage.
+ROM_SPLIT_PACKAGE=1
 # ===========================================================================
 
-export ROM_NAME ROM_ANDROID ROM_RELEASE_PREFIX ROM_ROOMSERVICE ROM_VENDOR_DIR ROM_KEYS_REPO ROM_KEYS_DIR
+export ROM_SPLIT_PACKAGE ROM_NAME ROM_ANDROID ROM_RELEASE_PREFIX ROM_ROOMSERVICE ROM_VENDOR_DIR ROM_KEYS_REPO ROM_KEYS_DIR
 # Build flavor: vanilla | microg | gms (workflow input). buildflags.txt maps it to the
 # ROM's variables and may set LUNCH_TARGET / BUILD_TARGET (workflow inputs win).
 export BUILD_FLAVOR="${BUILD_FLAVOR:-vanilla}"
