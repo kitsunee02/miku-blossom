@@ -1,0 +1,494 @@
+# The five variants of the Nadeko EOL release (dre698/Nadeko-kernel, tag EOL), rebuilt with PSI enabled.
+# Copied from that repo's Build.yml; changes: PSI on, no Telegram/release steps, TLS checks left on.
+name: Nadeko EOL kernels with PSI
+
+on:
+  push:
+    branches: [kernel-psi]
+    paths: [.github/workflows/nadeko-eol-psi.yml]
+
+permissions:
+  contents: read
+
+env:
+  TZ: "Asia/Kolkata"
+  KERNEL_ARCH: "arm64"
+  KBUILD_BUILD_USER: "fiyuu"
+  KBUILD_BUILD_HOST: "miku"
+  COMPILER: neutron
+
+jobs:
+  build_and_package:
+    name: Build ${{ matrix.name }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: vanilla, ksu: none, susfs: "false", oc: "false"}
+          - {name: nadekosu, ksu: nadekosu, susfs: "false", oc: "false"}
+          - {name: nadekosu-oc, ksu: nadekosu, susfs: "false", oc: "true"}
+          - {name: nadekosu-susfs, ksu: nadekosu, susfs: "true", oc: "false"}
+          - {name: nadekosu-susfs-oc, ksu: nadekosu, susfs: "true", oc: "true"}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          repository: dre698/Nadeko-kernel
+          ref: EOL
+          persist-credentials: false
+
+      - name: Resolve build config
+        run: |
+          KSU="${{ matrix.ksu }}"
+          SUSFS="${{ matrix.susfs }}"
+          OC="${{ matrix.oc }}"
+
+          if [ "$KSU" = "none" ]; then
+            DEFCONFIG="blossom_noksu_defconfig"
+          else
+            DEFCONFIG="blossom_defconfig"
+          fi
+
+          # fail early on combinations that can't build, instead of after 20 minutes
+          if [ "$SUSFS" = "true" ] && [ "$KSU" != "nadekosu" ]; then
+            echo "::error::SUSFS needs ksu=nadekosu (got ksu=$KSU)"; exit 1
+          fi
+
+          TAGS=""
+          KSTRING=""
+          [ "$SUSFS" = "true" ] && TAGS="${TAGS}-SUSFS"
+          [ "$OC" = "true" ] && TAGS="${TAGS}-OC"
+          if [ "$SUSFS" = "true" ] && [ "$OC" = "true" ]; then KSTRING="SUSFS + Overclocked Version"
+          elif [ "$SUSFS" = "true" ]; then KSTRING="SUSFS Version"
+          elif [ "$OC" = "true" ]; then KSTRING="Overclocked Version"
+          fi
+
+          {
+            echo "KSU=$KSU"
+            echo "SUSFS=$SUSFS"
+            echo "OC=$OC"
+            echo "KERNEL_DEFCONFIG=$DEFCONFIG"
+            echo "VARIANT_TAGS=$TAGS"
+            echo "KERNEL_STRING=$KSTRING"
+          } >> $GITHUB_ENV
+
+          echo "ksu=$KSU susfs=$SUSFS oc=$OC defconfig=$DEFCONFIG"
+
+      - name: Install dependencies
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          sudo apt-get update
+          sudo apt-get install -y bc bison flex build-essential libssl-dev libelf-dev cpio kmod git zip curl ca-certificates jq \
+            wget libffi-dev zlib1g-dev libreadline-dev libsqlite3-dev libbz2-dev libncurses5-dev libgdbm-dev liblzma-dev tk-dev
+
+      - name: Configure git
+        run: |
+          git config --global url."https://".insteadOf git://
+
+      # ---------- toolchain (picked with the 'compiler' input) ----------
+      # every branch sets: CLANG_DIR, TC_CROSS (arm64 prefix), TC_CROSS32 (arm32 prefix)
+      - name: Setup crdroid Clang + LineageOS GCC
+        if: env.COMPILER == 'crdroid'
+        run: |
+          echo "Cloning crdroid Clang..."
+          git clone --depth=1 https://gitlab.com/crdroidandroid/android_prebuilts_clang_host_linux-x86_clang-r428724.git /tmp/clang
+
+          echo "Cloning GCC ARM64..."
+          git clone --depth=1 https://github.com/LineageOS/android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9.git /tmp/gcc-aarch64
+
+          echo "Cloning GCC ARM32..."
+          git clone --depth=1 https://github.com/LineageOS/android_prebuilts_gcc_linux-x86_arm_arm-linux-androideabi-4.9.git /tmp/gcc-arm
+
+          {
+            echo "CLANG_DIR=/tmp/clang"
+            echo "TC_CROSS=aarch64-linux-android-"
+            echo "TC_CROSS32=arm-linux-androideabi-"
+          } >> $GITHUB_ENV
+          {
+            echo "/tmp/clang/bin"
+            echo "/tmp/gcc-aarch64/bin"
+            echo "/tmp/gcc-arm/bin"
+          } >> $GITHUB_PATH
+
+      - name: Setup Neutron Clang
+        if: env.COMPILER == 'neutron'
+        run: |
+          sudo apt-get install -y zstd file
+          mkdir -p /tmp/clang && cd /tmp/clang
+          ANTMAN="https://raw.githubusercontent.com/Neutron-Toolchains/antman/main/antman"
+          bash <(curl -s "$ANTMAN") -S
+          # recent Neutron builds want a newer glibc than the runner has
+          if ! ./bin/clang --version >/dev/null 2>&1; then
+            echo "Host glibc too old for this build, patching toolchain..."
+            bash <(curl -s "$ANTMAN") --patch=glibc
+          fi
+          {
+            echo "CLANG_DIR=/tmp/clang"
+            echo "TC_CROSS=aarch64-linux-gnu-"
+            echo "TC_CROSS32=arm-linux-gnueabi-"
+          } >> $GITHUB_ENV
+          echo "/tmp/clang/bin" >> $GITHUB_PATH
+
+      - name: Setup Proton Clang
+        if: env.COMPILER == 'proton'
+        run: |
+          git clone --depth=1 https://github.com/kdrag0n/proton-clang /tmp/clang
+          {
+            echo "CLANG_DIR=/tmp/clang"
+            echo "TC_CROSS=aarch64-linux-gnu-"
+            echo "TC_CROSS32=arm-linux-gnueabi-"
+          } >> $GITHUB_ENV
+          echo "/tmp/clang/bin" >> $GITHUB_PATH
+
+      - name: Setup Geopelia Clang
+        if: env.COMPILER == 'geopelia'
+        run: |
+          mkdir -p /tmp/clang
+          curl -fsSL "https://github.com/fukiame/tc_builds/releases/download/Geopelia-Clang-24.0.0git/Geopelia-Clang-24.0.0git.tar.gz" | tar -xz -C /tmp/clang
+          {
+            echo "CLANG_DIR=/tmp/clang"
+            echo "TC_CROSS=aarch64-linux-gnu-"
+            echo "TC_CROSS32=arm-linux-gnueabi-"
+          } >> $GITHUB_ENV
+          echo "/tmp/clang/bin" >> $GITHUB_PATH
+
+      - name: Setup ZyC Clang
+        if: env.COMPILER == 'zyc'
+        run: |
+          mkdir -p /tmp/clang
+          URL=$(curl -fsSL https://raw.githubusercontent.com/ZyCromerZ/Clang/main/Clang-main-link.txt)
+          echo "ZyC Clang: $URL"
+          curl -fsSL "$URL" | tar -xz -C /tmp/clang
+          {
+            echo "CLANG_DIR=/tmp/clang"
+            echo "TC_CROSS=aarch64-linux-gnu-"
+            echo "TC_CROSS32=arm-linux-gnueabi-"
+          } >> $GITHUB_ENV
+          echo "/tmp/clang/bin" >> $GITHUB_PATH
+
+      - name: Setup Greenforce Clang
+        if: env.COMPILER == 'greenforce'
+        run: |
+          mkdir -p /tmp/gf && cd /tmp/gf
+          bash <(wget -qO- https://raw.githubusercontent.com/greenforce-project/greenforce_clang/refs/heads/main/get_clang.sh)
+          {
+            echo "CLANG_DIR=/tmp/gf/greenforce-clang"
+            echo "TC_CROSS=aarch64-linux-gnu-"
+            echo "TC_CROSS32=arm-linux-gnueabi-"
+          } >> $GITHUB_ENV
+          echo "/tmp/gf/greenforce-clang/bin" >> $GITHUB_PATH
+
+      # Geopelia (and other recent tarballs) are linked against a newer glibc than
+      # ubuntu-22.04 has (2.35), so clang dies with "GLIBC_2.38 not found".
+      # Patch the binaries with antman (same trick as Neutron) only when needed.
+      - name: Patch toolchain glibc (if needed)
+        if: env.COMPILER == 'geopelia' || env.COMPILER == 'zyc' || env.COMPILER == 'greenforce'
+        run: |
+          if "${CLANG_DIR}/bin/clang" --version >/dev/null 2>&1; then
+            echo "Toolchain runs fine on host glibc, no patch needed."
+            exit 0
+          fi
+          echo "Host glibc too old for this toolchain, patching with antman..."
+          sudo apt-get install -y zstd file
+          cd "${CLANG_DIR}"
+          bash <(curl -s "https://raw.githubusercontent.com/Neutron-Toolchains/antman/main/antman") --patch=glibc
+          "${CLANG_DIR}/bin/clang" --version | head -1
+
+      - name: Verify toolchains
+        run: |
+          clang --version
+          if [ "$COMPILER" = "crdroid" ]; then
+            aarch64-linux-android-gcc --version
+            arm-linux-androideabi-gcc --version
+          else
+            # the kernel Makefile needs <prefix>elfedit in PATH to locate binutils;
+            # use the ones shipped with the clang, fall back to Ubuntu's if it has none
+            if ! command -v "${TC_CROSS}elfedit" >/dev/null || ! command -v "${TC_CROSS32}elfedit" >/dev/null; then
+              echo "Clang has no bundled binutils, installing from apt..."
+              sudo apt-get install -y binutils-aarch64-linux-gnu binutils-arm-linux-gnueabi
+            fi
+            "${TC_CROSS}ld" --version | head -1
+            "${TC_CROSS32}ld" --version | head -1
+          fi
+
+      # drop the "git" suffix from "24.0.0git" in the kernel version string
+      # (Linux version ... (Neutron clang version 24.0.0git, GNU ld ...))
+      - name: Strip "git" from compiler version string
+        run: |
+          python3 - << 'PYEOF'
+          p = "scripts/mkcompile_h"
+          s = open(p).read()
+          old = "sed 's/[[:space:]]*$//;s/ ([^()]*)//g')\n  LD_VERSION="
+          new = "sed 's/[[:space:]]*$//;s/ ([^()]*)//g;s/\\([0-9]\\)git/\\1/g')\n  LD_VERSION="
+          if old in s:
+              open(p, "w").write(s.replace(old, new, 1))
+              print("patched mkcompile_h")
+          else:
+              print("mkcompile_h pattern not found, skipping")
+          PYEOF
+          grep -n "CC_VERSION=" scripts/mkcompile_h
+
+      # ---------- KSU: NadekoSU ----------
+      - name: Clean stale KernelSU placeholder
+        if: env.KSU == 'nadekosu'
+        run: |
+          echo "Removing any leftover/broken KernelSU directory before NadekoSU setup..."
+          rm -rf KernelSU
+          rm -f drivers/kernelsu
+          echo "Done."
+
+      - name: Integrate NadekoSU
+        if: env.KSU == 'nadekosu'
+        run: |
+          curl -LSs "https://raw.githubusercontent.com/dre698/NadekoSU/main/kernel/setup.sh" | bash -s 8ecf78c
+
+      - name: Get NadekoSU version
+        if: env.KSU == 'nadekosu'
+        run: |
+          NSU_GIT_VER=$(cd KernelSU && git rev-list --count HEAD 2>/dev/null || echo "0")
+          NSU_VER=$((33300 + NSU_GIT_VER))
+          echo "KSU_TAG=-nsu${NSU_VER}" >> $GITHUB_ENV
+          echo "NadekoSU version: $NSU_VER"
+
+      # ---------- add-on: SUSFS ----------
+      - name: Apply SUSFS patch
+        if: env.SUSFS == 'true'
+        run: |
+          chmod +x .github/scripts/susfs_setup.sh
+          .github/scripts/susfs_setup.sh
+
+      - name: Upload SUSFS rejects
+        uses: actions/upload-artifact@v4
+        if: failure() && env.SUSFS == 'true'
+        with:
+          name: susfs-rejects-${{ matrix.name }}
+          path: susfs-rejects/
+          retention-days: 7
+
+      - name: Enable SUSFS Kconfig options
+        if: env.SUSFS == 'true'
+        run: |
+          DEFCONFIG="arch/${KERNEL_ARCH}/configs/${KERNEL_DEFCONFIG}"
+          sed -i '/^CONFIG_KSU_MANUAL_HOOK=/d;/^CONFIG_KSU_TRACEPOINT_HOOK=/d' "$DEFCONFIG"
+          cat >> "$DEFCONFIG" << 'EOF'
+          CONFIG_KSU_SUSFS=y
+          CONFIG_KSU_SUSFS_SUS_PATH=y
+          CONFIG_KSU_SUSFS_SUS_MOUNT=y
+          CONFIG_KSU_SUSFS_SUS_KSTAT=y
+          CONFIG_KSU_SUSFS_SPOOF_UNAME=y
+          CONFIG_KSU_SUSFS_ENABLE_LOG=y
+          CONFIG_KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS=y
+          CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG=y
+          CONFIG_KSU_SUSFS_OPEN_REDIRECT=y
+          CONFIG_KSU_SUSFS_SUS_MAP=y
+          CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER=y
+          EOF
+          grep KSU_SUSFS "$DEFCONFIG"
+
+      # ---------- add-on: overclock ----------
+      - name: Apply OC patch
+        if: env.OC == 'true'
+        run: python3 .github/scripts/oc_patch.py
+
+      - name: Set CONFIG_LOCALVERSION
+        run: |
+          DEFCONFIG="arch/${KERNEL_ARCH}/configs/${KERNEL_DEFCONFIG}"
+          sed -i '/^CONFIG_LOCALVERSION=/d;/^CONFIG_LOCALVERSION_AUTO=/d;/^# CONFIG_LOCALVERSION_AUTO/d' "$DEFCONFIG"
+          echo "CONFIG_LOCALVERSION=\"-Nadeko-EOL${VARIANT_TAGS}\"" >> "$DEFCONFIG"
+          echo "# CONFIG_LOCALVERSION_AUTO is not set" >> "$DEFCONFIG"
+          grep LOCALVERSION "$DEFCONFIG"
+
+      # Newer clang (geopelia/zyc/greenforce) flags new warnings in the MTK vendor
+      # drivers (e.g. -Wconstant-conversion in gen4m/rlm_domain.c) and those drivers
+      # build with -Werror. Keep the warnings but don't let them fail the build.
+      - name: Relax -Werror in vendor drivers (new clang)
+        if: env.COMPILER == 'neutron' || env.COMPILER == 'geopelia' || env.COMPILER == 'zyc' || env.COMPILER == 'greenforce'
+        run: |
+          grep -rlE '^[^#]*ccflags.*(^|[[:space:]])-Werror([[:space:]]|$)' \
+            drivers --include=Makefile --include='*.mk' --include=Kbuild 2>/dev/null | while read -r f; do
+            echo "relaxing -Werror in $f"
+            sed -i -E '/^[^#]*ccflags/ s/(^|[[:space:]])-Werror([[:space:]]|$)/\1-Wno-error\2/g' "$f"
+          done
+
+      # ---------- the one change: PSI (lmkd on Android 17 needs it) ----------
+      - name: Enable PSI
+        run: |
+          DEFCONFIG="arch/${KERNEL_ARCH}/configs/${KERNEL_DEFCONFIG}"
+          sed -i '/CONFIG_PSI[ =]/d;/CONFIG_PSI_DEFAULT_DISABLED/d' "$DEFCONFIG"
+          printf 'CONFIG_PSI=y\n# CONFIG_PSI_DEFAULT_DISABLED is not set\n' >> "$DEFCONFIG"
+
+      # ---------- build ----------
+      - name: Build kernel
+        run: |
+          set -o pipefail
+          START_TIME=$(date +%s)
+
+          # newer LLVM-style toolchains: lld + llvm binutils + integrated assembler
+          LLVM_ARGS=""
+          case "$COMPILER" in
+            neutron|geopelia|zyc|greenforce)
+              LLVM_ARGS="CROSS_COMPILE_COMPAT=${TC_CROSS32} LD=ld.lld NM=llvm-nm AR=llvm-ar \
+                STRIP=llvm-strip OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump READELF=llvm-readelf \
+                LLVM_IAS=1 HOSTCC=clang HOSTCXX=clang++ HOSTLD=ld.lld HOSTAR=llvm-ar" ;;
+          esac
+          MAKE_ARGS="O=out ARCH=${KERNEL_ARCH} CC=clang \
+            CLANG_TRIPLE=aarch64-linux-gnu- \
+            CROSS_COMPILE=${TC_CROSS} \
+            CROSS_COMPILE_ARM32=${TC_CROSS32} \
+            ${LLVM_ARGS}"
+          make ${MAKE_ARGS} ${KERNEL_DEFCONFIG}
+          grep -x 'CONFIG_PSI=y' out/.config
+
+          echo "Building kernel (compiler=${COMPILER} ksu=${KSU} susfs=${SUSFS} oc=${OC})..."
+          make -j$(nproc) ${MAKE_ARGS} 2>&1 | tee build.log
+
+          echo "B_TIME=$(($(date +%s) - START_TIME))" >> $GITHUB_ENV
+
+      - name: Check the image has PSI
+        run: gzip -dcq out/arch/${KERNEL_ARCH}/boot/Image.gz | grep -a -c 'pressure/memory'
+
+      - name: Get kernel version
+        run: |
+          KERNEL_VER=$(cat out/include/config/kernel.release 2>/dev/null || true)
+          [ -z "$KERNEL_VER" ] && KERNEL_VER=$(make -s kernelversion)
+          echo "KERNEL_VER=$KERNEL_VER" >> $GITHUB_ENV
+          echo "Kernel version: $KERNEL_VER"
+
+      - name: Set artifact name
+        run: |
+          ARTIFACT_NAME="Nadeko-EOL${VARIANT_TAGS}${KSU_TAG}-$(date +%y%m%d)-$(date +%H%M)-$(git rev-parse --short=9 HEAD)-PSI"
+          echo "ARTIFACT_NAME=$ARTIFACT_NAME" >> $GITHUB_ENV
+          echo "Artifact name: $ARTIFACT_NAME"
+
+      - name: Package AnyKernel3
+        run: |
+          git clone -b nadeko --depth=1 https://github.com/dre698/AnyKernel3.git anykernel
+          cd anykernel
+          rm -f zImage *.dtb
+
+          if [ -f "../out/arch/${KERNEL_ARCH}/boot/Image.gz-dtb" ]; then
+            cp ../out/arch/${KERNEL_ARCH}/boot/Image.gz-dtb Image.gz-dtb
+            echo "✓ Copied Image.gz-dtb"
+          elif [ -f "../out/arch/${KERNEL_ARCH}/boot/Image.gz" ]; then
+            cp ../out/arch/${KERNEL_ARCH}/boot/Image.gz Image.gz
+            echo "✓ Copied Image.gz"
+          elif [ -f "../out/arch/${KERNEL_ARCH}/boot/Image" ]; then
+            cp ../out/arch/${KERNEL_ARCH}/boot/Image Image
+            echo "✓ Copied Image"
+          else
+            echo "✗ No kernel image found!"
+            ls -lah ../out/arch/${KERNEL_ARCH}/boot/
+            exit 1
+          fi
+
+          cp ../out/arch/${KERNEL_ARCH}/boot/dtb*.img . 2>/dev/null || echo "No DTB files"
+
+          cat > anykernel.sh << EOF
+          properties() { '
+          kernel.string=${KERNEL_STRING}
+          do.devicecheck=1
+          device.name1=blossom
+          device.name2=dandelion
+          device.name3=angelica
+          device.name4=angelican
+          device.name5=cattail
+          device.name6=angelicain
+          do.modules=0
+          do.systemless=1
+          do.cleanup=1
+          do.cleanuponabort=0
+          '; }
+
+          BLOCK=auto;
+          IS_SLOT_DEVICE=0;
+          RAMDISK_COMPRESSION=auto;
+
+          . tools/ak3-core.sh;
+          dump_boot;
+          write_boot;
+          EOF
+
+          zip -r9 ../${ARTIFACT_NAME}.zip * -x .git README.md *placeholder
+
+          Z_MD5=$(md5sum ../${ARTIFACT_NAME}.zip | cut -d ' ' -f1)
+          echo "Z_MD5=$Z_MD5" >> $GITHUB_ENV
+
+      - name: Package Prebuilt Artifacts
+        run: |
+          echo "Creating prebuilt artifacts package..."
+          mkdir -p prebuilt/modules
+          mkdir -p prebuilt/headers
+
+          if [ -f "out/arch/${KERNEL_ARCH}/boot/Image.gz-dtb" ]; then
+            cp out/arch/${KERNEL_ARCH}/boot/Image.gz-dtb prebuilt/kernel
+            echo "✓ Copied Image.gz-dtb as kernel"
+          elif [ -f "out/arch/${KERNEL_ARCH}/boot/Image.gz" ]; then
+            cp out/arch/${KERNEL_ARCH}/boot/Image.gz prebuilt/kernel
+            echo "✓ Copied Image.gz as kernel"
+          elif [ -f "out/arch/${KERNEL_ARCH}/boot/Image" ]; then
+            cp out/arch/${KERNEL_ARCH}/boot/Image prebuilt/kernel
+            echo "✓ Copied Image as kernel"
+          else
+            echo "✗ No kernel image found!"
+            exit 1
+          fi
+
+          if [ -f "out/arch/${KERNEL_ARCH}/boot/dtb.img" ]; then
+            cp out/arch/${KERNEL_ARCH}/boot/dtb.img prebuilt/
+            echo "✓ Copied dtb.img"
+          else
+            echo "⚠ No dtb.img found"
+          fi
+
+          if [ -f "out/arch/${KERNEL_ARCH}/boot/dtbo.img" ]; then
+            cp out/arch/${KERNEL_ARCH}/boot/dtbo.img prebuilt/
+            echo "✓ Copied dtbo.img"
+          else
+            echo "⚠ No dtbo.img found"
+          fi
+
+          MODULES_FOUND=$(find out/ -name "*.ko" -print -quit)
+          if [ -n "$MODULES_FOUND" ]; then
+            find out/ -name "*.ko" -exec cp {} prebuilt/modules/ \;
+            echo "✓ Copied kernel modules"
+          else
+            echo "⚠ No kernel modules found"
+          fi
+
+          if [ -d "out/staging/usr/include" ]; then
+            cp -r out/staging/usr/include prebuilt/headers/
+            echo "✓ Copied headers from out/staging/usr/include"
+          elif [ -d "usr/include" ]; then
+            cp -r usr/include prebuilt/headers/
+            echo "✓ Copied headers from usr/include"
+          else
+            echo "⚠ No headers found"
+          fi
+
+          cd prebuilt
+          zip -r9 ../${ARTIFACT_NAME}-prebuilts.zip *
+
+      - name: Upload AnyKernel package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARTIFACT_NAME }}
+          path: ${{ env.ARTIFACT_NAME }}.zip
+          retention-days: 90
+
+      - name: Upload Prebuilt Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARTIFACT_NAME }}-prebuilts
+          path: ${{ env.ARTIFACT_NAME }}-prebuilts.zip
+          retention-days: 90
+
+      - name: Upload build log
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-log-${{ env.ARTIFACT_NAME || github.run_id }}
+          path: build.log
+          retention-days: 7
